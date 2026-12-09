@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rayan Spatial Orientation & Visual Synthesis Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    /* Touch target & drag ergonomics */
+    .touch-manipulate {
+      touch-action: manipulation;
+    }
+    .ghost-dragging {
+      opacity: 0.45;
+      transform: scale(0.96);
+    }
+    .drag-over-slot {
+      border-color: #3b82f6 !important;
+      background-color: #eff6ff !important;
+      transform: scale(1.02);
+    }
+    /* Block 3D isometric bevel simulation */
+    .block-cube {
+      box-shadow: inset 2px 2px 0px rgba(255,255,255,0.4), inset -2px -2px 0px rgba(0,0,0,0.25), 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- TOP STATUS & VIEW SWITCHER BAR -->
+  <header class="bg-slate-800 border-b border-slate-700 h-16 flex items-center justify-between px-4 sm:px-8 shrink-0 z-30 shadow-md">
+    <div class="flex items-center space-x-3">
+      <div class="w-3.5 h-3.5 rounded-full bg-emerald-400 animate-pulse"></div>
+      <div>
+        <h1 class="text-base sm:text-lg font-black tracking-wide text-slate-100 flex items-center gap-2">
+          <span>SPATIAL ORIENTATION LAB</span>
+          <span class="text-[10px] font-mono uppercase bg-indigo-950 text-indigo-300 border border-indigo-700/60 px-2 py-0.5 rounded-md">FA02-B / FLQR-07</span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- Mode Selector & Global Controls -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="bg-slate-950/80 p-1 rounded-xl border border-slate-700/80 flex">
+        <button id="navLearnerBtn" onclick="switchView('learner')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+          <span>🎯</span> <span class="hidden sm:inline">Rayan's</span> Canvas
+        </button>
+        <button id="navParentBtn" onclick="switchView('parent')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+          <span>⚙️</span> Parent Studio
+        </button>
+        <button id="navAuditBtn" onclick="switchView('audit')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5">
+          <span>📊</span> Telemetry
+        </button>
+      </div>
+
+      <button onclick="speakInstruction()" title="Hear Instruction" class="p-2 sm:px-3 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
+        <span class="text-base">🔊</span> <span class="hidden md:inline">Listen</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- 1. RAYAN'S LEARNER WORKSPACE (ZERO DISTRACTION, CALM PALETTE) -->
+  <!-- ========================================================= -->
+  <main id="learnerView" class="flex-1 flex flex-col p-3 sm:p-6 max-w-7xl mx-auto w-full gap-4">
+    
+    <!-- EXERCISE MODULE TABS (Horizontal, High Legibility) -->
+    <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700 p-1.5 rounded-2xl overflow-x-auto custom-scroll shrink-0">
+      <div class="flex items-center space-x-1.5">
+        <button onclick="loadExerciseCategory('slice')" id="catBtn-slice" class="cat-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-indigo-600 text-white transition whitespace-nowrap">
+          <span>🧩</span> Picture Pieces & Axis
+        </button>
+        <button onclick="loadExerciseCategory('blocks')" id="catBtn-blocks" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-slate-700/60 text-slate-300 hover:text-white transition whitespace-nowrap">
+          <span>🧱</span> Block Architecture
+        </button>
+        <button onclick="loadExerciseCategory('rotation')" id="catBtn-rotation" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-slate-700/60 text-slate-300 hover:text-white transition whitespace-nowrap">
+          <span>🔄</span> Mental Rotation
+        </button>
+        <button onclick="loadExerciseCategory('matrix')" id="catBtn-matrix" class="cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-slate-700/60 text-slate-300 hover:text-white transition whitespace-nowrap">
+          <span>📍</span> Coordinate Matrix
+        </button>
+      </div>
+
+      <!-- Exercise Index and Progress Indicator -->
+      <div class="flex items-center gap-3 px-3">
+        <div class="flex space-x-1" id="exerciseTokenTrack"></div>
+        <span id="exerciseCounter" class="text-xs font-mono text-slate-400 font-bold whitespace-nowrap">Task 1 of 4</span>
+      </div>
+    </div>
+
+    <!-- PROMPT ANCHOR STRIP -->
+    <div class="bg-slate-800 border-2 border-indigo-900/60 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between shadow-lg gap-3">
+      <div class="flex items-center gap-3.5 text-center sm:text-left">
+        <div id="exerciseIconBadge" class="w-12 h-12 rounded-xl bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-2xl flex items-center justify-center shrink-0">
+          🧩
+        </div>
+        <div>
+          <span id="exerciseSubTitle" class="text-[11px] font-bold text-indigo-300 tracking-wider uppercase block">Visual Closure & Seam Alignment</span>
+          <h2 id="exercisePromptText" class="text-lg sm:text-2xl font-extrabold text-white leading-tight">
+            Arrange the pieces along the horizontal runway to complete the picture.
+          </h2>
+        </div>
+      </div>
+
+      <!-- Quick Reset & Visual Guide Toggle -->
+      <div class="flex items-center gap-2">
+        <button onclick="toggleVisualGuide()" id="guideToggleBtn" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition">
+          <span>👁️</span> <span id="guideBtnLabel">Show Outline</span>
+        </button>
+        <button onclick="resetCurrentExercise()" class="px-3.5 py-2 bg-slate-700/70 hover:bg-slate-700 rounded-xl text-xs font-semibold text-slate-300 flex items-center gap-1 transition">
+          <span>↺</span> Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- DYNAMIC EXERCISE WORKSPACE CONTAINER -->
+    <div id="activeWorkspace" class="flex-1 bg-slate-950/60 border border-slate-800 rounded-3xl p-4 sm:p-6 flex flex-col justify-center items-center relative overflow-hidden min-h-[460px]">
+      <!-- Inserted dynamically via JavaScript depending on active category -->
+    </div>
+
+    <!-- REINFORCEMENT & FEEDBACK BAR -->
+    <div id="feedbackBanner" class="h-14 bg-slate-800/90 border border-slate-700 rounded-2xl px-6 flex items-center justify-between shadow-xl transition-all duration-300 opacity-0 pointer-events-none">
+      <div class="flex items-center gap-3">
+        <span id="feedbackIcon" class="text-2xl">✨</span>
+        <span id="feedbackMessage" class="text-sm sm:text-base font-extrabold text-emerald-400">Excellent spatial synthesis!</span>
+      </div>
+      <button id="nextExerciseBtn" onclick="nextExercise()" class="pointer-events-auto bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl uppercase tracking-wider transition active:scale-95 shadow-md flex items-center gap-2">
+        <span>Next Task</span> <span>➔</span>
+      </button>
+    </div>
+
+    <!-- DUAL-CHANNEL AAC & SENSORY REGULATION FOOTER (Avaz-Compatible) -->
+    <footer class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-2.5 flex items-center justify-between shrink-0 shadow-md">
+      <div class="flex items-center gap-2">
+        <button onclick="speakAAC('I need help with this layout')" class="px-3.5 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 rounded-xl text-xs font-black flex items-center gap-2 transition active:scale-95">
+          <span>🙋</span> <span>Need Help</span>
+        </button>
+        <button onclick="requestBreak()" class="px-3.5 py-2 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/40 rounded-xl text-xs font-black flex items-center gap-2 transition active:scale-95">
+          <span>⏸️</span> <span>Take a Break</span>
+        </button>
+        <button onclick="speakAAC('I understand this orientation')" class="px-3 py-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 rounded-xl text-xs font-black flex items-center gap-1.5 transition active:scale-95">
+          <span>👍</span> <span>Got It</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 text-slate-400 text-xs font-semibold">
+        <span class="hidden md:inline">Mode: Touch or Drag Enabled</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- 2. PARENT AUTHORING & EXERCISE CREATION STUDIO -->
+  <!-- ========================================================= -->
+  <section id="parentView" class="hidden flex-1 p-4 sm:p-8 max-w-7xl mx-auto w-full flex-col gap-6">
+    <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-700 gap-4">
+        <div>
+          <span class="text-xs font-black text-indigo-400 uppercase tracking-widest block">Authoring Command Hub</span>
+          <h2 class="text-2xl font-black text-white">Create & Customize Spatial Tasks for Rayan</h2>
+          <p class="text-sm text-slate-400 mt-1">Upload your own family photos or technical items, configure grid cuts, or create 3D block patterns.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="exportCurriculumJSON()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-bold text-slate-200 transition flex items-center gap-2">
+            <span>💾</span> Export Bank JSON
+          </button>
+          <label class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-bold text-white transition flex items-center gap-2 cursor-pointer">
+            <span>📥</span> Import Bank <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importCurriculumJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Studio Sub-Navigation -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-6">
+        
+        <!-- TOOL 1: SLICE-IMAGE BUILDER -->
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="p-1.5 bg-blue-500/20 text-blue-400 rounded-lg">🧩</span> Tool A: Cut Image Exercise Builder
+            </h3>
+            <span class="text-[11px] font-mono text-slate-400">Anti-Stacking Logic</span>
+          </div>
+          <p class="text-xs text-slate-400">Upload any photo (e.g., scooter, pet, workbench). The studio slices it into horizontal slots with optional rotation challenge.</p>
+          
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">1. Exercise Label / Prompt Text</label>
+              <input type="text" id="parentSlicePrompt" value="Assemble the two halves of the workbench horizontally." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">2. Slicing Division Style</label>
+                <select id="parentSliceStyle" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                  <option value="2-horizontal">2 Halves (Left & Right Runway)</option>
+                  <option value="3-horizontal">3 Horizontal Strips (L - M - R)</option>
+                  <option value="2x2-grid">4 Quadrants (2x2 Matrix Grid)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">3. Orientation Rotation</label>
+                <select id="parentSliceRotation" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                  <option value="none">Normal (0° Alignment Check)</option>
+                  <option value="random">Randomize (90°, 180°, 270° requiring tap to rotate)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">4. Select Image Source</label>
+              <div class="flex items-center gap-2">
+                <input type="file" id="parentImageFile" accept="image/*" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700" onchange="previewParentUpload(event)" />
+              </div>
+            </div>
+
+            <!-- Preview Canvas & Live Slice Inspector -->
+            <div class="bg-slate-950 rounded-xl border border-slate-800 p-3 flex flex-col items-center">
+              <span class="text-[10px] uppercase font-bold text-slate-500 mb-2">Live Slicing Canvas Preview</span>
+              <canvas id="parentPreviewCanvas" width="300" height="200" class="max-w-full h-auto bg-slate-900 rounded-lg border border-slate-700"></canvas>
+            </div>
+
+            <button onclick="saveCustomSliceExercise()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition shadow-lg flex items-center justify-center gap-2">
+              <span>➕</span> Add to Rayan's Split-Picture Bank
+            </button>
+          </div>
+        </div>
+
+        <!-- TOOL 2: BLOCK TEMPLATE ARCHITECT STUDIO -->
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+              <span class="p-1.5 bg-amber-500/20 text-amber-400 rounded-lg">🧱</span> Tool B: Building Block Blueprint Designer
+            </h3>
+            <span class="text-[11px] font-mono text-slate-400">Template Copying</span>
+          </div>
+          <p class="text-xs text-slate-400">Design a reference blueprint. Click any slot on the grid to cycle through colors and shapes. Rayan will copy this exact layout.</p>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Blueprint Title</label>
+              <input type="text" id="parentBlockTitle" value="Cyan & Amber Tower" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Grid Dimensions</label>
+                <select id="parentBlockGridSize" onchange="initParentBlockGrid()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                  <option value="2">2x2 Matrix (Foundational)</option>
+                  <option value="3" selected>3x3 Matrix (Intermediate)</option>
+                  <option value="4">4x4 Matrix (Advanced Structure)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1">Selected Active Color</label>
+                <div class="flex items-center gap-1.5 pt-1" id="parentPalettePicker">
+                  <!-- Injected via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Click-to-Paint Grid -->
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col items-center">
+              <span class="text-[10px] uppercase font-bold text-slate-500 mb-2">Click Any Cell to Paint or Erase</span>
+              <div id="parentBlockGridContainer" class="grid gap-2">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+
+            <button onclick="saveCustomBlockTemplate()" class="w-full py-3 bg-amber-600 hover:bg-amber-500 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition shadow-lg flex items-center justify-center gap-2">
+              <span>➕</span> Add to Rayan's Block Blueprint Bank
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3. PARENT TELEMETRY & 0–4 ABLLS-R AUDIT LOG -->
+  <!-- ========================================================= -->
+  <section id="auditView" class="hidden flex-1 p-4 sm:p-8 max-w-7xl mx-auto w-full flex-col gap-6">
+    <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-700 gap-4">
+        <div>
+          <span class="text-xs font-black text-emerald-400 uppercase tracking-widest block">Clinical Telemetry & Progress</span>
+          <h2 class="text-2xl font-black text-white">Spatial Mastery Tracker (ABLLS-R 0–4)</h2>
+          <p class="text-sm text-slate-400 mt-1">Telemetry records accuracy, rotation corrections, anti-stacking adherence, and first-tap mastery.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="exportAuditCSV()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-bold text-white transition flex items-center gap-2 shadow-sm">
+            <span>📥</span> Export Audit to CSV
+          </button>
+          <button onclick="clearAuditTelemetry()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-bold text-slate-300 transition">
+            Clear Logs
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+        <div class="bg-slate-900 border border-slate-700/70 p-4 rounded-2xl">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Total Trials</span>
+          <span id="kpiTotalTrials" class="text-3xl font-black text-white mt-1 block">0</span>
+        </div>
+        <div class="bg-slate-900 border border-slate-700/70 p-4 rounded-2xl">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">First-Try Accuracy</span>
+          <span id="kpiFirstAccuracy" class="text-3xl font-black text-emerald-400 mt-1 block">100%</span>
+        </div>
+        <div class="bg-slate-900 border border-slate-700/70 p-4 rounded-2xl">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Horizontal Snaps</span>
+          <span id="kpiHorizontalSnaps" class="text-3xl font-black text-indigo-400 mt-1 block">0</span>
+        </div>
+        <div class="bg-slate-900 border border-slate-700/70 p-4 rounded-2xl">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">ABLLS-R Rubric Auto</span>
+          <span id="kpiMasteryRubric" class="text-2xl font-black text-amber-400 mt-1 block">Score 3</span>
+        </div>
+      </div>
+
+      <!-- Raw Trial Log Table -->
+      <div class="mt-8 overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-900/80 border-b border-slate-700 text-slate-400 text-xs uppercase font-mono tracking-wider">
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4">Exercise Category</th>
+              <th class="py-3 px-4">Task Name</th>
+              <th class="py-3 px-4">Attempts</th>
+              <th class="py-3 px-4">Rotations Used</th>
+              <th class="py-3 px-4">ABLLS-R Score</th>
+              <th class="py-3 px-4">Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody" class="divide-y divide-slate-700/60 font-mono text-xs text-slate-300">
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-500 font-sans text-sm">No telemetry logged yet for this active session.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SENSORY BREAK OVERLAY MODAL -->
+  <div id="breakModal" class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 hidden flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-24 h-24 rounded-full bg-sky-500/20 border-2 border-sky-400 text-5xl flex items-center justify-center mb-6 animate-bounce">
+      🌊
+    </div>
+    <h3 class="text-3xl font-black text-white mb-2">Rest & Calming Break</h3>
+    <p class="text-slate-400 text-sm max-w-md mb-8">Take a deep breath. Look away from the screen for a moment. Press resume whenever Rayan is ready.</p>
+    <button onclick="resumeFromBreak()" class="px-8 py-3.5 bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-sm uppercase tracking-wider rounded-2xl shadow-xl transition active:scale-95">
+      Return to Exercise
+    </button>
+  </div>
+
+  <!-- SCRIPT ENGINE -->
+  <script>
+    /* ==========================================================================
+       1. DATA REPOSITORY: 4 SPATIAL MODALITIES & PRESETS
+       ========================================================================== */
+
+    // Colors available for block architecture
+    const BLOCK_PALETTE = {
+      cyan: { name: 'Cyan Cube', bg: 'bg-cyan-500', hex: '#06b6d4', border: 'border-cyan-400' },
+      amber: { name: 'Amber Cube', bg: 'bg-amber-500', hex: '#f59e0b', border: 'border-amber-400' },
+      emerald: { name: 'Emerald Cube', bg: 'bg-emerald-500', hex: '#10b981', border: 'border-emerald-400' },
+      violet: { name: 'Violet Cube', bg: 'bg-indigo-500', hex: '#6366f1', border: 'border-indigo-400' },
+      rose: { name: 'Rose Cube', bg: 'bg-rose-500', hex: '#f43f5e', border: 'border-rose-400' }
+    };
+
+    // Default built-in exercises categorized by spatial skill
+    const EXERCISE_BANK = {
+      slice: [
+        {
+          id: 'sl_01',
+          title: 'Electric Scooter Maintenance (2 Halves)',
+          prompt: 'Slide the front wheel to join the rear wheel along the horizontal track.',
+          speech: 'Connect the front and back of the scooter along the horizontal line.',
+          division: '2-horizontal', // left & right half
+          allowRotation: false,
+          image: generateSvgDataUrl('scooter'),
+          slotsCount: 2
+        },
+        {
+          id: 'sl_02',
+          title: 'Workshop Tool Bench (3 Horizontal Strips)',
+          prompt: 'Arrange the three vertical panels from Left to Right to make the workbench whole.',
+          speech: 'Put the three pieces in order along the runway from left to right.',
+          division: '3-horizontal',
+          allowRotation: false,
+          image: generateSvgDataUrl('workbench'),
+          slotsCount: 3
+        },
+        {
+          id: 'sl_03',
+          title: 'Digital Camera Orientation (2 Halves + Rotate)',
+          prompt: 'Rotate and join the two camera pieces into the correct horizontal orientation.',
+          speech: 'Tap the piece to rotate it until it faces correctly, then place it.',
+          division: '2-horizontal',
+          allowRotation: true,
+          image: generateSvgDataUrl('camera'),
+          slotsCount: 2
+        },
+        {
+          id: 'sl_04',
+          title: 'Mechanical Engine Gear (2x2 Quad Synthesis)',
+          prompt: 'Place all four quadrants into the frame looking at the gear curves.',
+          speech: 'Match the four corners together to build the complete circular gear.',
+          division: '2x2-grid',
+          allowRotation: false,
+          image: generateSvgDataUrl('gear'),
+          slotsCount: 4
+        }
+      ],
+
+      blocks: [
+        {
+          id: 'bl_01',
+          title: 'Foundational 2x2 Pillar Match',
+          prompt: 'Look at the reference card on the left. Build the exact identical 2x2 pattern.',
+          speech: 'Copy the colored blocks from the left onto the empty grid on the right.',
+          size: 2,
+          template: [
+            ['cyan', 'amber'],
+            ['emerald', 'cyan']
+          ]
+        },
+        {
+          id: 'bl_02',
+          title: '3x3 Cross Symmetrical Architecture',
+          prompt: 'Reproduce the symmetric block cross in the 3x3 construction grid.',
+          speech: 'Build the cross pattern with the violet and emerald blocks.',
+          size: 3,
+          template: [
+            [null, 'violet', null],
+            ['emerald', 'violet', 'emerald'],
+            [null, 'violet', null]
+          ]
+        },
+        {
+          id: 'bl_03',
+          title: 'Diagonal Stairs Spatial Step',
+          prompt: 'Copy the ascending diagonal color steps exactly as shown.',
+          speech: 'Match the stair pattern by placing each block in the correct coordinate.',
+          size: 3,
+          template: [
+            ['rose', null, null],
+            ['amber', 'rose', null],
+            ['cyan', 'amber', 'rose']
+          ]
+        }
+      ],
+
+      rotation: [
+        {
+          id: 'ro_01',
+          title: 'Mechanical L-Bracket Rotation (90° Clockwise)',
+          prompt: 'Which of the three choices is the SAME bracket rotated, NOT a mirror flip?',
+          speech: 'Select the shape that is turned around, not backwards.',
+          targetSvg: generatePolyominoSvg('L', 0),
+          choices: [
+            { id: 'c1', svg: generatePolyominoSvg('L', 90), isCorrect: true, label: '90° Clockwise' },
+            { id: 'c2', svg: generatePolyominoSvg('L_mirrored', 0), isCorrect: false, label: 'Flipped Backwards' },
+            { id: 'c3', svg: generatePolyominoSvg('T', 90), isCorrect: false, label: 'Different Shape' }
+          ]
+        },
+        {
+          id: 'ro_02',
+          title: 'Spatial Wrench Alignment',
+          prompt: 'Find the tool wrench that is oriented rotated 180 degrees.',
+          speech: 'Find the matching wrench rotated upside down.',
+          targetSvg: generatePolyominoSvg('wrench', 0),
+          choices: [
+            { id: 'c1', svg: generatePolyominoSvg('wrench', 90), isCorrect: false, label: '90° Side Angle' },
+            { id: 'c2', svg: generatePolyominoSvg('wrench', 180), isCorrect: true, label: '180° Inverted' },
+            { id: 'c3', svg: generatePolyominoSvg('wrench_bent', 0), isCorrect: false, label: 'Altered Seam' }
+          ]
+        }
+      ],
+
+      matrix: [
+        {
+          id: 'mx_01',
+          title: 'Cardinal Spatial Prepositions (Top-Right vs Bottom-Left)',
+          prompt: 'Place the Blue Power Battery in the TOP-RIGHT corner of the board.',
+          speech: 'Place the blue battery in the top right box.',
+          targetRow: 0,
+          targetCol: 2,
+          itemIcon: '🔋',
+          itemName: 'Power Battery'
+        },
+        {
+          id: 'mx_02',
+          title: 'Center Balance Alignment',
+          prompt: 'Place the Precision Compass in the exact CENTER square.',
+          speech: 'Put the compass in the center slot.',
+          targetRow: 1,
+          targetCol: 1,
+          itemIcon: '🧭',
+          itemName: 'Precision Compass'
+        }
+      ]
+    };
+
+    /* Helper: Generate deterministic, clean SVG images for high visual dignity */
+    function generateSvgDataUrl(type) {
+      let inner = '';
+      if (type === 'scooter') {
+        inner = `
+          <rect width="400" height="240" fill="#0f172a"/>
+          <!-- Road line -->
+          <rect x="0" y="200" width="400" height="40" fill="#1e293b"/>
+          <line x1="0" y1="200" x2="400" y2="200" stroke="#38bdf8" stroke-width="4"/>
+          <!-- Scooter Body -->
+          <!-- Rear Wheel -->
+          <circle cx="80" cy="180" r="32" fill="#334155" stroke="#94a3b8" stroke-width="8"/>
+          <circle cx="80" cy="180" r="12" fill="#0284c7"/>
+          <!-- Deck -->
+          <rect x="80" y="170" width="180" height="16" rx="4" fill="#0284c7"/>
+          <rect x="110" y="165" width="120" height="5" fill="#38bdf8"/>
+          <!-- Stem & Front Wheel -->
+          <path d="M260 175 L280 60" stroke="#0ea5e9" stroke-width="14" stroke-linecap="round"/>
+          <circle cx="280" cy="180" r="32" fill="#334155" stroke="#94a3b8" stroke-width="8"/>
+          <circle cx="280" cy="180" r="12" fill="#0284c7"/>
+          <!-- Handlebars -->
+          <path d="M245 60 L315 60" stroke="#f8fafc" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="245" cy="60" r="8" fill="#e11d48"/>
+          <circle cx="315" cy="60" r="8" fill="#e11d48"/>
+          <!-- High Contrast Seam Alignment Circle -->
+          <circle cx="200" cy="120" r="18" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="6 4"/>
+        `;
+      } else if (type === 'workbench') {
+        inner = `
+          <rect width="450" height="240" fill="#090d16"/>
+          <rect x="30" y="140" width="390" height="24" rx="4" fill="#b45309" stroke="#d97706" stroke-width="3"/>
+          <!-- Left Vice & Screwdriver -->
+          <rect x="50" y="100" width="30" height="40" fill="#64748b"/>
+          <rect x="62" y="80" width="6" height="20" fill="#38bdf8"/>
+          <!-- Center Monitor / Device -->
+          <rect x="170" y="70" width="110" height="70" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+          <circle cx="225" cy="105" r="16" fill="#0284c7"/>
+          <!-- Right Tool Rack -->
+          <rect x="350" y="60" width="50" height="80" rx="4" fill="#1e293b"/>
+          <line x1="365" y1="75" x2="365" y2="125" stroke="#f43f5e" stroke-width="6"/>
+          <line x1="385" y1="75" x2="385" y2="125" stroke="#10b981" stroke-width="6"/>
+          <!-- Legs -->
+          <rect x="50" y="164" width="20" height="60" fill="#475569"/>
+          <rect x="380" y="164" width="20" height="60" fill="#475569"/>
+        `;
+      } else if (type === 'camera') {
+        inner = `
+          <rect width="360" height="240" fill="#0f172a"/>
+          <!-- Camera Body -->
+          <rect x="50" y="60" width="260" height="140" rx="16" fill="#334155" stroke="#64748b" stroke-width="6"/>
+          <!-- Lens Mount -->
+          <circle cx="180" cy="130" r="55" fill="#1e293b" stroke="#38bdf8" stroke-width="8"/>
+          <circle cx="180" cy="130" r="30" fill="#0f172a" stroke="#f59e0b" stroke-width="4"/>
+          <circle cx="165" cy="115" r="8" fill="#ffffff" opacity="0.4"/>
+          <!-- Shutter Button & Flash -->
+          <rect x="80" y="45" width="40" height="15" rx="3" fill="#e11d48"/>
+          <rect x="230" y="75" width="30" height="20" rx="4" fill="#fbbf24"/>
+        `;
+      } else if (type === 'gear') {
+        inner = `
+          <rect width="300" height="300" fill="#0f172a"/>
+          <circle cx="150" cy="150" r="110" fill="#1e293b" stroke="#0ea5e9" stroke-width="12"/>
+          <circle cx="150" cy="150" r="60" fill="#0f172a" stroke="#38bdf8" stroke-width="6"/>
+          <circle cx="150" cy="150" r="24" fill="#38bdf8"/>
+          <!-- Gear Teeth cogs -->
+          <rect x="140" y="20" width="20" height="30" rx="4" fill="#0ea5e9"/>
+          <rect x="140" y="250" width="20" height="30" rx="4" fill="#0ea5e9"/>
+          <rect x="20" y="140" width="30" height="20" rx="4" fill="#0ea5e9"/>
+          <rect x="250" y="140" width="30" height="20" rx="4" fill="#0ea5e9"/>
+          <!-- Visual seam marker -->
+          <circle cx="150" cy="150" r="140" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="8 6"/>
+        `;
+      }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${type==='gear'?300:type==='workbench'?450:type==='camera'?360:400} 240">${inner}</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function generatePolyominoSvg(kind, rot = 0) {
+      let g = '';
+      if (kind === 'L') {
+        g = `
+          <rect x="20" y="20" width="35" height="35" fill="#38bdf8" rx="4" class="block-cube"/>
+          <rect x="20" y="55" width="35" height="35" fill="#0284c7" rx="4" class="block-cube"/>
+          <rect x="20" y="90" width="35" height="35" fill="#0369a1" rx="4" class="block-cube"/>
+          <rect x="55" y="90" width="35" height="35" fill="#f59e0b" rx="4" class="block-cube"/>
+        `;
+      } else if (kind === 'L_mirrored') {
+        g = `
+          <rect x="55" y="20" width="35" height="35" fill="#38bdf8" rx="4" class="block-cube"/>
+          <rect x="55" y="55" width="35" height="35" fill="#0284c7" rx="4" class="block-cube"/>
+          <rect x="55" y="90" width="35" height="35" fill="#0369a1" rx="4" class="block-cube"/>
+          <rect x="20" y="90" width="35" height="35" fill="#f59e0b" rx="4" class="block-cube"/>
+        `;
+      } else if (kind === 'T') {
+        g = `
+          <rect x="20" y="20" width="35" height="35" fill="#a855f7" rx="4"/>
+          <rect x="55" y="20" width="35" height="35" fill="#9333ea" rx="4"/>
+          <rect x="90" y="20" width="35" height="35" fill="#7e22ce" rx="4"/>
+          <rect x="55" y="55" width="35" height="35" fill="#f59e0b" rx="4"/>
+        `;
+      } else if (kind === 'wrench') {
+        g = `
+          <rect x="35" y="40" width="70" height="18" rx="6" fill="#94a3b8"/>
+          <circle cx="35" cy="49" r="22" fill="#64748b"/>
+          <circle cx="35" cy="49" r="10" fill="#0f172a"/>
+          <rect x="90" y="36" width="30" height="26" rx="4" fill="#0284c7"/>
+        `;
+      } else if (kind === 'wrench_bent') {
+        g = `
+          <path d="M30 40 L70 40 L95 70" stroke="#94a3b8" stroke-width="16" fill="none" stroke-linecap="round"/>
+          <circle cx="30" cy="40" r="16" fill="#64748b"/>
+        `;
+      }
+      return `<svg viewBox="0 0 140 140" class="w-full h-full transform transition-transform duration-300" style="transform: rotate(${rot}deg);">${g}</svg>`;
+    }
+
+    /* ==========================================================================
+       2. RUNTIME STATE & TELEMETRY
+       ========================================================================== */
+    let currentCategory = 'slice';
+    let currentExerciseIndex = 0;
+    let exerciseAttempts = 0;
+    let rotationCounter = 0;
+    let isVisualGuideOn = true;
+    let currentSelectedPiece = null; // For tap-to-select mode on tablets
+    let sessionLogs = JSON.parse(localStorage.getItem('rayan_spatial_telemetry')) || [];
+
+    // Working state for active tasks
+    let slicePiecesState = []; // [{ id, correctSlot, currentSlot, rot, canvasImg }]
+    let blockUserState = [];   // 2D matrix matching active template
+    let parentSelectedColor = 'cyan';
+    let parentBlockMatrix = [];
+
+    /* ==========================================================================
+       3. NAVIGATION & VIEW SWITCHING
+       ========================================================================== */
+    function switchView(viewName) {
+      document.getElementById('learnerView').classList.add('hidden');
+      document.getElementById('parentView').classList.add('hidden');
+      document.getElementById('auditView').classList.add('hidden');
+
+      // Update Top Nav Styles
+      ['Learner', 'Parent', 'Audit'].forEach(name => {
+        const btn = document.getElementById(`nav${name}Btn`);
+        if (name.toLowerCase() === viewName) {
+          btn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm";
+        } else {
+          btn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 transition flex items-center gap-1.5";
+        }
+      });
+
+      if (viewName === 'learner') {
+        document.getElementById('learnerView').classList.remove('hidden');
+        renderActiveExercise();
+      } else if (viewName === 'parent') {
+        document.getElementById('parentView').classList.remove('hidden');
+        initParentBlockGrid();
+      } else if (viewName === 'audit') {
+        document.getElementById('auditView').classList.remove('hidden');
+        renderAuditTable();
+      }
+    }
+
+    function loadExerciseCategory(catName) {
+      currentCategory = catName;
+      currentExerciseIndex = 0;
+      
+      // Update pills
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.className = "cat-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-slate-700/60 text-slate-300 hover:text-white transition whitespace-nowrap";
+      });
+      document.getElementById(`catBtn-${catName}`).className = "cat-pill active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-indigo-600 text-white transition whitespace-nowrap shadow-sm";
+
+      renderActiveExercise();
+    }
+
+    /* ==========================================================================
+       4. EXERCISE RENDER ENGINE (LEARNER CANVAS)
+       ========================================================================== */
+    function renderActiveExercise() {
+      // Reset trial variables
+      exerciseAttempts = 0;
+      rotationCounter = 0;
+      currentSelectedPiece = null;
+      hideFeedback();
+
+      const bank = EXERCISE_BANK[currentCategory];
+      if (currentExerciseIndex >= bank.length) currentExerciseIndex = 0;
+      const ex = bank[currentExerciseIndex];
+
+      // Update HUD Prompts
+      document.getElementById('exercisePromptText').textContent = ex.prompt;
+      document.getElementById('exerciseCounter').textContent = `Task ${currentExerciseIndex + 1} of ${bank.length}`;
+      
+      // Update subheaders & icon
+      const subHeaderEl = document.getElementById('exerciseSubTitle');
+      const iconEl = document.getElementById('exerciseIconBadge');
+      if (currentCategory === 'slice') {
+        subHeaderEl.textContent = "Visual Gestalt Closure & Seam Alignment";
+        iconEl.textContent = "🧩";
+      } else if (currentCategory === 'blocks') {
+        subHeaderEl.textContent = "Architectural Template Replication";
+        iconEl.textContent = "🧱";
+      } else if (currentCategory === 'rotation') {
+        subHeaderEl.textContent = "Mental Rotation & Chirality Match";
+        iconEl.textContent = "🔄";
+      } else if (currentCategory === 'matrix') {
+        subHeaderEl.textContent = "Spatial Coordinate Placement";
+        iconEl.textContent = "📍";
+      }
+
+      // Render Token dots
+      const tokenBox = document.getElementById('exerciseTokenTrack');
+      tokenBox.innerHTML = bank.map((_, i) => `
+        <div class="w-3 h-3 rounded-full border-2 ${
+          i < currentExerciseIndex ? 'bg-amber-400 border-amber-500' :
+          i === currentExerciseIndex ? 'bg-indigo-500 border-indigo-400 animate-pulse' : 'bg-slate-800 border-slate-700'
+        }"></div>
+      `).join('');
+
+      const workspace = document.getElementById('activeWorkspace');
+      workspace.innerHTML = '';
+
+      // Route rendering per category
+      if (currentCategory === 'slice') {
+        renderSliceWorkspace(ex, workspace);
+      } else if (currentCategory === 'blocks') {
+        renderBlockWorkspace(ex, workspace);
+      } else if (currentCategory === 'rotation') {
+        renderRotationWorkspace(ex, workspace);
+      } else if (currentCategory === 'matrix') {
+        renderMatrixWorkspace(ex, workspace);
+      }
+    }
+
+    /* -------------------------------------------------------------
+       CATEGORY A: SLICE IMAGE / RUNWAY ORIENTATION
+       Prevents vertical stacking by enforcing a forced horizontal snap runway
+       ------------------------------------------------------------- */
+    function renderSliceWorkspace(ex, container) {
+      // Load source image to cut slices dynamically
+      const img = new Image();
+      img.onload = () => {
+        slicePiecesState = [];
+        const isGrid = ex.division === '2x2-grid';
+        const numPieces = ex.slotsCount;
+        const w = img.width;
+        const h = img.height;
+
+        // Generate sliced piece data
+        for (let i = 0; i < numPieces; i++) {
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          let sx, sy, sw, sh;
+          if (isGrid) {
+            sw = w / 2;
+            sh = h / 2;
+            sx = (i % 2) * sw;
+            sy = Math.floor(i / 2) * sh;
+          } else {
+            // Horizontal slices (left to right strips)
+            sw = w / numPieces;
+            sh = h;
+            sx = i * sw;
+            sy = 0;
+          }
+          canvas.width = sw;
+          canvas.height = sh;
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+          // Initial rotation
+          const initialRot = (ex.allowRotation && Math.random() > 0.4) 
+            ? [90, 180, 270][Math.floor(Math.random() * 3)] 
+            : 0;
+
+          slicePiecesState.push({
+            id: `piece_${i}`,
+            correctSlot: i,
+            currentSlot: null,
+            rot: initialRot,
+            dataUrl: canvas.toDataURL()
+          });
+        }
+
+        // Render Layout: Target Boundary Runway on Top / Piece Tray on Bottom
+        container.innerHTML = `
+          <div class="w-full flex flex-col items-center gap-6">
+            
+            <!-- HORIZONTAL BOUNDARY RUNWAY (Enforces Left-to-Right Axis) -->
+            <div class="flex flex-col items-center">
+              <span class="text-xs font-mono font-bold text-slate-400 mb-2 uppercase tracking-widest flex items-center gap-2">
+                <span>🎯</span> Assembly Target Runway (Drop or Tap to Place)
+              </span>
+              <div id="runwayBoundary" class="${isGrid ? 'grid grid-cols-2' : 'flex'} gap-2 sm:gap-3 p-3 bg-slate-900 border-2 border-dashed border-indigo-700/80 rounded-2xl shadow-inner max-w-full">
+                <!-- Drop Slots inserted here -->
+              </div>
+            </div>
+
+            <!-- SEPARATION SEAM INDICATOR -->
+            <div class="w-full max-w-md flex items-center justify-center gap-3">
+              <div class="h-0.5 bg-slate-800 flex-1"></div>
+              <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Scrambled Piece Tray</span>
+              <div class="h-0.5 bg-slate-800 flex-1"></div>
+            </div>
+
+            <!-- PIECE TRAY (Horizontal randomized pieces) -->
+            <div id="pieceTray" class="flex flex-wrap items-center justify-center gap-4 p-4 bg-slate-900/60 border border-slate-800 rounded-2xl w-full max-w-3xl min-h-[140px]">
+              <!-- Pieces will be injected here -->
+            </div>
+
+          </div>
+        `;
+
+        renderRunwayAndPieces(ex);
+      };
+      img.src = ex.image;
+    }
+
+    function renderRunwayAndPieces(ex) {
+      const runway = document.getElementById('runwayBoundary');
+      const tray = document.getElementById('pieceTray');
+      runway.innerHTML = '';
+      tray.innerHTML = '';
+
+      const isGrid = ex.division === '2x2-grid';
+
+      // 1. Render Target Runway Slots
+      for (let slotIdx = 0; slotIdx < ex.slotsCount; slotIdx++) {
+        const slotEl = document.createElement('div');
+        slotEl.id = `slot_${slotIdx}`;
+        slotEl.className = `runway-slot border-2 border-dashed border-slate-600 bg-slate-950/80 rounded-xl flex items-center justify-center relative overflow-hidden transition-all duration-200 ${
+          isGrid ? 'w-32 h-28 sm:w-44 sm:h-36' : 'w-28 h-36 sm:w-44 sm:h-52'
+        }`;
+        slotEl.setAttribute('data-slot-index', slotIdx);
+
+        // Guide Ghost outline if active
+        if (isVisualGuideOn) {
+          slotEl.innerHTML = `<span class="text-xs font-mono font-bold text-slate-600 select-none">Slot ${slotIdx + 1}</span>`;
+        }
+
+        // Slot Drag & Touch Events
+        slotEl.ondragover = (e) => { e.preventDefault(); slotEl.classList.add('drag-over-slot'); };
+        slotEl.ondragleave = () => slotEl.classList.remove('drag-over-slot');
+        slotEl.ondrop = (e) => {
+          e.preventDefault();
+          slotEl.classList.remove('drag-over-slot');
+          const pieceId = e.dataTransfer.getData('text/plain');
+          placePieceInSlot(pieceId, slotIdx, ex);
+        };
+        // Tap-to-place fallback
+        slotEl.onclick = () => {
+          if (currentSelectedPiece) {
+            placePieceInSlot(currentSelectedPiece.id, slotIdx, ex);
+          }
+        };
+
+        runway.appendChild(slotEl);
+      }
+
+      // 2. Render Pieces into Tray or Assigned Slots
+      // Shuffle tray presentation to avoid location clue
+      const unplaced = slicePiecesState.filter(p => p.currentSlot === null).sort(() => Math.random() - 0.5);
+
+      slicePiecesState.forEach(piece => {
+        const card = createPieceElement(piece, ex);
+        if (piece.currentSlot !== null) {
+          const destSlot = document.getElementById(`slot_${piece.currentSlot}`);
+          destSlot.innerHTML = '';
+          destSlot.appendChild(card);
+        } else {
+          tray.appendChild(card);
+        }
+      });
+    }
+
+    function createPieceElement(piece, ex) {
+      const isGrid = ex.division === '2x2-grid';
+      const el = document.createElement('div');
+      el.id = piece.id;
+      el.draggable = true;
+      el.className = `piece-card touch-manipulate cursor-grab active:cursor-grabbing bg-slate-800 border-2 ${
+        currentSelectedPiece && currentSelectedPiece.id === piece.id ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700 hover:border-indigo-400'
+      } rounded-xl overflow-hidden relative shadow-lg flex flex-col items-center justify-center transition-transform ${
+        isGrid ? 'w-32 h-28 sm:w-44 sm:h-36' : 'w-28 h-36 sm:w-44 sm:h-52'
+      }`;
+
+      // Rotation styling
+      el.innerHTML = `
+        <div class="w-full h-full flex items-center justify-center overflow-hidden pointer-events-none">
+          <img src="${piece.dataUrl}" class="w-full h-full object-cover transition-transform duration-200" style="transform: rotate(${piece.rot}deg);" alt="Slice piece" />
+        </div>
+        ${ex.allowRotation ? `
+          <button title="Rotate Piece 90°" class="rotate-btn absolute bottom-1.5 right-1.5 w-8 h-8 rounded-lg bg-indigo-600/90 hover:bg-indigo-500 text-white text-xs flex items-center justify-center shadow-md z-10">
+            🔄
+          </button>
+        ` : ''}
+        <!-- Unplace / return button if inside slot -->
+        ${piece.currentSlot !== null ? `
+          <button title="Remove back to tray" class="unplace-btn absolute top-1.5 left-1.5 w-6 h-6 rounded-md bg-rose-600/80 hover:bg-rose-500 text-white text-[10px] flex items-center justify-center shadow-md z-10">
+            ✕
+          </button>
+        ` : ''}
+      `;
+
+      // Tap-to-select for tablet support
+      el.onclick = (e) => {
+        if (e.target.closest('.rotate-btn')) {
+          e.stopPropagation();
+          rotatePiece(piece, ex);
+          return;
+        }
+        if (e.target.closest('.unplace-btn')) {
+          e.stopPropagation();
+          piece.currentSlot = null;
+          renderRunwayAndPieces(ex);
+          return;
+        }
+        // Select or toggle selection
+        if (currentSelectedPiece && currentSelectedPiece.id === piece.id) {
+          currentSelectedPiece = null;
+        } else {
+          currentSelectedPiece = piece;
+        }
+        renderRunwayAndPieces(ex);
+      };
+
+      // Native HTML5 Drag events
+      el.ondragstart = (e) => {
+        e.dataTransfer.setData('text/plain', piece.id);
+        el.classList.add('ghost-dragging');
+        currentSelectedPiece = piece;
+      };
+      el.ondragend = () => {
+        el.classList.remove('ghost-dragging');
+      };
+
+      return el;
+    }
+
+    function rotatePiece(piece, ex) {
+      piece.rot = (piece.rot + 90) % 360;
+      rotationCounter++;
+      renderRunwayAndPieces(ex);
+      checkSliceCompletion(ex);
+    }
+
+    function placePieceInSlot(pieceId, slotIdx, ex) {
+      exerciseAttempts++;
+      const targetPiece = slicePiecesState.find(p => p.id === pieceId);
+      if (!targetPiece) return;
+
+      // If another piece was in this slot, return it to tray
+      const occupying = slicePiecesState.find(p => p.currentSlot === slotIdx);
+      if (occupying) occupying.currentSlot = null;
+
+      targetPiece.currentSlot = slotIdx;
+      currentSelectedPiece = null;
+      renderRunwayAndPieces(ex);
+      checkSliceCompletion(ex);
+    }
+
+    function checkSliceCompletion(ex) {
+      const allPlaced = slicePiecesState.every(p => p.currentSlot !== null);
+      if (!allPlaced) return;
+
+      // Check spatial coordinate correctness & rotation alignment
+      const isCorrect = slicePiecesState.every(p => p.currentSlot === p.correctSlot && p.rot === 0);
+
+      if (isCorrect) {
+        const rubricScore = (exerciseAttempts <= ex.slotsCount && rotationCounter <= 2) ? 3 : 2;
+        logTelemetryTrial('Split-Image Synthesis', ex.title, exerciseAttempts, rotationCounter, rubricScore);
+        triggerSuccessFeedback("Excellent spatial closure! Pieces aligned properly.");
+      } else {
+        // Subtle visual shake or prompt
+        const runway = document.getElementById('runwayBoundary');
+        runway.classList.add('border-amber-400');
+        setTimeout(() => runway.classList.remove('border-amber-400'), 800);
+      }
+    }
+
+
+    /* -------------------------------------------------------------
+       CATEGORY B: BUILDING BLOCK TEMPLATE MATCHING
+       Side-by-side template replication (Target on left, Workspace on right)
+       ------------------------------------------------------------- */
+    function renderBlockWorkspace(ex, container) {
+      const size = ex.size;
+      // Initialize user state grid to null
+      blockUserState = Array(size).fill(null).map(() => Array(size).fill(null));
+
+      container.innerHTML = `
+        <div class="w-full flex flex-col lg:flex-row items-center justify-center gap-8 py-2">
+          
+          <!-- LEFT: REFERENCE BLUEPRINT TEMPLATE -->
+          <div class="flex flex-col items-center bg-slate-900 border-2 border-indigo-500/60 p-5 rounded-2xl shadow-xl">
+            <span class="text-xs font-mono font-bold text-indigo-300 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+              <span>📐</span> Reference Blueprint (Target)
+            </span>
+            <div id="blockTargetGrid" class="grid gap-2" style="grid-template-columns: repeat(${size}, minmax(0, 1fr));">
+              <!-- Target blocks -->
+            </div>
+          </div>
+
+          <!-- MIDDLE ARROW SEPARATOR -->
+          <div class="hidden lg:flex flex-col items-center text-slate-600">
+            <span class="text-3xl font-black text-indigo-400">➔</span>
+            <span class="text-[10px] font-mono uppercase text-slate-500 mt-1">Replicate</span>
+          </div>
+
+          <!-- RIGHT: RAYAN'S INTERACTIVE BUILD GRID & PALETTE -->
+          <div class="flex flex-col items-center bg-slate-900 border border-slate-700/80 p-5 rounded-2xl shadow-xl">
+            <span class="text-xs font-mono font-bold text-slate-300 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+              <span>🏗️</span> Rayan's Construction Workspace
+            </span>
+            
+            <div id="blockUserGrid" class="grid gap-2 mb-4" style="grid-template-columns: repeat(${size}, minmax(0, 1fr));">
+              <!-- Interactive user slots -->
+            </div>
+
+            <!-- Block Supply Palette -->
+            <div class="w-full pt-3 border-t border-slate-800 flex items-center justify-center gap-2">
+              <span class="text-[11px] font-bold text-slate-400 mr-1">Choose Block:</span>
+              <div id="blockSupplyRow" class="flex gap-2">
+                <!-- Color options injected here -->
+              </div>
+              <button onclick="clearUserBlocks(event)" class="ml-2 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-[11px] text-rose-300 border border-rose-500/30">
+                Erase
+              </button>
+            </div>
+          </div>
+
+        </div>
+      `;
+
+      // 1. Render Target Grid
+      const targetGridEl = document.getElementById('blockTargetGrid');
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const colorKey = ex.template[r][c];
+          const cell = document.createElement('div');
+          cell.className = `w-14 h-14 sm:w-16 sm:h-16 rounded-xl border-2 flex items-center justify-center ${
+            colorKey ? `${BLOCK_PALETTE[colorKey].bg} ${BLOCK_PALETTE[colorKey].border} block-cube` : 'border-slate-800 bg-slate-950/60'
+          }`;
+          targetGridEl.appendChild(cell);
+        }
+      }
+
+      // 2. Render Supply Palette
+      let activeColor = Object.keys(BLOCK_PALETTE)[0];
+      const supplyRow = document.getElementById('blockSupplyRow');
+      Object.keys(BLOCK_PALETTE).forEach((colorKey, idx) => {
+        const p = BLOCK_PALETTE[colorKey];
+        const btn = document.createElement('button');
+        btn.id = `paletteBtn_${colorKey}`;
+        btn.className = `w-9 h-9 rounded-xl ${p.bg} ${p.border} block-cube transition-transform ${
+          idx === 0 ? 'ring-4 ring-white scale-110' : 'opacity-85 hover:opacity-100'
+        }`;
+        btn.onclick = () => {
+          activeColor = colorKey;
+          document.querySelectorAll('#blockSupplyRow button').forEach(b => b.className = b.className.replace('ring-4 ring-white scale-110', 'opacity-85'));
+          btn.className = `w-9 h-9 rounded-xl ${p.bg} ${p.border} block-cube ring-4 ring-white scale-110`;
+        };
+        supplyRow.appendChild(btn);
+      });
+
+      // 3. Render Interactive Workspace Grid
+      const userGridEl = document.getElementById('blockUserGrid');
+      renderUserBlockCells(userGridEl, ex, () => activeColor);
+    }
+
+    function renderUserBlockCells(gridEl, ex, getActiveColor) {
+      gridEl.innerHTML = '';
+      const size = ex.size;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const curColor = blockUserState[r][c];
+          const cell = document.createElement('button');
+          cell.className = `w-14 h-14 sm:w-16 sm:h-16 rounded-xl border-2 transition-all flex items-center justify-center ${
+            curColor ? `${BLOCK_PALETTE[curColor].bg} ${BLOCK_PALETTE[curColor].border} block-cube shadow-md` : 'border-dashed border-slate-700 bg-slate-950/60 hover:border-slate-500'
+          }`;
+          cell.onclick = () => {
+            exerciseAttempts++;
+            // If already this color, clear it. Else paint with active
+            const chosen = getActiveColor();
+            blockUserState[r][c] = (blockUserState[r][c] === chosen) ? null : chosen;
+            renderUserBlockCells(gridEl, ex, getActiveColor);
+            checkBlockCompletion(ex);
+          };
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function clearUserBlocks(e) {
+      e.stopPropagation();
+      const ex = EXERCISE_BANK.blocks[currentExerciseIndex];
+      blockUserState = Array(ex.size).fill(null).map(() => Array(ex.size).fill(null));
+      const userGridEl = document.getElementById('blockUserGrid');
+      const activeColor = Object.keys(BLOCK_PALETTE)[0];
+      renderUserBlockCells(userGridEl, ex, () => activeColor);
+    }
+
+    function checkBlockCompletion(ex) {
+      const size = ex.size;
+      let matched = true;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (blockUserState[r][c] !== ex.template[r][c]) {
+            matched = false;
+            break;
+          }
+        }
+      }
+      if (matched) {
+        const rubricScore = exerciseAttempts <= (size * size) + 2 ? 3 : 2;
+        logTelemetryTrial('Block Template Copying', ex.title, exerciseAttempts, 0, rubricScore);
+        triggerSuccessFeedback("Architectural blueprint matched perfectly!");
+      }
+    }
+
+
+    /* -------------------------------------------------------------
+       CATEGORY C: MENTAL ROTATION & CHIRALITY MATCHING
+       Tests true spatial mental rotation against mirror chirals
+       ------------------------------------------------------------- */
+    function renderRotationWorkspace(ex, container) {
+      container.innerHTML = `
+        <div class="w-full flex flex-col items-center gap-6 py-2">
+          
+          <!-- Master Reference Object (Target) -->
+          <div class="flex flex-col items-center bg-slate-900 border-2 border-indigo-500/80 p-5 rounded-2xl shadow-xl">
+            <span class="text-xs font-mono font-bold text-indigo-300 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+              <span>🎯</span> Target Model (Base Orientation)
+            </span>
+            <div class="w-28 h-28 sm:w-32 sm:h-32 bg-slate-950 rounded-xl p-2 flex items-center justify-center border border-slate-700">
+              ${ex.targetSvg}
+            </div>
+          </div>
+
+          <!-- Prompt Runway Choices -->
+          <div class="w-full max-w-3xl">
+            <span class="text-xs font-mono font-bold text-slate-400 uppercase tracking-widest mb-3 block text-center">
+              Select the matching turned figure (NOT the mirror flip):
+            </span>
+            <div id="rotationChoiceRunway" class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+              <!-- Choices rendered here -->
+            </div>
+          </div>
+
+        </div>
+      `;
+
+      const runway = document.getElementById('rotationChoiceRunway');
+      // Shuffle choices
+      const shuffled = [...ex.choices].sort(() => Math.random() - 0.5);
+
+      shuffled.forEach(choice => {
+        const card = document.createElement('button');
+        card.className = "choice-card touch-manipulate bg-slate-900 hover:bg-slate-800/80 border-2 border-slate-700 hover:border-indigo-400 active:scale-95 p-4 rounded-2xl flex flex-col items-center justify-between transition-all duration-200 h-44 sm:h-52 shadow-md";
+        card.innerHTML = `
+          <div class="flex-1 w-full flex items-center justify-center p-2">${choice.svg}</div>
+          <span class="text-xs font-bold text-slate-300 mt-2">${choice.label}</span>
+        `;
+        card.onclick = () => {
+          exerciseAttempts++;
+          if (choice.isCorrect) {
+            card.classList.remove('border-slate-700');
+            card.classList.add('border-emerald-500', 'bg-emerald-950/40');
+            const rubricScore = exerciseAttempts === 1 ? 3 : 2;
+            logTelemetryTrial('Mental Rotation', ex.title, exerciseAttempts, 0, rubricScore);
+            triggerSuccessFeedback("Correct rotation identified without mirror error!");
+          } else {
+            card.classList.add('border-rose-500', 'bg-rose-950/30', 'opacity-50');
+            card.disabled = true;
+          }
+        };
+        runway.appendChild(card);
+      });
+    }
+
+
+    /* -------------------------------------------------------------
+       CATEGORY D: COORDINATE MATRIX & CARDINAL PREPOSITIONS
+       Spatial prepositions (top-right, center, bottom-left)
+       ------------------------------------------------------------- */
+    function renderMatrixWorkspace(ex, container) {
+      container.innerHTML = `
+        <div class="w-full flex flex-col items-center gap-6 py-2">
+          
+          <!-- Directive -->
+          <div class="flex items-center gap-3 bg-indigo-950/40 border border-indigo-700/60 px-5 py-3 rounded-xl">
+            <span class="text-3xl">${ex.itemIcon}</span>
+            <div>
+              <span class="text-[10px] font-mono text-indigo-300 uppercase tracking-widest block">Active Manipulative</span>
+              <span class="text-sm font-extrabold text-white">${ex.itemName}</span>
+            </div>
+          </div>
+
+          <!-- 3x3 Coordinate Pegboard Grid -->
+          <div id="matrixBoard" class="grid grid-cols-3 gap-3 bg-slate-900 p-5 rounded-3xl border-2 border-slate-700 shadow-2xl">
+            <!-- 9 matrix slots -->
+          </div>
+
+        </div>
+      `;
+
+      const board = document.getElementById('matrixBoard');
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const slot = document.createElement('button');
+          slot.className = "w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-dashed border-slate-700 hover:border-indigo-400 bg-slate-950/70 flex flex-col items-center justify-center transition active:scale-95";
+          
+          let posLabel = (r===0&&c===0) ? 'Top Left' : (r===0&&c===2) ? 'Top Right' : (r===1&&c===1) ? 'Center' : (r===2&&c===0) ? 'Bottom Left' : (r===2&&c===2) ? 'Bottom Right' : '';
+          slot.innerHTML = `<span class="text-[9px] font-mono text-slate-600 font-bold">${posLabel}</span>`;
+
+          slot.onclick = () => {
+            exerciseAttempts++;
+            if (r === ex.targetRow && c === ex.targetCol) {
+              slot.innerHTML = `<span class="text-4xl animate-bounce">${ex.itemIcon}</span>`;
+              slot.classList.remove('border-dashed', 'border-slate-700');
+              slot.classList.add('border-emerald-500', 'bg-emerald-950/50');
+              const rubricScore = exerciseAttempts === 1 ? 3 : 2;
+              logTelemetryTrial('Coordinate Matrix', ex.title, exerciseAttempts, 0, rubricScore);
+              triggerSuccessFeedback("Target placed at the exact spatial coordinate!");
+            } else {
+              slot.classList.add('border-rose-500', 'bg-rose-950/30');
+              setTimeout(() => slot.classList.remove('border-rose-500', 'bg-rose-950/30'), 700);
+            }
+          };
+          board.appendChild(slot);
+        }
+      }
+    }
+
+
+    /* ==========================================================================
+       5. REINFORCEMENT & TELEMETRY LOGGING (ABLLS-R 0–4)
+       ========================================================================== */
+    function triggerSuccessFeedback(msg) {
+      const banner = document.getElementById('feedbackBanner');
+      document.getElementById('feedbackMessage').textContent = msg;
+      banner.classList.remove('opacity-0', 'pointer-events-none');
+      banner.classList.add('opacity-100');
+      speakInstruction("Well done, Rayan! That matches.");
+    }
+
+    function hideFeedback() {
+      const banner = document.getElementById('feedbackBanner');
+      banner.classList.add('opacity-0', 'pointer-events-none');
+      banner.classList.remove('opacity-100');
+    }
+
+    function nextExercise() {
+      hideFeedback();
+      const bank = EXERCISE_BANK[currentCategory];
+      currentExerciseIndex = (currentExerciseIndex + 1) % bank.length;
+      renderActiveExercise();
+    }
+
+    function resetCurrentExercise() {
+      renderActiveExercise();
+    }
+
+    function toggleVisualGuide() {
+      isVisualGuideOn = !isVisualGuideOn;
+      document.getElementById('guideBtnLabel').textContent = isVisualGuideOn ? "Hide Outline" : "Show Outline";
+      renderActiveExercise();
+    }
+
+    function logTelemetryTrial(category, taskName, attempts, rotations, abllsScore) {
+      const entry = {
+        id: 'trial_' + Date.now(),
+        category,
+        taskName,
+        attempts,
+        rotations,
+        abllsScore,
+        timestamp: new Date().toLocaleTimeString()
+      };
+      sessionLogs.unshift(entry);
+      localStorage.setItem('rayan_spatial_telemetry', JSON.stringify(sessionLogs));
+      updateKpis();
+    }
+
+    function updateKpis() {
+      const total = sessionLogs.length;
+      document.getElementById('kpiTotalTrials').textContent = total;
+      if (total === 0) return;
+
+      const firstPass = sessionLogs.filter(l => l.attempts === 1).length;
+      const pct = Math.round((firstPass / total) * 100);
+      document.getElementById('kpiFirstAccuracy').textContent = `${pct}%`;
+      
+      const snaps = sessionLogs.filter(l => l.category.includes('Split') || l.category.includes('Block')).length;
+      document.getElementById('kpiHorizontalSnaps').textContent = snaps;
+
+      document.getElementById('kpiMasteryRubric').textContent = pct >= 80 ? 'Score 3 (Proficient)' : 'Score 2 (Developing)';
+    }
+
+    function renderAuditTable() {
+      updateKpis();
+      const body = document.getElementById('auditTableBody');
+      if (sessionLogs.length === 0) {
+        body.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-sans text-sm">No telemetry logged yet for this active session.</td></tr>`;
+        return;
+      }
+      body.innerHTML = sessionLogs.map((log, idx) => `
+        <tr class="hover:bg-slate-800/50">
+          <td class="py-2.5 px-4 text-slate-400">${idx + 1}</td>
+          <td class="py-2.5 px-4 font-sans font-bold text-slate-200">${log.category}</td>
+          <td class="py-2.5 px-4 max-w-xs truncate font-sans">${log.taskName}</td>
+          <td class="py-2.5 px-4">${log.attempts}</td>
+          <td class="py-2.5 px-4">${log.rotations}</td>
+          <td class="py-2.5 px-4">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${log.abllsScore >= 3 ? 'bg-emerald-950 text-emerald-400 border border-emerald-700/60' : 'bg-amber-950 text-amber-400 border border-amber-700/60'}">
+              Score ${log.abllsScore}
+            </span>
+          </td>
+          <td class="py-2.5 px-4 text-slate-400">${log.timestamp}</td>
+        </tr>
+      `).join('');
+    }
+
+    function clearAuditTelemetry() {
+      sessionLogs = [];
+      localStorage.removeItem('rayan_spatial_telemetry');
+      renderAuditTable();
+    }
+
+    function exportAuditCSV() {
+      if (sessionLogs.length === 0) {
+        alert("No telemetry records available to export.");
+        return;
+      }
+      let csv = "ID,Category,TaskName,Attempts,Rotations,ABLLS_Score,Timestamp\n";
+      sessionLogs.forEach(l => {
+        csv += `"${l.id}","${l.category}","${l.taskName.replace(/"/g, '""')}",${l.attempts},${l.rotations},${l.abllsScore},"${l.timestamp}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rayan_spatial_audit_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
+    /* ==========================================================================
+       6. PARENT AUTHORING STUDIO LOGIC
+       ========================================================================== */
+    let parentUploadedImageSrc = null;
+
+    function previewParentUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        parentUploadedImageSrc = event.target.result;
+        drawParentPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function drawParentPreview() {
+      const canvas = document.getElementById('parentPreviewCanvas');
+      const ctx = canvas.getContext('2d');
+      const style = document.getElementById('parentSliceStyle').value;
+
+      if (!parentUploadedImageSrc) {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Upload an image above to preview cuts', canvas.width / 2, canvas.height / 2);
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        // Draw guideline cut markers
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+
+        if (style === '2-horizontal') {
+          ctx.beginPath();
+          ctx.moveTo(canvas.width / 2, 0);
+          ctx.lineTo(canvas.width / 2, canvas.height);
+          ctx.stroke();
+        } else if (style === '3-horizontal') {
+          ctx.beginPath();
+          ctx.moveTo(canvas.width / 3, 0);
+          ctx.lineTo(canvas.width / 3, canvas.height);
+          ctx.moveTo((canvas.width / 3) * 2, 0);
+          ctx.lineTo((canvas.width / 3) * 2, canvas.height);
+          ctx.stroke();
+        } else if (style === '2x2-grid') {
+          ctx.beginPath();
+          ctx.moveTo(canvas.width / 2, 0);
+          ctx.lineTo(canvas.width / 2, canvas.height);
+          ctx.moveTo(0, canvas.height / 2);
+          ctx.lineTo(canvas.width, canvas.height / 2);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+      };
+      img.src = parentUploadedImageSrc;
+    }
+
+    document.getElementById('parentSliceStyle').addEventListener('change', drawParentPreview);
+
+    function saveCustomSliceExercise() {
+      if (!parentUploadedImageSrc) {
+        alert("Please select or upload an image file first.");
+        return;
+      }
+      const prompt = document.getElementById('parentSlicePrompt').value.trim();
+      const division = document.getElementById('parentSliceStyle').value;
+      const rot = document.getElementById('parentSliceRotation').value === 'random';
+      const slotsCount = division === '3-horizontal' ? 3 : division === '2x2-grid' ? 4 : 2;
+
+      const newEx = {
+        id: 'sl_parent_' + Date.now(),
+        title: 'Custom Parent Photo Cut',
+        prompt: prompt || 'Arrange the cut pieces horizontally into the slots.',
+        speech: prompt || 'Put the picture pieces together along the runway.',
+        division: division,
+        allowRotation: rot,
+        image: parentUploadedImageSrc,
+        slotsCount: slotsCount
+      };
+
+      EXERCISE_BANK.slice.push(newEx);
+      alert("Successfully added to Rayan's Split-Picture Exercise Bank!");
+      switchView('learner');
+      loadExerciseCategory('slice');
+      currentExerciseIndex = EXERCISE_BANK.slice.length - 1;
+      renderActiveExercise();
+    }
+
+    // Parent Block Blueprint Tool
+    function initParentBlockGrid() {
+      const size = parseInt(document.getElementById('parentBlockGridSize').value, 10);
+      parentBlockMatrix = Array(size).fill(null).map(() => Array(size).fill(null));
+
+      // Render Palette pickers
+      const paletteContainer = document.getElementById('parentPalettePicker');
+      paletteContainer.innerHTML = '';
+      Object.keys(BLOCK_PALETTE).forEach(colorKey => {
+        const p = BLOCK_PALETTE[colorKey];
+        const btn = document.createElement('button');
+        btn.className = `w-7 h-7 rounded-lg ${p.bg} ${p.border} block-cube ${
+          parentSelectedColor === colorKey ? 'ring-2 ring-white scale-110' : 'opacity-80'
+        }`;
+        btn.onclick = () => {
+          parentSelectedColor = colorKey;
+          initParentBlockGrid();
+        };
+        paletteContainer.appendChild(btn);
+      });
+
+      // Render Interactive Paint Grid
+      const gridEl = document.getElementById('parentBlockGridContainer');
+      gridEl.innerHTML = '';
+      gridEl.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const cell = document.createElement('button');
+          const cur = parentBlockMatrix[r][c];
+          cell.className = `w-12 h-12 rounded-xl border-2 transition ${
+            cur ? `${BLOCK_PALETTE[cur].bg} ${BLOCK_PALETTE[cur].border} block-cube` : 'border-dashed border-slate-700 bg-slate-900 hover:border-slate-500'
+          }`;
+          cell.onclick = () => {
+            parentBlockMatrix[r][c] = (parentBlockMatrix[r][c] === parentSelectedColor) ? null : parentSelectedColor;
+            cell.className = `w-12 h-12 rounded-xl border-2 transition ${
+              parentBlockMatrix[r][c] ? `${BLOCK_PALETTE[parentBlockMatrix[r][c]].bg} ${BLOCK_PALETTE[parentBlockMatrix[r][c]].border} block-cube` : 'border-dashed border-slate-700 bg-slate-900 hover:border-slate-500'
+            }`;
+          };
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    function saveCustomBlockTemplate() {
+      const title = document.getElementById('parentBlockTitle').value.trim() || 'Parent Block Pattern';
+      const size = parseInt(document.getElementById('parentBlockGridSize').value, 10);
+
+      // Verify at least one block painted
+      const hasBlock = parentBlockMatrix.some(row => row.some(cell => cell !== null));
+      if (!hasBlock) {
+        alert("Please paint at least one block onto the grid before saving.");
+        return;
+      }
+
+      const newEx = {
+        id: 'bl_parent_' + Date.now(),
+        title: title,
+        prompt: `Copy the ${title} blueprint exactly as shown.`,
+        speech: `Build the pattern on your grid to match the parent blueprint.`,
+        size: size,
+        template: JSON.parse(JSON.stringify(parentBlockMatrix))
+      };
+
+      EXERCISE_BANK.blocks.push(newEx);
+      alert("Successfully saved blueprint into Rayan's Block Exercise Bank!");
+      switchView('learner');
+      loadExerciseCategory('blocks');
+      currentExerciseIndex = EXERCISE_BANK.blocks.length - 1;
+      renderActiveExercise();
+    }
+
+    function exportCurriculumJSON() {
+      const json = JSON.stringify(EXERCISE_BANK, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rayan_spatial_curriculum_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importCurriculumJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const imported = JSON.parse(event.target.result);
+          if (imported.slice && imported.blocks) {
+            Object.assign(EXERCISE_BANK, imported);
+            alert("Curriculum bank successfully imported!");
+            switchView('learner');
+            renderActiveExercise();
+          } else {
+            alert("Invalid curriculum JSON structure.");
+          }
+        } catch (err) {
+          alert("Error parsing JSON file: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* ==========================================================================
+       7. AUDIO & SENSORY HELPERS
+       ========================================================================== */
+    function speakInstruction(overrideText) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const currentTask = EXERCISE_BANK[currentCategory][currentExerciseIndex];
+        const text = overrideText || currentTask.speech || currentTask.prompt;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.85; // Measured, steady cadence for comprehension
+        utterance.pitch = 1.0;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    function speakAAC(phrase) {
+      speakInstruction(phrase);
+    }
+
+    function requestBreak() {
+      document.getElementById('breakModal').classList.remove('hidden');
+      speakInstruction("Time for a quick break. Rest your eyes.");
+    }
+
+    function resumeFromBreak() {
+      document.getElementById('breakModal').classList.add('hidden');
+      speakInstruction("Welcome back. Let's continue.");
+    }
+
+    // Initialize initial canvas state
+    window.onload = () => {
+      renderActiveExercise();
+      updateKpis();
+      drawParentPreview();
+    };
+  </script>
+</body>
+</html>

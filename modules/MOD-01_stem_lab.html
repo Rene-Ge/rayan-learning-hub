@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOD-01 | STEM & Spatial Orientation Lab</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    .choice-card { transition: transform 0.15s ease, opacity 0.25s ease, border-color 0.2s ease; }
+    .choice-card:active { transform: scale(0.98); }
+    .dimmed-distractor { opacity: 0.28; pointer-events: none; filter: grayscale(60%); }
+    .drop-zone { border: 2px dashed #475569; }
+    .drop-zone:focus { border-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION & CLOUD STATUS -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div id="syncDot" class="w-3 h-3 rounded-full bg-amber-500"></div>
+      <div>
+        <h1 class="text-base font-extrabold text-white tracking-wide">MOD-01: STEM &amp; Spatial Orientation Lab</h1>
+        <p class="text-[11px] text-slate-400 font-mono">FA 02 Math • FA 03 Science • Horizontal Spatial Runway</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <input type="text" id="apiUrlInput" placeholder="Apps Script Web App URL..." 
+        class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-300 font-mono w-56" />
+      <button onclick="connectCloud()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold px-3 py-1.5 rounded-xl text-xs">Sync</button>
+      <button onclick="toggleParentDrawer()" id="parentToggleBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-1.5 rounded-xl text-xs">
+        🛠️ Parent Studio
+      </button>
+    </div>
+  </header>
+
+  <!-- LANE SWITCHER -->
+  <nav class="bg-slate-900/60 border-b border-slate-800 px-6 py-3 flex flex-wrap gap-2">
+    <button onclick="setLane('math_sandbox')" id="lane-math_sandbox" class="lane-btn bg-sky-600 text-white px-4 py-2 rounded-xl text-xs font-bold">
+      🔢 FA 02: Tactile Ten-Frame Sandbox
+    </button>
+    <button onclick="setLane('science_lab')" id="lane-science_lab" class="lane-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">
+      🔬 FA 03: Material &amp; Variable Lab
+    </button>
+    <button onclick="setLane('spatial_runway')" id="lane-spatial_runway" class="lane-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">
+      🧩 Spatial Axis Runway (Split-Picture)
+    </button>
+    <button onclick="setLane('cloud_bank')" id="lane-cloud_bank" class="lane-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">
+      ☁️ Cloud STEM Challenges (<span id="cloudTaskCount">0</span>)
+    </button>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-6xl w-full mx-auto px-6 py-6 flex-1 flex flex-col justify-between gap-6">
+
+    <!-- =================================================================== -->
+    <!-- LANE 1: FA 02 TACTILE TEN-FRAME & NUMBER MANIPULATIVE SANDBOX       -->
+    <!-- =================================================================== -->
+    <section id="view-math_sandbox" class="space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-sky-400 font-bold">FA02-A1 • Real-World Computation</span>
+            <h2 id="mathPromptText" class="text-xl font-bold text-white mt-1">Build the target number on the horizontal Ten-Frames: 14</h2>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="speakText(document.getElementById('mathPromptText').textContent)" class="bg-slate-800 hover:bg-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold text-sky-300">
+              🔊 Listen
+            </button>
+            <button onclick="newMathChallenge()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-300">
+              Next Problem ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- Horizontal Ten-Frames (2 side-by-side frames of 10 = 20 max, prevents vertical stacking) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+            <p class="text-[11px] font-mono text-slate-400 mb-2">FRAME 1 (TENS)</p>
+            <div id="tenFrame1" class="grid grid-cols-5 gap-2.5"></div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+            <p class="text-[11px] font-mono text-slate-400 mb-2">FRAME 2 (ONES)</p>
+            <div id="tenFrame2" class="grid grid-cols-5 gap-2.5"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-slate-800">
+          <div class="text-sm font-mono text-slate-300">
+            Selected Blocks: <span id="selectedBlockCount" class="text-2xl font-black text-sky-400">0</span>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="resetTenFrames()" class="bg-slate-800 hover:bg-slate-700 px-5 py-3 rounded-2xl text-xs font-bold">Clear Blocks</button>
+            <button onclick="checkMathAnswer()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-8 py-3 rounded-2xl text-sm font-bold shadow-lg">
+              ✅ Check Answer
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LANE 2: FA 03 MATERIAL & VARIABLE ISOLATION LAB                     -->
+    <!-- =================================================================== -->
+    <section id="view-science_lab" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400 font-bold">FA03-B1 • Physical Material Classification</span>
+            <h2 id="sciPrompt" class="text-xl font-bold text-white mt-1">Tap the object that is MAGNETIC (attracted to a magnet):</h2>
+          </div>
+          <button onclick="speakText(document.getElementById('sciPrompt').textContent)" class="bg-slate-800 hover:bg-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold text-sky-300">🔊 Listen</button>
+        </div>
+
+        <!-- Horizontal 3-Card Contrastive Runway -->
+        <div id="sciRunway" class="grid grid-cols-1 md:grid-cols-3 gap-6 my-6"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LANE 3: SPATIAL AXIS RUNWAY (ANTI-STACKING SPLIT-PICTURE)           -->
+    <!-- =================================================================== -->
+    <section id="view-spatial_runway" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">FLQR-04.1 / Spatial Axis Alignment</span>
+            <h2 class="text-xl font-bold text-white mt-1">Arrange the slices Left-to-Right along the horizontal track. Tap a slice to rotate 90°.</h2>
+          </div>
+          <div class="flex gap-2">
+            <select id="spatialPresetSelect" onchange="loadSpatialPreset()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="wrench">Built-In: Torque Wrench Blueprint (3-Slice)</option>
+              <option value="circuit">Built-In: Microcontroller Board (3-Slice)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Reference Thumbnail -->
+        <div class="flex items-center gap-4 bg-slate-950 border border-slate-800 rounded-2xl p-3 mb-6">
+          <canvas id="spatialRefCanvas" width="180" height="90" class="rounded-lg border border-slate-700 bg-slate-900"></canvas>
+          <div class="text-xs text-slate-300">
+            <p class="font-bold text-white">Target Reference Model</p>
+            <p class="text-slate-400 mt-0.5">Match the horizontal left-to-right orientation. Vertical stacking is disabled by the runway.</p>
+          </div>
+        </div>
+
+        <!-- STRICT HORIZONTAL RUNWAY SLOTS (1 -> 2 -> 3) -->
+        <p class="text-[11px] font-mono text-sky-400 uppercase font-bold mb-2">1. Target Horizontal Runway (Left ➔ Center ➔ Right)</p>
+        <div id="spatialTargetRunway" class="grid grid-cols-3 gap-4 bg-slate-950 border-2 border-sky-500/40 rounded-2xl p-4 mb-6"></div>
+
+        <!-- Scrambled Pieces Tray -->
+        <p class="text-[11px] font-mono text-slate-400 uppercase font-bold mb-2">2. Pieces Tray (Tap piece to rotate 90°, then tap a slot above to place)</p>
+        <div id="spatialPiecesTray" class="grid grid-cols-3 gap-4 bg-slate-950/60 border border-slate-800 rounded-2xl p-4 mb-6"></div>
+
+        <div class="flex justify-end gap-3">
+          <button onclick="loadSpatialPreset()" class="bg-slate-800 hover:bg-slate-700 px-5 py-2.5 rounded-xl text-xs font-bold">Reset Pieces</button>
+          <button onclick="verifySpatialRunway()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-7 py-2.5 rounded-xl text-xs font-bold">✅ Verify Alignment</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LANE 4: CLOUD-SYNCED STEM EXERCISES (FROM GOOGLE SHEETS + DRIVE)    -->
+    <!-- =================================================================== -->
+    <section id="view-cloud_bank" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span id="cloudTaskBadge" class="text-[11px] font-mono uppercase tracking-wider text-indigo-400 font-bold">Cloud STEM Exercise</span>
+            <h2 id="cloudPromptText" class="text-xl font-bold text-white mt-1">Loading cloud tasks...</h2>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="speakText(document.getElementById('cloudPromptText').textContent)" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold text-sky-300">🔊 Listen</button>
+            <button onclick="nextCloudTask()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Next Task ➔</button>
+          </div>
+        </div>
+        <div id="cloudRunwayGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6 my-6"></div>
+      </div>
+    </section>
+
+    <!-- PARENT CALIBRATION & DUAL-CHANNEL AAC FOOTER -->
+    <footer class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono text-slate-400 uppercase font-bold mr-1">AAC:</span>
+        <button onclick="speakText('I need help please.')" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold text-amber-300">🙋 Help</button>
+        <button onclick="speakText('I need a short break.')" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold text-sky-300">⏸️ Break</button>
+        <button onclick="speakText('I am finished.')" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-300">✅ Done</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono text-slate-400 uppercase font-bold">Parent Calibration:</span>
+        <button onclick="logCalibration('Too Primitive')" class="bg-slate-800 hover:bg-amber-700 px-3 py-1.5 rounded-lg text-[11px] font-bold">🔽 Too Primitive</button>
+        <button onclick="logCalibration('Optimal Fit')" class="bg-slate-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-[11px] font-bold">👍 Optimal Fit</button>
+        <button onclick="logCalibration('Too Advanced')" class="bg-slate-800 hover:bg-rose-700 px-3 py-1.5 rounded-lg text-[11px] font-bold">🔼 Too Advanced</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- COLLAPSIBLE PARENT AUTHORING STUDIO (PUSHES TO SHEETS + DRIVE)        -->
+  <!-- ===================================================================== -->
+  <aside id="parentDrawer" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-4xl w-full space-y-5 my-8">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-white">MOD-01 Parent Studio — Add Cloud STEM Exercise</h3>
+          <p class="text-xs text-slate-400">Paste 3 images (Ctrl+V) for FA02 Math or FA03 Science. Auto-compresses to &lt;30 KB WebP on Google Drive.</p>
+        </div>
+        <button onclick="toggleParentDrawer()" class="bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Domain</label>
+          <select id="pFaSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+            <option value="FA02">FA 02: Mathematical Reasoning</option>
+            <option value="FA03">FA 03: Scientific Inquiry</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Difficulty Tier</label>
+          <select id="pTierSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+            <option value="1">Tier 1 (Age 7–8 Baseline)</option>
+            <option value="2">Tier 2 (Age 9–11 Developing)</option>
+            <option value="3">Tier 3 (Age 12–14 Proficient)</option>
+            <option value="4">Tier 4 (Age 15–16+ Mastery)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Engine Type</label>
+          <select id="pEngineSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+            <option value="contrastive_runway">3-Card Contrastive Runway</option>
+            <option value="spatial_slice">Split-Picture Spatial Runway</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-400 mb-1">Problem Prompt / Question</label>
+        <input type="text" id="pPromptInput" placeholder="e.g., Which beaker shows water boiling at 100 degrees Celsius?" 
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white" />
+      </div>
+
+      <div id="pCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <button id="pSaveBtn" onclick="publishStemTask()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-2xl text-sm">
+        ☁️ Upload to Google Drive &amp; Add to STEM Bank
+      </button>
+    </div>
+  </aside>
+
+  <canvas id="compressCanvas" class="hidden"></canvas>
+
+  <script>
+    let cloudTasks = [];
+    let currentCloudIdx = 0;
+    let trialStartTime = Date.now();
+    let firstTry = true;
+    let activeFa = "FA02";
+    let activeTaskId = "BUILTIN_TENFRAME";
+
+    // Math Ten-Frame State
+    let mathTarget = 14;
+    let frameState = new Array(20).fill(false);
+
+    // Science Built-in State
+    const sciQuestions = [
+      {
+        id: "SCI_MAG_01",
+        prompt: "Tap the object that is MAGNETIC (attracted to a magnet):",
+        options: [
+          { label: "Steel Wrench", icon: "🔧", desc: "Ferrous Metal", correct: true },
+          { label: "Wooden Block", icon: "🪵", desc: "Natural Timber", correct: false },
+          { label: "Plastic Bottle", icon: "🧴", desc: "Polymer Plastic", correct: false }
+        ]
+      },
+      {
+        id: "SCI_BUOY_01",
+        prompt: "Tap the object that will FLOAT on top of water:",
+        options: [
+          { label: "Sealed Air Buoy", icon: "🛟", desc: "Low Density / Trapped Air", correct: true },
+          { label: "Solid Iron Weight", icon: "🏋️", desc: "High Density Metal", correct: false },
+          { label: "Granite Rock", icon: "🪨", desc: "Dense Mineral", correct: false }
+        ]
+      }
+    ];
+    let sciIdx = 0;
+
+    // Spatial Slicer State
+    let spatialSlots = [null, null, null];
+    let spatialTray = [];
+    let selectedTrayIdx = null;
+
+    // Parent Studio Draft
+    let pDraft = [
+      { label: "Target Correct", is_correct: true, base64Data: "" },
+      { label: "Distractor 1", is_correct: false, base64Data: "" },
+      { label: "Distractor 2", is_correct: false, base64Data: "" }
+    ];
+
+    window.onload = () => {
+      const savedUrl = localStorage.getItem("rayan_cloud_api_url") || "";
+      document.getElementById("apiUrlInput").value = savedUrl;
+      renderTenFrames();
+      renderScienceTrial();
+      loadSpatialPreset();
+      renderParentCards();
+      if (savedUrl) connectCloud();
+    };
+
+    function speakText(txt) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    function setLane(lane) {
+      ["math_sandbox", "science_lab", "spatial_runway", "cloud_bank"].forEach(l => {
+        document.getElementById(`view-${l}`).classList.toggle("hidden", l !== lane);
+        document.getElementById(`lane-${l}`).className = l === lane
+          ? "lane-btn bg-sky-600 text-white px-4 py-2 rounded-xl text-xs font-bold"
+          : "lane-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold";
+      });
+      firstTry = true;
+      trialStartTime = Date.now();
+      if (lane === "math_sandbox") { activeFa = "FA02"; activeTaskId = "TENFRAME_" + mathTarget; }
+      if (lane === "science_lab") { activeFa = "FA03"; activeTaskId = sciQuestions[sciIdx].id; }
+      if (lane === "spatial_runway") { activeFa = "FA02"; activeTaskId = "SPATIAL_AXIS"; }
+      if (lane === "cloud_bank") renderCloudTask();
+    }
+
+    // --- CLOUD SYNC ---
+    async function connectCloud() {
+      const url = document.getElementById("apiUrlInput").value.trim();
+      if (!url) return;
+      localStorage.setItem("rayan_cloud_api_url", url);
+      const dot = document.getElementById("syncDot");
+      dot.className = "w-3 h-3 rounded-full bg-sky-400 animate-pulse";
+
+      try {
+        const res = await fetch(`${url}?action=get_exercises&module_id=MOD-01`);
+        const data = await res.json();
+        if (data.status === "ok") {
+          cloudTasks = data.exercises || [];
+          document.getElementById("cloudTaskCount").textContent = cloudTasks.length;
+          dot.className = "w-3 h-3 rounded-full bg-emerald-400";
+          renderCloudTask();
+        }
+      } catch (e) {
+        dot.className = "w-3 h-3 rounded-full bg-rose-500";
+      }
+    }
+
+    async function pushTelemetry(score, calibration = "Optimal Fit") {
+      const url = localStorage.getItem("rayan_cloud_api_url");
+      if (!url) return;
+      const latency = ((Date.now() - trialStartTime) / 1000).toFixed(1);
+      await fetch(url, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "log_telemetry",
+          module_id: "MOD-01",
+          fa_code: activeFa,
+          task_id: activeTaskId,
+          level_tier: 1,
+          first_try: firstTry,
+          latency_sec: latency,
+          ablls_score: score,
+          parent_calibration: calibration
+        })
+      });
+    }
+
+    function logCalibration(cal) {
+      pushTelemetry(3, cal);
+      speakText("Calibration saved.");
+    }
+
+    // --- LANE 1: TEN-FRAME SANDBOX ---
+    function renderTenFrames() {
+      const f1 = document.getElementById("tenFrame1");
+      const f2 = document.getElementById("tenFrame2");
+      f1.innerHTML = "";
+      f2.innerHTML = "";
+      for (let i = 0; i < 20; i++) {
+        const btn = document.createElement("button");
+        btn.className = `h-14 rounded-xl border-2 font-mono font-bold text-sm transition ${
+          frameState[i] ? "bg-sky-500 border-sky-300 text-slate-950 shadow-md" : "bg-slate-900 border-slate-700 text-slate-500 hover:border-slate-500"
+        }`;
+        btn.textContent = frameState[i] ? "●" : i + 1;
+        btn.onclick = () => {
+          frameState[i] = !frameState[i];
+          renderTenFrames();
+        };
+        (i < 10 ? f1 : f2).appendChild(btn);
+      }
+      document.getElementById("selectedBlockCount").textContent = frameState.filter(Boolean).length;
+    }
+
+    function resetTenFrames() {
+      frameState.fill(false);
+      renderTenFrames();
+    }
+
+    function newMathChallenge() {
+      mathTarget = Math.floor(Math.random() * 16) + 4; // 4 to 19
+      activeTaskId = "TENFRAME_" + mathTarget;
+      firstTry = true;
+      trialStartTime = Date.now();
+      resetTenFrames();
+      document.getElementById("mathPromptText").textContent = `Build the target number on the horizontal Ten-Frames: ${mathTarget}`;
+      speakText(`Build the number ${mathTarget}`);
+    }
+
+    function checkMathAnswer() {
+      const count = frameState.filter(Boolean).length;
+      if (count === mathTarget) {
+        const score = firstTry ? 3 : 2;
+        speakText(`Correct! That is ${mathTarget}.`);
+        pushTelemetry(score);
+        setTimeout(newMathChallenge, 1200);
+      } else {
+        firstTry = false;
+        speakText(`You placed ${count}. Look closely and adjust to ${mathTarget}.`);
+      }
+    }
+
+    // --- LANE 2: SCIENCE RUNWAY ---
+    function renderScienceTrial() {
+      const q = sciQuestions[sciIdx];
+      activeTaskId = q.id;
+      firstTry = true;
+      trialStartTime = Date.now();
+      document.getElementById("sciPrompt").textContent = q.prompt;
+      const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+      const grid = document.getElementById("sciRunway");
+      grid.innerHTML = shuffled.map((opt, idx) => `
+        <button id="sciOpt_${idx}" onclick="selectScienceOption(${idx}, ${opt.correct})" 
+          class="choice-card bg-slate-950 border-2 border-slate-700 hover:border-emerald-400 rounded-2xl p-6 flex flex-col items-center text-center gap-3">
+          <span class="text-5xl">${opt.icon}</span>
+          <span class="text-base font-bold text-white">${opt.label}</span>
+          <span class="text-xs font-mono text-slate-400">${opt.desc}</span>
+        </button>
+      `).join("");
+    }
+
+    function selectScienceOption(idx, isCorrect) {
+      if (isCorrect) {
+        const score = firstTry ? 3 : 2;
+        speakText("Correct material identified.");
+        pushTelemetry(score);
+        sciIdx = (sciIdx + 1) % sciQuestions.length;
+        setTimeout(renderScienceTrial, 1100);
+      } else {
+        firstTry = false;
+        document.getElementById(`sciOpt_${idx}`).classList.add("dimmed-distractor");
+        speakText("Look closely at the material property. Try again.");
+      }
+    }
+
+    // --- LANE 3: SPATIAL SPLIT-PICTURE RUNWAY ---
+    function drawBlueprintGraphic(ctx, w, h, preset) {
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 4;
+      if (preset === "wrench") {
+        // Draw Left Jaw, Center Shaft, Right Box-End
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(30, h/2 - 10, w - 60, 20);
+        ctx.beginPath(); ctx.arc(30, h/2, 22, 0.5, Math.PI*2 - 0.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(w - 30, h/2, 20, 0, Math.PI*2); ctx.stroke();
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(w/2 - 20, h/2 - 14, 40, 28);
+      } else {
+        // Draw Microcontroller PCB
+        ctx.fillStyle = "#065f46";
+        ctx.fillRect(15, 15, w - 30, h - 30);
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(w/2 - 25, h/2 - 20, 50, 40);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(25, 25, 20, 40);
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(w - 40, h/2, 16, 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    function loadSpatialPreset() {
+      const preset = document.getElementById("spatialPresetSelect").value;
+      const refCanvas = document.getElementById("spatialRefCanvas");
+      drawBlueprintGraphic(refCanvas.getContext("2d"), refCanvas.width, refCanvas.height, preset);
+
+      // Slice into 3 horizontal segments (0=Left, 1=Center, 2=Right)
+      const fullCanvas = document.createElement("canvas");
+      fullCanvas.width = 360; fullCanvas.height = 180;
+      drawBlueprintGraphic(fullCanvas.getContext("2d"), 360, 180, preset);
+
+      const pieces = [0, 1, 2].map(index => {
+        const pCanvas = document.createElement("canvas");
+        pCanvas.width = 120; pCanvas.height = 180;
+        pCanvas.getContext("2d").drawImage(fullCanvas, index * 120, 0, 120, 180, 0, 0, 120, 180);
+        const rotations = [0, 90, 180, 270];
+        return {
+          correctIndex: index,
+          dataUrl: pCanvas.toDataURL(),
+          rotation: rotations[Math.floor(Math.random() * rotations.length)]
+        };
+      });
+
+      spatialSlots = [null, null, null];
+      spatialTray = pieces.sort(() => Math.random() - 0.5);
+      selectedTrayIdx = null;
+      firstTry = true;
+      trialStartTime = Date.now();
+      renderSpatialUI();
+    }
+
+    function renderSpatialUI() {
+      const runway = document.getElementById("spatialTargetRunway");
+      runway.innerHTML = spatialSlots.map((piece, slotIdx) => `
+        <div onclick="placeInSlot(${slotIdx})" class="h-36 rounded-xl border-2 border-dashed border-sky-500/50 bg-slate-900 flex items-center justify-center cursor-pointer overflow-hidden relative">
+          ${piece 
+            ? `<img src="${piece.dataUrl}" style="transform: rotate(${piece.rotation}deg)" class="h-full object-contain transition-transform" />`
+            : `<span class="text-xs font-mono text-slate-500">Slot ${slotIdx + 1}</span>`}
+        </div>
+      `).join("");
+
+      const tray = document.getElementById("spatialPiecesTray");
+      tray.innerHTML = spatialTray.map((piece, idx) => {
+        if (!piece) return `<div class="h-36 rounded-xl bg-slate-900/30 border border-slate-800"></div>`;
+        const isSel = selectedTrayIdx === idx;
+        return `
+          <div onclick="tapTrayPiece(${idx})" class="h-36 rounded-xl border-2 ${isSel ? 'border-amber-400 bg-slate-800' : 'border-slate-700 bg-slate-900'} flex flex-col items-center justify-center cursor-pointer p-2 relative">
+            <img src="${piece.dataUrl}" style="transform: rotate(${piece.rotation}deg)" class="h-28 object-contain transition-transform" />
+            <span class="text-[10px] font-mono text-amber-300 mt-1">Tap to Rotate (${piece.rotation}°)</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function tapTrayPiece(idx) {
+      if (selectedTrayIdx === idx) {
+        spatialTray[idx].rotation = (spatialTray[idx].rotation + 90) % 360;
+      } else {
+        selectedTrayIdx = idx;
+      }
+      renderSpatialUI();
+    }
+
+    function placeInSlot(slotIdx) {
+      if (spatialSlots[slotIdx]) {
+        // Return piece to first empty tray spot
+        const emptyTray = spatialTray.findIndex(p => p === null);
+        if (emptyTray !== -1) spatialTray[emptyTray] = spatialSlots[slotIdx];
+        spatialSlots[slotIdx] = null;
+      } else if (selectedTrayIdx !== null && spatialTray[selectedTrayIdx]) {
+        spatialSlots[slotIdx] = spatialTray[selectedTrayIdx];
+        spatialTray[selectedTrayIdx] = null;
+        selectedTrayIdx = null;
+      }
+      renderSpatialUI();
+    }
+
+    function verifySpatialRunway() {
+      const allFilled = spatialSlots.every(p => p !== null);
+      if (!allFilled) return speakText("Place all three pieces on the horizontal track first.");
+      const isAligned = spatialSlots.every((p, idx) => p.correctIndex === idx && p.rotation === 0);
+      if (isAligned) {
+        const score = firstTry ? 3 : 2;
+        speakText("Excellent horizontal alignment!");
+        pushTelemetry(score);
+      } else {
+        firstTry = false;
+        speakText("Check the rotation and left-to-right order.");
+      }
+    }
+
+    // --- LANE 4: CLOUD STEM TASKS ---
+    function renderCloudTask() {
+      const grid = document.getElementById("cloudRunwayGrid");
+      if (!cloudTasks.length) {
+        document.getElementById("cloudPromptText").textContent = "No cloud STEM exercises yet. Click 'Parent Studio' to add one!";
+        grid.innerHTML = "";
+        return;
+      }
+      const task = cloudTasks[currentCloudIdx % cloudTasks.length];
+      activeFa = task.FA_Code;
+      activeTaskId = task.Task_ID;
+      firstTry = true;
+      trialStartTime = Date.now();
+
+      document.getElementById("cloudTaskBadge").textContent = `${task.FA_Code} • Tier ${task.Level_Tier}`;
+      document.getElementById("cloudPromptText").textContent = task.Prompt_Text;
+      const options = JSON.parse(task.Media_JSON || "[]").sort(() => Math.random() - 0.5);
+
+      grid.innerHTML = options.map((opt, idx) => `
+        <button id="cOpt_${idx}" onclick="selectCloudOpt(${idx}, ${opt.is_correct})" 
+          class="choice-card bg-slate-950 border-2 border-slate-700 hover:border-sky-400 rounded-2xl overflow-hidden flex flex-col text-left">
+          <img src="${opt.url}" class="w-full h-48 object-cover bg-slate-900" />
+          <div class="p-4 text-sm font-bold text-white">${opt.label}</div>
+        </button>
+      `).join("");
+    }
+
+    function selectCloudOpt(idx, isCorrect) {
+      if (isCorrect) {
+        pushTelemetry(firstTry ? 3 : 2);
+        speakText("Correct!");
+        setTimeout(nextCloudTask, 1000);
+      } else {
+        firstTry = false;
+        document.getElementById(`cOpt_${idx}`).classList.add("dimmed-distractor");
+        speakText("Look closely and try again.");
+      }
+    }
+
+    function nextCloudTask() {
+      currentCloudIdx++;
+      renderCloudTask();
+    }
+
+    // --- PARENT STUDIO ---
+    function toggleParentDrawer() {
+      const d = document.getElementById("parentDrawer");
+      d.classList.toggle("hidden");
+      d.classList.toggle("flex");
+    }
+
+    function renderParentCards() {
+      document.getElementById("pCardsGrid").innerHTML = pDraft.map((opt, idx) => `
+        <div class="bg-slate-950 border-2 ${opt.is_correct ? 'border-emerald-500' : 'border-slate-800'} rounded-2xl p-3 space-y-2">
+          <label class="flex items-center gap-2 text-xs font-bold ${opt.is_correct ? 'text-emerald-400' : 'text-slate-400'}">
+            <input type="radio" name="pCorrect" ${opt.is_correct ? 'checked' : ''} onchange="pDraft.forEach((o,i)=>o.is_correct=(i===${idx}));renderParentCards();" />
+            ${opt.is_correct ? '✅ Correct Answer' : 'Distractor'}
+          </label>
+          <div tabindex="0" onpaste="pasteParentImg(event, ${idx})" class="drop-zone h-32 rounded-xl flex items-center justify-center text-xs text-slate-400 cursor-pointer overflow-hidden">
+            ${opt.base64Data ? `<img src="${opt.base64Data}" class="w-full h-full object-cover" />` : "Click & Ctrl+V Image"}
+          </div>
+          <input type="text" value="${opt.label}" onchange="pDraft[${idx}].label=this.value" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-white" />
+        </div>
+      `).join("");
+    }
+
+    function pasteParentImg(e, idx) {
+      e.preventDefault();
+      for (let item of (e.clipboardData || window.clipboardData).items) {
+        if (item.type.includes("image")) {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img = new Image();
+            img.onload = () => {
+              const c = document.getElementById("compressCanvas");
+              const scale = img.width > 480 ? 480 / img.width : 1;
+              c.width = img.width * scale; c.height = img.height * scale;
+              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+              pDraft[idx].base64Data = c.toDataURL("image/webp", 0.78);
+              renderParentCards();
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(item.getAsFile());
+        }
+      }
+    }
+
+    async function publishStemTask() {
+      const url = localStorage.getItem("rayan_cloud_api_url");
+      if (!url) return alert("Paste your Apps Script Web App URL in the top bar first.");
+      const prompt_text = document.getElementById("pPromptInput").value.trim();
+      if (!prompt_text || pDraft.some(o => !o.base64Data)) return alert("Enter a prompt and paste all 3 images.");
+
+      const btn = document.getElementById("pSaveBtn");
+      btn.disabled = true; btn.textContent = "⏳ Uploading to Google Drive & Sheets...";
+      try {
+        await fetch(url, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "save_exercise",
+            task_id: `MOD01_${Date.now()}`,
+            module_id: "MOD-01",
+            fa_code: document.getElementById("pFaSelect").value,
+            level_tier: Number(document.getElementById("pTierSelect").value),
+            engine_type: document.getElementById("pEngineSelect").value,
+            prompt_text,
+            media_items: pDraft
+          })
+        });
+        document.getElementById("pPromptInput").value = "";
+        pDraft.forEach(o => o.base64Data = "");
+        renderParentCards();
+        toggleParentDrawer();
+        await connectCloud();
+      } finally {
+        btn.disabled = false; btn.textContent = "☁️ Upload to Google Drive & Add to STEM Bank";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOD-02 | Literacy, Chronology & Digital Intent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    .choice-card { transition: transform 0.15s ease, opacity 0.25s ease; }
+    .dimmed-distractor { opacity: 0.28; pointer-events: none; filter: grayscale(60%); }
+    .drop-zone { border: 2px dashed #475569; }
+    .drop-zone:focus { border-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div id="syncDot" class="w-3 h-3 rounded-full bg-amber-500"></div>
+      <div>
+        <h1 class="text-base font-extrabold text-white tracking-wide">MOD-02: Literacy, Chronology &amp; Digital Intent</h1>
+        <p class="text-[11px] text-slate-400 font-mono">FA 01 Progressive Reading • FA 04 Clock &amp; History • FA 05 Digital Literacy</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <input type="text" id="apiUrlInput" placeholder="Apps Script Web App URL..." 
+        class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-300 font-mono w-56" />
+      <button onclick="connectCloud()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 font-bold px-3 py-1.5 rounded-xl text-xs">Sync</button>
+      <button onclick="toggleParentDrawer()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-4 py-1.5 rounded-xl text-xs">
+        🛠️ Parent Studio
+      </button>
+    </div>
+  </header>
+
+  <!-- LANE SWITCHER -->
+  <nav class="bg-slate-900/60 border-b border-slate-800 px-6 py-3 flex flex-wrap gap-2">
+    <button onclick="setLane('reading_runway')" id="lane-reading_runway" class="lane-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold">
+      📖 FA 01: Progressive Reading Runway
+    </button>
+    <button onclick="setLane('clock_history')" id="lane-clock_history" class="lane-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">
+      🕒 FA 04: Red/Blue Clock &amp; Timeline
+    </button>
+    <button onclick="setLane('digital_intent')" id="lane-digital_intent" class="lane-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">
+      🛡️ FA 05: Digital Intent (Fact vs. Ad)
+    </button>
+  </nav>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="max-w-6xl w-full mx-auto px-6 py-6 flex-1 flex flex-col justify-between gap-6">
+
+    <!-- =================================================================== -->
+    <!-- LANE 1: FA 01 PROGRESSIVE READING COMPREHENSION RUNWAY              -->
+    <!-- =================================================================== -->
+    <section id="view-reading_runway" class="space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4 mb-6">
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] font-mono uppercase text-indigo-400 font-bold">Active Difficulty Tier:</span>
+            <select id="readingTierFilter" onchange="renderReadingTask()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white font-bold">
+              <option value="ALL">All Tiers (Auto-Progressive)</option>
+              <option value="1">Tier 1: Single Concrete Sentence</option>
+              <option value="2">Tier 2: Compound Cause &amp; Effect</option>
+              <option value="3">Tier 3: 3-Line Sequential Story</option>
+              <option value="4">Tier 4: Critical Analysis</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="speakText(document.getElementById('readingSentenceDisplay').textContent)" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-xs font-bold">
+              🔊 Read Aloud (0.85x)
+            </button>
+            <button onclick="nextReadingTask()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">
+              Next Sentence ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentence Prompt Banner -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 mb-6 text-center">
+          <p id="readingMetaTag" class="text-[11px] font-mono text-slate-400 uppercase mb-2">Tier 1 • Subject + Verb + Object</p>
+          <p id="readingSentenceDisplay" class="text-2xl md:text-3xl font-bold text-white leading-relaxed">
+            Loading reading exercises...
+          </p>
+        </div>
+
+        <!-- STRICT HORIZONTAL 3-CARD CONTRASTIVE RUNWAY -->
+        <div id="readingRunwayGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LANE 2: FA 04 RED-HOUR / BLUE-MINUTE CLOCK & CHRONOLOGY LAB         -->
+    <!-- =================================================================== -->
+    <section id="view-clock_history" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-[11px] font-mono uppercase text-amber-400 font-bold">FA04 / FLQR-07.2 • Visual Time &amp; Routine Anchors</span>
+            <h2 id="clockPromptText" class="text-xl font-bold text-white mt-1">Match the routine to the Red-Hour / Blue-Minute clock:</h2>
+          </div>
+          <button onclick="nextClockChallenge()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Next Time ➔</button>
+        </div>
+
+        <!-- Day-Part Anchor Banner -->
+        <div id="dayPartBanner" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 mb-6 flex items-center justify-between">
+          <div>
+            <span id="dayPartBadge" class="px-3 py-1 rounded-full bg-amber-950 text-amber-300 border border-amber-700 text-xs font-bold">☀️ MORNING ANCHOR</span>
+            <p id="routinePrompt" class="text-lg font-bold text-white mt-2">Breakfast &amp; Morning Prep at 7:30 AM</p>
+          </div>
+          <button onclick="speakText(document.getElementById('routinePrompt').textContent)" class="bg-slate-800 px-4 py-2.5 rounded-xl text-xs font-bold text-sky-300">🔊 Listen</button>
+        </div>
+
+        <!-- Horizontal 3-Clock Runway -->
+        <div id="clockRunwayGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- LANE 3: FA 05 DIGITAL INTENT SORTER (FACT VS. AD VS. CLICKBAIT)     -->
+    <!-- =================================================================== -->
+    <section id="view-digital_intent" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-[11px] font-mono uppercase text-emerald-400 font-bold">FA05-A1 • Digital &amp; Information Literacy</span>
+            <h2 class="text-xl font-bold text-white mt-1">Inspect the screen card below. What is its true intent?</h2>
+          </div>
+          <button onclick="nextDigitalItem()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Next Screen ➔</button>
+        </div>
+
+        <!-- Simulated Webpage / Feed Card -->
+        <div id="digitalCardPreview" class="bg-slate-950 border-2 border-slate-700 rounded-2xl p-6 my-6 max-w-2xl mx-auto"></div>
+
+        <!-- Horizontal 3-Category Selector -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button onclick="checkDigitalIntent('Educational')" class="bg-slate-950 hover:bg-sky-950 border-2 border-slate-700 hover:border-sky-400 rounded-2xl p-5 text-center">
+            <span class="text-3xl block mb-1">📚</span>
+            <span class="text-sm font-bold text-white">Educational / Fact</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">Teaches verified information</span>
+          </button>
+          <button onclick="checkDigitalIntent('Advertisement')" class="bg-slate-950 hover:bg-amber-950 border-2 border-slate-700 hover:border-amber-400 rounded-2xl p-5 text-center">
+            <span class="text-3xl block mb-1">🏷️</span>
+            <span class="text-sm font-bold text-white">Sponsored Advertisement</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">Trying to sell a product</span>
+          </button>
+          <button onclick="checkDigitalIntent('Clickbait')" class="bg-slate-950 hover:bg-rose-950 border-2 border-slate-700 hover:border-rose-400 rounded-2xl p-5 text-center">
+            <span class="text-3xl block mb-1">⚠️</span>
+            <span class="text-sm font-bold text-white">Clickbait / Trap</span>
+            <span class="text-[11px] text-slate-400 block mt-0.5">Fake prize or urgent warning</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AAC & PARENT CALIBRATION FOOTER -->
+    <footer class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono text-slate-400 uppercase font-bold mr-1">AAC:</span>
+        <button onclick="speakText('I need help please.')" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold text-amber-300">🙋 Help</button>
+        <button onclick="speakText('I need a short break.')" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold text-sky-300">⏸️ Break</button>
+        <button onclick="speakText('I understand.')" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-300">✅ Understand</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] font-mono text-slate-400 uppercase font-bold">Parent Calibration:</span>
+        <button onclick="logCalibration('Too Primitive')" class="bg-slate-800 hover:bg-amber-700 px-3 py-1.5 rounded-lg text-[11px] font-bold">🔽 Too Primitive</button>
+        <button onclick="logCalibration('Optimal Fit')" class="bg-slate-800 hover:bg-emerald-700 px-3 py-1.5 rounded-lg text-[11px] font-bold">👍 Optimal Fit</button>
+        <button onclick="logCalibration('Too Advanced')" class="bg-slate-800 hover:bg-rose-700 px-3 py-1.5 rounded-lg text-[11px] font-bold">🔼 Too Advanced</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- PARENT AUTHORING DRAWER -->
+  <aside id="parentDrawer" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-4xl w-full space-y-5 my-8">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-white">MOD-02 Parent Studio — Add Progressive Reading / Humanities Task</h3>
+          <p class="text-xs text-slate-400">Type a sentence or 3-line story and paste 3 contrastive images (Target vs. Verb/Noun distractors).</p>
+        </div>
+        <button onclick="toggleParentDrawer()" class="bg-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold">✕ Close</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Functional Area</label>
+          <select id="pFaSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+            <option value="FA01">FA 01: Language &amp; Reading Comprehension</option>
+            <option value="FA04">FA 04: History &amp; Geopolitics</option>
+            <option value="FA05">FA 05: Digital &amp; Information Literacy</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-400 mb-1">Progressive Difficulty Tier</label>
+          <select id="pTierSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+            <option value="1">Tier 1: Single Concrete Sentence (Subject + Verb + Object)</option>
+            <option value="2">Tier 2: Compound Syntax (Cause + Effect)</option>
+            <option value="3">Tier 3: 3-Line Sequential Story</option>
+            <option value="4">Tier 4: Complex Analysis &amp; Inference</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-bold text-slate-400 mb-1">Reading Sentence / Story Passage</label>
+        <textarea id="pPromptInput" rows="2" placeholder="e.g., The tire was flat, so Rayan used the green hand pump to fill it with air." 
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-white"></textarea>
+      </div>
+
+      <div id="pCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <button id="pSaveBtn" onclick="publishLiteracyTask()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-2xl text-sm">
+        ☁️ Compress &amp; Publish to Cloud Reading Bank
+      </button>
+    </div>
+  </aside>
+
+  <canvas id="compressCanvas" class="hidden"></canvas>
+
+  <script>
+    // Built-in Starter Seed Tasks (Automatically merged with your Cloud Google Sheet Tasks)
+    const builtInReadingTasks = [
+      {
+        Task_ID: "SEED_FA01_T1_01",
+        FA_Code: "FA01",
+        Level_Tier: 1,
+        Prompt_Text: "Rayan tightens the screw on the wooden workbench with a screwdriver.",
+        Media_JSON: JSON.stringify([
+          { label: "Tightening screw with screwdriver", is_correct: true, svgIcon: "🪛🔩" },
+          { label: "Hitting nail with hammer (Wrong Tool)", is_correct: false, svgIcon: "🔨🪵" },
+          { label: "Washing bicycle with sponge (Wrong Action)", is_correct: false, svgIcon: "🧽🚲" }
+        ])
+      },
+      {
+        Task_ID: "SEED_FA01_T2_01",
+        FA_Code: "FA01",
+        Level_Tier: 2,
+        Prompt_Text: "The laptop battery was empty, so Rayan plugged the power cable into the wall.",
+        Media_JSON: JSON.stringify([
+          { label: "Plugging laptop charger into wall", is_correct: true, svgIcon: "💻🔌" },
+          { label: "Carrying backpack to the bus", is_correct: false, svgIcon: "🎒🚌" },
+          { label: "Pouring cold water into a glass", is_correct: false, svgIcon: "🫗🥛" }
+        ])
+      }
+    ];
+
+    let cloudReadingTasks = [];
+    let readIdx = 0;
+    let firstTry = true;
+    let trialStartTime = Date.now();
+    let activeFa = "FA01";
+    let activeTaskId = "SEED_FA01_T1_01";
+
+    // Clock Challenges
+    const clockChallenges = [
+      { id: "CLK_0730", badge: "☀️ MORNING ANCHOR", text: "Breakfast & Morning Routine — 7:30", h: 7, m: 30, distractors: [[3, 0], [10, 15]] },
+      { id: "CLK_1500", badge: "🌤️ AFTERNOON ANCHOR", text: "Workshop & Technical Build — 3:00", h: 3, m: 0, distractors: [[6, 30], [9, 0]] },
+      { id: "CLK_2030", badge: "🌙 EVENING ANCHOR", text: "Wind Down & Lights Out — 8:30", h: 8, m: 30, distractors: [[2, 0], [11, 15]] }
+    ];
+    let clkIdx = 0;
+
+    // Digital Intent Scenarios
+    const digitalItems = [
+      {
+        id: "DIG_01",
+        tag: "SPONSORED • AD",
+        title: "BUY NOW! 50% OFF ULTRA GAMING HEADSET — LIMITED STOCK!",
+        body: "Click here to order today and get free express shipping on all gaming accessories.",
+        intent: "Advertisement"
+      },
+      {
+        id: "DIG_02",
+        tag: "ENCYCLOPEDIA • SCIENCE",
+        title: "How Solar Panels Convert Sunlight into Electricity",
+        body: "Photovoltaic cells absorb photons from sunlight and release electrons to generate direct current (DC) power.",
+        intent: "Educational"
+      },
+      {
+        id: "DIG_03",
+        tag: "POP-UP ALERT",
+        title: "CONGRATULATIONS! YOU WON A FREE IPHONE 18 — ENTER PASSWORD!",
+        body: "Claim your prize in the next 30 seconds before it expires!",
+        intent: "Clickbait"
+      }
+    ];
+    let digIdx = 0;
+
+    let pDraft = [
+      { label: "Target Correct", is_correct: true, base64Data: "" },
+      { label: "Verb Distractor", is_correct: false, base64Data: "" },
+      { label: "Noun Distractor", is_correct: false, base64Data: "" }
+    ];
+
+    window.onload = () => {
+      const savedUrl = localStorage.getItem("rayan_cloud_api_url") || "";
+      document.getElementById("apiUrlInput").value = savedUrl;
+      renderReadingTask();
+      renderClockChallenge();
+      renderDigitalItem();
+      renderParentCards();
+      if (savedUrl) connectCloud();
+    };
+
+    function speakText(txt) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.rate = 0.85;
+      window.speechSynthesis.speak(u);
+    }
+
+    function setLane(lane) {
+      ["reading_runway", "clock_history", "digital_intent"].forEach(l => {
+        document.getElementById(`view-${l}`).classList.toggle("hidden", l !== lane);
+        document.getElementById(`lane-${l}`).className = l === lane
+          ? "lane-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold"
+          : "lane-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold";
+      });
+      firstTry = true;
+      trialStartTime = Date.now();
+      if (lane === "reading_runway") activeFa = "FA01";
+      if (lane === "clock_history") activeFa = "FA04";
+      if (lane === "digital_intent") activeFa = "FA05";
+    }
+
+    async function connectCloud() {
+      const url = document.getElementById("apiUrlInput").value.trim();
+      if (!url) return;
+      localStorage.setItem("rayan_cloud_api_url", url);
+      const dot = document.getElementById("syncDot");
+      dot.className = "w-3 h-3 rounded-full bg-sky-400 animate-pulse";
+
+      try {
+        const res = await fetch(`${url}?action=get_exercises&module_id=MOD-02`);
+        const data = await res.json();
+        if (data.status === "ok") {
+          cloudReadingTasks = data.exercises || [];
+          dot.className = "w-3 h-3 rounded-full bg-emerald-400";
+          renderReadingTask();
+        }
+      } catch (e) {
+        dot.className = "w-3 h-3 rounded-full bg-rose-500";
+      }
+    }
+
+    async function pushTelemetry(score, calibration = "Optimal Fit") {
+      const url = localStorage.getItem("rayan_cloud_api_url");
+      if (!url) return;
+      const latency = ((Date.now() - trialStartTime) / 1000).toFixed(1);
+      await fetch(url, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "log_telemetry",
+          module_id: "MOD-02",
+          fa_code: activeFa,
+          task_id: activeTaskId,
+          level_tier: 1,
+          first_try: firstTry,
+          latency_sec: latency,
+          ablls_score: score,
+          parent_calibration: calibration
+        })
+      });
+    }
+
+    function logCalibration(cal) {
+      pushTelemetry(3, cal);
+      speakText("Calibration logged.");
+    }
+
+    // --- LANE 1: PROGRESSIVE READING RUNWAY ---
+    function renderReadingTask() {
+      const tierFilter = document.getElementById("readingTierFilter").value;
+      const allTasks = [...cloudReadingTasks, ...builtInReadingTasks];
+      const filtered = tierFilter === "ALL" ? allTasks : allTasks.filter(t => String(t.Level_Tier) === tierFilter);
+      const list = filtered.length ? filtered : allTasks;
+      const task = list[readIdx % list.length];
+
+      activeFa = task.FA_Code || "FA01";
+      activeTaskId = task.Task_ID;
+      firstTry = true;
+      trialStartTime = Date.now();
+
+      document.getElementById("readingMetaTag").textContent = `${task.FA_Code} • Tier ${task.Level_Tier}`;
+      document.getElementById("readingSentenceDisplay").textContent = task.Prompt_Text;
+
+      const options = JSON.parse(task.Media_JSON || "[]").sort(() => Math.random() - 0.5);
+      document.getElementById("readingRunwayGrid").innerHTML = options.map((opt, idx) => `
+        <button id="readOpt_${idx}" onclick="selectReadingOpt(${idx}, ${opt.is_correct})" 
+          class="choice-card bg-slate-950 border-2 border-slate-700 hover:border-indigo-400 rounded-2xl overflow-hidden flex flex-col text-left">
+          ${opt.url 
+            ? `<img src="${opt.url}" class="w-full h-52 object-cover bg-slate-900" />`
+            : `<div class="w-full h-52 bg-slate-900 flex items-center justify-center text-5xl">${opt.svgIcon || '🖼️'}</div>`}
+          <div class="p-4 text-sm font-bold text-white">${opt.label}</div>
+        </button>
+      `).join("");
+    }
+
+    function selectReadingOpt(idx, isCorrect) {
+      if (isCorrect) {
+        pushTelemetry(firstTry ? 3 : 2);
+        speakText("Correct!");
+        setTimeout(nextReadingTask, 1100);
+      } else {
+        firstTry = false;
+        document.getElementById(`readOpt_${idx}`).classList.add("dimmed-distractor");
+        speakText("Look closely at the words. Try again.");
+      }
+    }
+
+    function nextReadingTask() {
+      readIdx++;
+      renderReadingTask();
+    }
+
+    // --- LANE 2: RED-HOUR / BLUE-MINUTE CLOCK ---
+    function drawRedBlueClockSVG(h, m) {
+      const hourAngle = ((h % 12) + m / 60) * 30;
+      const minAngle = m * 6;
+      return `
+        <svg viewBox="0 0 160 160" class="w-40 h-40 mx-auto">
+          <circle cx="80" cy="80" r="72" fill="#0f172a" stroke="#475569" stroke-width="4" />
+          ${[12,1,2,3,4,5,6,7,8,9,10,11].map((num, i) => {
+            const a = (i * 30 - 90) * Math.PI / 180;
+            const x = 80 + 54 * Math.cos(a);
+            const y = 85 + 54 * Math.sin(a);
+            return `<text x="${x}" y="${y}" fill="#e2e8f0" font-size="13" font-weight="bold" text-anchor="middle">${num}</text>`;
+          }).join("")}
+          <!-- Blue Minute Hand -->
+          <line x1="80" y1="80" x2="80" y2="24" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" transform="rotate(${minAngle} 80 80)" />
+          <!-- Red Hour Hand -->
+          <line x1="80" y1="80" x2="80" y2="42" stroke="#f43f5e" stroke-width="6" stroke-linecap="round" transform="rotate(${hourAngle} 80 80)" />
+          <circle cx="80" cy="80" r="5" fill="#ffffff" />
+        </svg>
+      `;
+    }
+
+    function renderClockChallenge() {
+      const c = clockChallenges[clkIdx % clockChallenges.length];
+      activeFa = "FA04";
+      activeTaskId = c.id;
+      firstTry = true;
+      trialStartTime = Date.now();
+
+      document.getElementById("dayPartBadge").textContent = c.badge;
+      document.getElementById("routinePrompt").textContent = c.text;
+
+      const choices = [
+        { h: c.h, m: c.m, correct: true },
+        { h: c.distractors[0][0], m: c.distractors[0][1], correct: false },
+        { h: c.distractors[1][0], m: c.distractors[1][1], correct: false }
+      ].sort(() => Math.random() - 0.5);
+
+      document.getElementById("clockRunwayGrid").innerHTML = choices.map((opt, idx) => `
+        <button id="clkOpt_${idx}" onclick="selectClockOpt(${idx}, ${opt.correct})" 
+          class="choice-card bg-slate-950 border-2 border-slate-700 hover:border-amber-400 rounded-2xl p-5 flex flex-col items-center">
+          ${drawRedBlueClockSVG(opt.h, opt.m)}
+          <span class="mt-3 text-xs font-mono text-slate-400">Red = Hour • Blue = Minute</span>
+        </button>
+      `).join("");
+    }
+
+    function selectClockOpt(idx, isCorrect) {
+      if (isCorrect) {
+        pushTelemetry(firstTry ? 3 : 2);
+        speakText("Correct clock time!");
+        setTimeout(nextClockChallenge, 1100);
+      } else {
+        firstTry = false;
+        document.getElementById(`clkOpt_${idx}`).classList.add("dimmed-distractor");
+        speakText("Look at the red hour hand. Try again.");
+      }
+    }
+
+    function nextClockChallenge() {
+      clkIdx++;
+      renderClockChallenge();
+    }
+
+    // --- LANE 3: DIGITAL INTENT ---
+    function renderDigitalItem() {
+      const item = digitalItems[digIdx % digitalItems.length];
+      activeFa = "FA05";
+      activeTaskId = item.id;
+      firstTry = true;
+      trialStartTime = Date.now();
+
+      document.getElementById("digitalCardPreview").innerHTML = `
+        <span class="px-2.5 py-1 rounded bg-slate-800 text-[11px] font-mono text-amber-300 font-bold">${item.tag}</span>
+        <h3 class="text-lg font-extrabold text-white mt-3">${item.title}</h3>
+        <p class="text-sm text-slate-300 mt-2">${item.body}</p>
+      `;
+    }
+
+    function checkDigitalIntent(choice) {
+      const item = digitalItems[digIdx % digitalItems.length];
+      if (choice === item.intent) {
+        pushTelemetry(firstTry ? 3 : 2);
+        speakText(`Correct! That is ${choice}.`);
+        setTimeout(nextDigitalItem, 1100);
+      } else {
+        firstTry = false;
+        speakText("Look closely at what the message wants you to do. Try again.");
+      }
+    }
+
+    function nextDigitalItem() {
+      digIdx++;
+      renderDigitalItem();
+    }
+
+    // --- PARENT STUDIO ---
+    function toggleParentDrawer() {
+      const d = document.getElementById("parentDrawer");
+      d.classList.toggle("hidden");
+      d.classList.toggle("flex");
+    }
+
+    function renderParentCards() {
+      document.getElementById("pCardsGrid").innerHTML = pDraft.map((opt, idx) => `
+        <div class="bg-slate-950 border-2 ${opt.is_correct ? 'border-emerald-500' : 'border-slate-800'} rounded-2xl p-3 space-y-2">
+          <label class="flex items-center gap-2 text-xs font-bold ${opt.is_correct ? 'text-emerald-400' : 'text-slate-400'}">
+            <input type="radio" name="pCorrect" ${opt.is_correct ? 'checked' : ''} onchange="pDraft.forEach((o,i)=>o.is_correct=(i===${idx}));renderParentCards();" />
+            ${opt.is_correct ? '✅ Target Correct' : 'Distractor'}
+          </label>
+          <div tabindex="0" onpaste="pasteParentImg(event, ${idx})" class="drop-zone h-32 rounded-xl flex items-center justify-center text-xs text-slate-400 cursor-pointer overflow-hidden">
+            ${opt.base64Data ? `<img src="${opt.base64Data}" class="w-full h-full object-cover" />` : "Click & Ctrl+V Image"}
+          </div>
+          <input type="text" value="${opt.label}" onchange="pDraft[${idx}].label=this.value" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-white" />
+        </div>
+      `).join("");
+    }
+
+    function pasteParentImg(e, idx) {
+      e.preventDefault();
+      for (let item of (e.clipboardData || window.clipboardData).items) {
+        if (item.type.includes("image")) {
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const img = new Image();
+            img.onload = () => {
+              const c = document.getElementById("compressCanvas");
+              const scale = img.width > 480 ? 480 / img.width : 1;
+              c.width = img.width * scale; c.height = img.height * scale;
+              c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+              pDraft[idx].base64Data = c.toDataURL("image/webp", 0.78);
+              renderParentCards();
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(item.getAsFile());
+        }
+      }
+    }
+
+    async function publishLiteracyTask() {
+      const url = localStorage.getItem("rayan_cloud_api_url");
+      if (!url) return alert("Paste your Apps Script Web App URL in the top bar first.");
+      const prompt_text = document.getElementById("pPromptInput").value.trim();
+      if (!prompt_text || pDraft.some(o => !o.base64Data)) return alert("Enter a sentence and paste all 3 images.");
+
+      const btn = document.getElementById("pSaveBtn");
+      btn.disabled = true; btn.textContent = "⏳ Uploading to Google Drive & Sheets...";
+      try {
+        await fetch(url, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "save_exercise",
+            task_id: `MOD02_${Date.now()}`,
+            module_id: "MOD-02",
+            fa_code: document.getElementById("pFaSelect").value,
+            level_tier: Number(document.getElementById("pTierSelect").value),
+            engine_type: "contrastive_runway",
+            prompt_text,
+            media_items: pDraft
+          })
+        });
+        document.getElementById("pPromptInput").value = "";
+        pDraft.forEach(o => o.base64Data = "");
+        renderParentCards();
+        toggleParentDrawer();
+        await connectCloud();
+      } finally {
+        btn.disabled = false; btn.textContent = "☁️ Compress & Publish to Cloud Reading Bank";
+      }
+    }
+  </script>
+</body>
+</html>

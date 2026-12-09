@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rayan FA01 Domain & Keyword Reading Engine</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #0f766e;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --success: #15803d;
+    --warn: #b45309;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header {
+    background: var(--primary); color: #fff; padding: 14px 22px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.08rem; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.88rem;
+    font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .btn-tab { background: rgba(255,255,255,0.16); color: #fff; }
+  .btn-tab.active, .btn-tab:hover { background: #fff; color: var(--primary); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+  .container { max-width: 1200px; margin: 18px auto; padding: 0 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .banner {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #dbeafe; color: var(--primary); }
+  .advice { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; padding: 7px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  select, input[type="text"] {
+    padding: 8px 11px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 0.9rem;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-group label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+  .prompt-box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
+    padding: 20px; text-align: center; margin-bottom: 22px;
+  }
+  .prompt-text { font-size: 1.45rem; font-weight: 700; color: var(--primary); line-height: 1.5; max-width: 850px; margin: 0 auto 8px; }
+  .prompt-text.paragraph { font-size: 1.18rem; text-align: left; }
+  .prompt-img { max-height: 230px; max-width: 100%; border-radius: 10px; border: 2px solid var(--border); background: #fff; object-fit: cover; }
+
+  .runway { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+  @media (max-width: 820px) { .runway { grid-template-columns: 1fr; } }
+  .card-opt {
+    background: #fff; border: 3px solid var(--border); border-radius: 12px;
+    padding: 12px; min-height: 220px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: 0.18s;
+  }
+  .card-opt:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .card-opt img { width: 100%; height: 185px; object-fit: cover; border-radius: 8px; }
+  .card-opt .opt-txt { font-size: 1.05rem; font-weight: 600; line-height: 1.4; padding: 6px; }
+  .card-opt.dim { opacity: 0.25; pointer-events: none; }
+  .card-opt.hit { border-color: var(--success); background: #f0fdf4; }
+
+  .sup-footer {
+    background: #f8fafc; border: 1.5px solid #94a3b8; border-radius: 12px;
+    padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px;
+  }
+  .sup-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sup-btn {
+    padding: 8px 12px; border-radius: 8px; border: 2px solid var(--border);
+    background: #fff; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+  }
+  .sup-btn.active[data-s="3"] { background: #dcfce7; border-color: var(--success); color: #14532d; }
+  .sup-btn.active[data-s="2"] { background: #fef3c7; border-color: var(--warn); color: #78350f; }
+  .sup-btn.active[data-s="1"] { background: #ffedd5; border-color: #c2410c; color: #7c2d12; }
+  .sup-btn.active[data-s="0"] { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+
+  .repo-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    gap: 12px; margin-top: 14px; max-height: 540px; overflow-y: auto;
+  }
+  .repo-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    background: #fff; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .repo-img-slot {
+    height: 145px; background: #f8fafc; border: 1.5px dashed #94a3b8; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
+  }
+  .repo-img-slot img { width: 100%; height: 145px; object-fit: cover; }
+  .ws-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; align-items: center; border-bottom: 1px solid var(--border); padding: 12px 0; }
+  .ws-row img { width: 150px; height: 105px; object-fit: cover; border: 1px solid var(--border); border-radius: 8px; }
+  @media print { header, .no-print { display: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Rayan Curriculum Studio — Keyword &amp; Environment Reading Synthesizer</h1>
+  <div class="nav">
+    <button class="btn btn-tab active" onclick="showTab('learner', this)">1. Learner Runway</button>
+    <button class="btn btn-tab" onclick="showTab('builder', this)">2. Keyword &amp; Environment Synthesizer</button>
+    <button class="btn btn-tab" onclick="showTab('worksheet', this)">3. Printable Worksheet</button>
+    <button class="btn btn-tab" onclick="showTab('scores', this)">4. Scoring &amp; Level-Up</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="banner">
+    <div>
+      <span class="pill" id="repoStatsPill">Repository: 0 Cards</span>
+      <span class="pill" style="background:#ccfbf1;color:#115e59;">Keyword &amp; Context Grounded</span>
+    </div>
+    <div class="advice" id="progressionAdvice">Ready: Feed keywords or select a theme (House, Professions, People) in Tab 2.</div>
+  </div>
+
+  <!-- TAB 1: LEARNER HORIZONTAL RUNWAY -->
+  <div id="tab-learner" class="view active">
+    <div class="panel">
+      <div class="toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="filterDomain" onchange="nextTask()">
+            <option value="ALL">All Themes / Environments</option>
+            <option value="house">House Environment</option>
+            <option value="professions">Professions &amp; Work</option>
+            <option value="people">People &amp; Daily Life</option>
+            <option value="custom">Custom Keyword Sets</option>
+          </select>
+          <select id="levelSelect" onchange="nextTask()">
+            <option value="ALL">All Complexity Levels</option>
+            <option value="1">Level 1: 1 Noun + 1 Action Verb</option>
+            <option value="2">Level 2: Subject + Verb + Object</option>
+            <option value="3">Level 3: Subject + Verb + Location</option>
+            <option value="4">Level 4: Compound Cause &amp; Effect</option>
+            <option value="5">Level 5: 2–3 Sentence Paragraph</option>
+          </select>
+          <select id="modeSelect" onchange="nextTask()">
+            <option value="text_to_pic">Mode A: Text &rarr; Pick Picture</option>
+            <option value="pic_to_text">Mode B: Picture &rarr; Pick Text</option>
+            <option value="mixed">Mode C: Mixed Alternating</option>
+          </select>
+        </div>
+        <button class="btn btn-outline" onclick="readAloud()">🔊 Read Aloud (0.85x)</button>
+      </div>
+
+      <div class="prompt-box" id="promptBox"></div>
+      <div class="runway" id="runway"></div>
+
+      <div class="sup-footer">
+        <div>
+          <strong style="font-size:0.9rem;">Parent Supervision Log (Mark how Rayan answered):</strong>
+          <div style="font-size:0.8rem; color:var(--muted);" id="tapStatus">Awaiting selection...</div>
+        </div>
+        <div class="sup-btns">
+          <button class="sup-btn" data-s="3" onclick="selectScore(3, 'Independent')">✅ Independent (3)</button>
+          <button class="sup-btn" data-s="2" onclick="selectScore(2, 'Parent Prompt')">💡 Parent Prompt (2)</button>
+          <button class="sup-btn" data-s="1" onclick="selectScore(1, 'Answered by Parent')">🤝 By Parent (1)</button>
+          <button class="sup-btn" data-s="0" onclick="selectScore(0, 'No Response')">⏭️ Skip (0)</button>
+          <button class="btn btn-primary" onclick="saveAndAdvance()">Save &amp; Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: KEYWORD & ENVIRONMENT SYNTHESIZER -->
+  <div id="tab-builder" class="view">
+    <div class="panel">
+      <h2 style="margin-top:0; font-size:1.12rem;">Feed Theme or Keywords &rarr; Synthesize Progressive Sentences &amp; Photos</h2>
+      <p style="font-size:0.88rem; color:var(--muted); margin-top:-6px;">
+        Choose an environment/theme (<strong>House Environment</strong>, <strong>Professions &amp; Work</strong>, <strong>People &amp; Daily Life</strong>) OR enter your own comma-separated keywords (e.g., <em>carpenter, hammer, wood, table</em>). The engine builds level-appropriate sentences or 2–3 sentence paragraphs and fetches matching web photos. Click any card and press <strong>Ctrl + V</strong> to replace a photo anytime.
+      </p>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px; background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+        <div class="field-group">
+          <label>1. Environment / Theme</label>
+          <select id="genDomain" onchange="syncKeywordHint()">
+            <option value="house">House Environment (Kitchen, Living Room, Garden)</option>
+            <option value="professions">Professions &amp; Work (Chef, Mechanic, Doctor, Firefighter)</option>
+            <option value="people">People &amp; Family Routines (Boy, Grandpa, Mama, Cyclist)</option>
+            <option value="custom">Use My Custom Keywords Below &darr;</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>2. Grammar Complexity Level</label>
+          <select id="genLevel">
+            <option value="1">Level 1: 1 Noun + 1 Action Verb</option>
+            <option value="2">Level 2: Subject + Verb + Object</option>
+            <option value="3">Level 3: Subject + Verb + Location</option>
+            <option value="4">Level 4: Compound Cause &amp; Effect</option>
+            <option value="5">Level 5: 2–3 Sentence Narrative Paragraph</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>3. Batch Size</label>
+          <select id="genCount">
+            <option value="5">5 Exercises</option>
+            <option value="10" selected>10 Exercises</option>
+            <option value="25">25 Exercises</option>
+            <option value="50">50 Exercises (Full Batch)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px;">
+        <input type="text" id="keywordInput" placeholder="Enter keywords (e.g., firefighter, ladder, truck, water) or leave blank to use selected theme..." style="flex:1; min-width:280px;">
+        <button class="btn btn-accent" id="genBtn" onclick="synthesizeFromKeywords()">⚡ Generate Sentences &amp; Fetch Photos</button>
+        <button class="btn btn-outline" onclick="exportRepoJSON()">Export Backup JSON</button>
+      </div>
+
+      <div id="fetchLog" style="font-size:0.84rem; color:var(--primary); font-weight:600; margin-top:6px;"></div>
+      <div class="repo-grid" id="repoGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: WORKSHEET -->
+  <div id="tab-worksheet" class="view">
+    <div class="panel">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>Auto-Generated Matching Worksheet</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="buildWorksheet()">🔄 Shuffle New Sheet</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Print Worksheet</button>
+        </div>
+      </div>
+      <div id="wsBody"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SCORING & LEVEL-UP LOG -->
+  <div id="tab-scores" class="view">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>Performance Telemetry &amp; Level-Up Readiness</strong>
+        <button class="btn btn-primary" onclick="downloadCSV()">📥 Export CSV for Master Sheet</button>
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+        <thead>
+          <tr style="background:#f1f5f9; text-align:left;">
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Time</th>
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Theme / Level</th>
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Synthesized Text / Paragraph</th>
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Supervision Rating</th>
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Score</th>
+          </tr>
+        </thead>
+        <tbody id="scoreTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- DOMAIN & ENVIRONMENT KNOWLEDGE BASES (LEVELS 1 TO 5) ---
+const DOMAIN_BANKS = {
+  house: {
+    1: [
+      { text: "The kettle boils.", q: "boiling kettle kitchen" },
+      { text: "The cat sleeps.", q: "cat sleeping sofa" },
+      { text: "The lamp glows.", q: "table lamp bedroom" },
+      { text: "The broom sweeps.", q: "sweeping floor broom" },
+      { text: "The tap drips.", q: "kitchen faucet water" }
+    ],
+    2: [
+      { text: "The boy wipes the wooden dining table.", q: "wiping wooden table cloth" },
+      { text: "Mama slices fresh bread on the kitchen counter.", q: "slicing bread kitchen" },
+      { text: "Rayan folds his clean laundry on the bed.", q: "folded laundry bed" },
+      { text: "Grandpa waters the indoor potted plant.", q: "watering indoor plant" },
+      { text: "The teenager loads white plates into the dishwasher.", q: "loading dishwasher plates" }
+    ],
+    3: [
+      { text: "The warm mug sits beside a plate on the kitchen table.", q: "mug plate kitchen table" },
+      { text: "The shoes are lined up neatly next to the front door.", q: "shoes by front door" },
+      { text: "The pillows are arranged on top of the living room sofa.", q: "pillows living room sofa" },
+      { text: "The family car is parked inside the open garage.", q: "car inside garage" }
+    ],
+    4: [
+      { text: "The kitchen floor was wet, so Rayan mopped it dry with a mop.", q: "mopping floor" },
+      { text: "The living room was dark, so she switched on the standing lamp.", q: "floor lamp living room" },
+      { text: "The trash bin was full, so the boy carried the bag outside.", q: "taking out trash" }
+    ],
+    5: [
+      { text: "Rayan walked into the kitchen to make breakfast. He placed two slices of bread inside the toaster. When the toast popped up, he spread butter across the warm bread.", q: "toaster bread breakfast" },
+      { text: "The living room rug had dry leaves tracked in from the porch. Rayan plugged in the vacuum cleaner. He pushed the vacuum across the carpet until the room looked clean.", q: "vacuum cleaner carpet" }
+    ]
+  },
+
+  professions: {
+    1: [
+      { text: "The chef cooks.", q: "chef cooking kitchen" },
+      { text: "The baker kneads.", q: "baker kneading dough" },
+      { text: "The painter brushes.", q: "painter painting wall" },
+      { text: "The farmer harvests.", q: "farmer harvesting vegetables" },
+      { text: "The welder sparks.", q: "welder working metal" }
+    ],
+    2: [
+      { text: "The mechanic tightens a steel bolt with a wrench.", q: "mechanic wrench engine" },
+      { text: "The carpenter measures a wooden plank with a tape.", q: "carpenter measuring wood" },
+      { text: "The doctor checks a patient with a stethoscope.", q: "doctor stethoscope" },
+      { text: "The firefighter aims a heavy water hose.", q: "firefighter water hose" },
+      { text: "The gardener trims green hedges with shears.", q: "gardener trimming hedge" }
+    ],
+    3: [
+      { text: "The baker places trays of bread inside a hot oven.", q: "baker oven bread" },
+      { text: "The postman delivers letters into a roadside mailbox.", q: "mail carrier mailbox" },
+      { text: "The pilot sits inside the cockpit of an airplane.", q: "pilot airplane cockpit" },
+      { text: "The librarian arranges books along the tall wooden shelf.", q: "librarian bookshelf" }
+    ],
+    4: [
+      { text: "The bicycle wheel was loose, so the mechanic tightened the axle nut.", q: "bicycle mechanic wheel" },
+      { text: "A small fire started in the brush, so the firefighter sprayed water from the truck.", q: "fire truck firefighter" },
+      { text: "The wooden shelf was uneven, so the carpenter checked it with a spirit level.", q: "carpenter spirit level" }
+    ],
+    5: [
+      { text: "The baker arrived at the bakery early in the morning. He mixed flour, water, and yeast in a large steel bowl. Soon golden loaves of bread were cooling on the wooden racks.", q: "bakery fresh bread loaves" },
+      { text: "A delivery van pulled up outside the workshop with a flat tire. The mechanic rolled a jack under the frame and lifted the wheel. He replaced the flat tire with a spare and tightened every bolt.", q: "mechanic changing car tire" }
+    ]
+  },
+
+  people: {
+    1: [
+      { text: "The boy reads.", q: "boy reading book" },
+      { text: "The cyclist rides.", q: "cyclist riding bicycle" },
+      { text: "The runner sprints.", q: "runner sprinting track" },
+      { text: "The swimmer glides.", q: "swimmer swimming pool" },
+      { text: "The student writes.", q: "student writing notebook" }
+    ],
+    2: [
+      { text: "The teenager rides a mountain bicycle along the path.", q: "person riding bicycle" },
+      { text: "Grandpa reads a thick book in his armchair.", q: "elderly man reading book" },
+      { text: "The boy eats a crisp red apple after lunch.", q: "boy eating red apple" },
+      { text: "The girl carries a heavy backpack to school.", q: "student with backpack" },
+      { text: "The boy washes his hands with soap and water.", q: "washing hands soap" }
+    ],
+    3: [
+      { text: "The students walk together toward the school gate.", q: "students walking school" },
+      { text: "The hiker rests on a wooden bench beside the trail.", q: "hiker wooden bench" },
+      { text: "The boy sits at his desk in front of a laptop.", q: "student desk laptop" },
+      { text: "The family walks along the sandy ocean beach.", q: "walking sandy beach" }
+    ],
+    4: [
+      { text: "It began raining during the walk, so the girl opened her umbrella.", q: "person holding umbrella rain" },
+      { text: "The laptop battery ran low, so Rayan plugged the charger into the socket.", q: "laptop charging cable" },
+      { text: "The sun was bright at the park, so the boy put on his cap.", q: "boy wearing cap park" }
+    ],
+    5: [
+      { text: "Rayan packed his water bottle and notebook into his backpack. He walked out the front door to catch the morning bus. At school, he sat at his desk and opened his reading book.", q: "student desk book" },
+      { text: "Grandpa and Rayan walked out to the backyard garden together. Grandpa pointed to a green caterpillar resting on a leaf. Rayan looked closely through his magnifying glass to see how it moved.", q: "caterpillar green leaf" }
+    ]
+  }
+};
+
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+// Synthesize sentence/paragraph from user-entered keywords OR selected domain
+function buildFromKeywords(rawKeywords, level) {
+  const words = rawKeywords.split(',').map(w => w.trim()).filter(Boolean);
+  const k1 = words[0] || "person";
+  const k2 = words[1] || "working";
+  const k3 = words[2] || "table";
+  const query = words.slice(0, 3).join(' ');
+
+  if (level === 1) {
+    return { text: `The ${k1} works.`, query };
+  }
+  if (level === 2) {
+    return { text: `The ${k1} uses the ${k2} with the ${k3}.`, query };
+  }
+  if (level === 3) {
+    return { text: `The ${k1} is standing near the ${k2} beside the ${k3}.`, query };
+  }
+  if (level === 4) {
+    return { text: `The ${k3} needed attention, so the ${k1} used a ${k2} to fix it.`, query };
+  }
+  return {
+    text: `The ${k1} arrived at the work area with a ${k2}. Next, the ${k1} inspected the ${k3} carefully. Soon the task involving the ${k2} and ${k3} was completed safely.`,
+    query
+  };
+}
+
+function syncKeywordHint() {
+  const d = document.getElementById('genDomain').value;
+  const inp = document.getElementById('keywordInput');
+  if (d === 'custom') {
+    inp.placeholder = "Type 2–4 keywords separated by commas (e.g., firefighter, hose, truck)...";
+    inp.focus();
+  } else {
+    inp.placeholder = "Optional: add extra keywords, or leave blank to use the selected theme...";
+  }
+}
+
+let db, repo = [], logs = [], currentTask = null, currentMode = 'text_to_pic', firstWrong = false, chosenScore = null;
+
+function initDB() {
+  const req = indexedDB.open('RayanDomainReadingDB', 1);
+  req.onupgradeneeded = e => {
+    const d = e.target.result;
+    if (!d.objectStoreNames.contains('repo')) d.createObjectStore('repo', { keyPath: 'id' });
+    if (!d.objectStoreNames.contains('logs')) d.createObjectStore('logs', { keyPath: 'id' });
+  };
+  req.onsuccess = e => { db = e.target.result; loadData(); };
+}
+
+async function fetchWikimediaPhoto(searchQuery, level) {
+  try {
+    const q = encodeURIComponent(searchQuery);
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+${q}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=480&format=json&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data && data.query && data.query.pages) {
+      const pages = Object.values(data.query.pages);
+      for (let p of pages) {
+        if (p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl) {
+          const thumb = p.imageinfo[0].thumburl;
+          if (!thumb.toLowerCase().endsWith('.svg') && !thumb.toLowerCase().endsWith('.tif')) return thumb;
+        }
+      }
+    }
+  } catch (err) {}
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+    <rect width="400" height="260" fill="#e2e8f0"/>
+    <text x="200" y="120" font-size="16" font-family="sans-serif" font-weight="bold" fill="#1e3a8a" text-anchor="middle">Level ${level} Visual Card</text>
+    <text x="200" y="150" font-size="12" font-family="sans-serif" fill="#475569" text-anchor="middle">Click &amp; press Ctrl+V to paste photo</text>
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+async function synthesizeFromKeywords() {
+  const domain = document.getElementById('genDomain').value;
+  const level = parseInt(document.getElementById('genLevel').value);
+  const count = parseInt(document.getElementById('genCount').value);
+  const customKw = document.getElementById('keywordInput').value.trim();
+  const btn = document.getElementById('genBtn');
+  const logEl = document.getElementById('fetchLog');
+  btn.disabled = true;
+
+  const useCustom = domain === 'custom' || customKw.length > 0;
+  const effectiveDomain = useCustom ? 'custom' : domain;
+
+  for (let i = 0; i < count; i++) {
+    let syn;
+    if (useCustom) {
+      if (!customKw) {
+        alert('Please enter comma-separated keywords (e.g., carpenter, hammer, wood).');
+        btn.disabled = false;
+        return;
+      }
+      syn = buildFromKeywords(customKw, level);
+    } else {
+      const bank = DOMAIN_BANKS[domain][level] || DOMAIN_BANKS.house[1];
+      const entry = bank[i % bank.length];
+      syn = { text: entry.text, query: entry.q };
+    }
+
+    logEl.textContent = `Generating [${i + 1}/${count}] (${effectiveDomain.toUpperCase()} • Level ${level}): "${syn.text.slice(0, 55)}..."`;
+    const imgUrl = await fetchWikimediaPhoto(syn.query, level);
+    const item = {
+      id: 'dom_' + Date.now() + '_' + i,
+      domain: effectiveDomain,
+      level,
+      text: syn.text,
+      image: imgUrl
+    };
+    await new Promise(r => {
+      const tx = db.transaction('repo', 'readwrite');
+      tx.objectStore('repo').put(item);
+      tx.oncomplete = () => { repo.unshift(item); r(); };
+    });
+  }
+
+  logEl.textContent = `✅ Added ${count} ${effectiveDomain.toUpperCase()} Level ${level} cards! Click any card and press Ctrl + V to replace its photo anytime.`;
+  btn.disabled = false;
+  updateUI();
+  nextTask();
+}
+
+function loadData() {
+  const tx = db.transaction(['repo', 'logs'], 'readonly');
+  tx.objectStore('repo').getAll().onsuccess = e => {
+    repo = e.target.result;
+    tx.objectStore('logs').getAll().onsuccess = ev => {
+      logs = ev.target.result.sort((a,b) => b.ts - a.ts);
+      if (repo.length === 0) synthesizeFromKeywords();
+      else { updateUI(); nextTask(); }
+    };
+  };
+}
+
+function bindCardPaste(slotEl, itemId) {
+  slotEl.tabIndex = 0;
+  slotEl.addEventListener('paste', e => {
+    const clip = (e.clipboardData || e.originalEvent.clipboardData).items;
+    for (let c of clip) {
+      if (c.type.indexOf('image') !== -1) {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, 480 / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            const webp = canvas.toDataURL('image/webp', 0.75);
+            const targetItem = repo.find(x => x.id === itemId);
+            if (targetItem) {
+              targetItem.image = webp;
+              const tx = db.transaction('repo', 'readwrite');
+              tx.objectStore('repo').put(targetItem);
+              tx.oncomplete = () => { updateUI(); nextTask(); };
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(c.getAsFile());
+        e.preventDefault();
+        break;
+      }
+    }
+  });
+}
+
+function deleteCard(id) {
+  const tx = db.transaction('repo', 'readwrite');
+  tx.objectStore('repo').delete(id);
+  tx.oncomplete = () => { repo = repo.filter(x => x.id !== id); updateUI(); };
+}
+
+function nextTask() {
+  firstWrong = false;
+  chosenScore = null;
+  document.querySelectorAll('.sup-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tapStatus').textContent = 'Awaiting selection...';
+
+  const dom = document.getElementById('filterDomain').value;
+  const lvl = document.getElementById('levelSelect').value;
+  let pool = repo.filter(x => (dom === 'ALL' || x.domain === dom) && (lvl === 'ALL' || x.level == lvl));
+  if (pool.length < 3) pool = repo;
+  if (pool.length < 3) return;
+
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  const others = pool.filter(x => x.id !== target.id);
+  // Prioritize distractors from the SAME environment/domain for stronger comprehension contrast
+  const ranked = others.sort((a, b) => ((b.domain === target.domain ? 1 : 0) - (a.domain === target.domain ? 1 : 0)) || (Math.random() - 0.5));
+  const options = [target, ranked[0], ranked[1]].sort(() => Math.random() - 0.5);
+  currentTask = { target, options };
+
+  const modePref = document.getElementById('modeSelect').value;
+  currentMode = modePref === 'mixed' ? (Math.random() > 0.5 ? 'text_to_pic' : 'pic_to_text') : modePref;
+
+  const promptBox = document.getElementById('promptBox');
+  const runway = document.getElementById('runway');
+  runway.innerHTML = '';
+
+  if (currentMode === 'text_to_pic') {
+    const isPara = target.level >= 5 || target.text.length > 75;
+    promptBox.innerHTML = `<div class="prompt-text ${isPara ? 'paragraph' : ''}">${target.text}</div><div style="font-size:0.84rem;color:var(--muted);">${target.domain.toUpperCase()} &bull; Level ${target.level} &bull; Tap the matching picture</div>`;
+    options.forEach(opt => {
+      const c = document.createElement('div');
+      c.className = 'card-opt';
+      c.innerHTML = `<img src="${opt.image}" alt="Option">`;
+      c.onclick = () => onOptionTap(c, opt.id === target.id);
+      runway.appendChild(c);
+    });
+  } else {
+    promptBox.innerHTML = `<img class="prompt-img" src="${target.image}" alt="Target"><div style="font-size:0.84rem;color:var(--muted);margin-top:8px;">${target.domain.toUpperCase()} &bull; Level ${target.level} &bull; Tap the matching text</div>`;
+    options.forEach(opt => {
+      const c = document.createElement('div');
+      c.className = 'card-opt';
+      c.innerHTML = `<div class="opt-txt">${opt.text}</div>`;
+      c.onclick = () => onOptionTap(c, opt.id === target.id);
+      runway.appendChild(c);
+    });
+  }
+}
+
+function onOptionTap(el, correct) {
+  if (correct) {
+    el.classList.add('hit');
+    const sc = firstWrong ? 2 : 3;
+    const lbl = firstWrong ? 'Parent Prompt / Self-Corrected' : 'Independent';
+    selectScore(sc, lbl);
+    document.getElementById('tapStatus').textContent = `Auto-logged: Score ${sc} (${lbl}) — Parent can adjust below.`;
+    speak('Well done.');
+  } else {
+    firstWrong = true;
+    el.classList.add('dim');
+    speak('Look closely. Try again.');
+  }
+}
+
+function selectScore(s, label) {
+  chosenScore = { s, label };
+  document.querySelectorAll('.sup-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.s) === s));
+}
+
+function saveAndAdvance() {
+  if (!currentTask) return;
+  const r = chosenScore || { s: 0, label: 'Skipped' };
+  const row = {
+    id: 'log_' + Date.now(), ts: Date.now(), time: new Date().toLocaleString(),
+    domain: currentTask.target.domain, level: currentTask.target.level, text: currentTask.target.text, rating: r.label, score: r.s
+  };
+  const tx = db.transaction('logs', 'readwrite');
+  tx.objectStore('logs').put(row);
+  tx.oncomplete = () => { logs.unshift(row); updateUI(); nextTask(); };
+}
+
+function readAloud() { if (currentTask) speak(currentTask.target.text); }
+function speak(t) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+function buildWorksheet() {
+  const sample = [...repo].sort(() => Math.random() - 0.5).slice(0, 6);
+  const pics = [...sample].sort(() => Math.random() - 0.5);
+  document.getElementById('wsBody').innerHTML = sample.map((s, i) => `
+    <div class="ws-row">
+      <div><strong>${i+1}. [${s.domain.toUpperCase()} • L${s.level}]</strong> ${s.text}</div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span>&#9744; Score: [ 0 / 1 / 2 / 3 ]</span>
+        <img src="${pics[i].image}" alt="Pic ${i+1}">
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateUI() {
+  document.getElementById('repoStatsPill').textContent = `Repository: ${repo.length} Theme Cards`;
+  const grid = document.getElementById('repoGrid');
+  grid.innerHTML = '';
+  repo.slice(0, 80).forEach(it => {
+    const card = document.createElement('div');
+    card.className = 'repo-card';
+    card.innerHTML = `
+      <div class="repo-img-slot" title="Click and press Ctrl+V to paste custom photo"><img src="${it.image}" alt="Scene"></div>
+      <p style="font-size:0.84rem; margin:8px 0; font-weight:600;">[${it.domain.toUpperCase()} • L${it.level}] ${it.text}</p>
+      <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted);">
+        <span>Click photo &amp; Ctrl+V to swap</span>
+        <button onclick="deleteCard('${it.id}')" style="border:none;background:none;color:var(--danger);cursor:pointer;font-weight:700;">Delete</button>
+      </div>
+    `;
+    bindCardPaste(card.querySelector('.repo-img-slot'), it.id);
+    grid.appendChild(card);
+  });
+
+  const recent = logs.slice(0, 12);
+  const ind = recent.filter(x => x.score === 3).length;
+  const pct = recent.length ? Math.round((ind / recent.length) * 100) : 0;
+  document.getElementById('progressionAdvice').textContent = recent.length >= 8 && pct >= 80
+    ? `🚀 ${pct}% Independent (Score 3)! Ready to step up to the next grammar level.`
+    : `📊 Recent Independent Mastery: ${pct}% (${ind}/${recent.length} trials). Target 80% to advance level.`;
+
+  document.getElementById('scoreTbody').innerHTML = logs.slice(0, 40).map(l => `
+    <tr>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;">${l.time}</td>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;">${(l.domain||'').toUpperCase()} • L${l.level}</td>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;">${l.text}</td>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;"><strong>${l.rating}</strong></td>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;">${l.score}</td>
+    </tr>
+  `).join('');
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'worksheet') buildWorksheet();
+}
+
+function exportRepoJSON() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(repo, null, 2)], { type: 'application/json' }));
+  a.download = `rayan_domain_reading_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function downloadCSV() {
+  const rows = [['Time', 'Theme', 'Level', 'Text', 'Supervision_Rating', 'Score']];
+  logs.forEach(l => rows.push([`"${l.time}"`, l.domain, l.level, `"${l.text.replace(/"/g,'""')}"`, `"${l.rating}"`, l.score]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = `rayan_FA01_scores_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+initDB();
+</script>
+</body>
+</html>

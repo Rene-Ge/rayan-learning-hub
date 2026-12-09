@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rayan FA01 — Grade-Level Progressive Reading Comprehension</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --accent: #0f766e;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --success: #15803d;
+    --warn: #b45309;
+    --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header {
+    background: var(--primary); color: #fff; padding: 14px 22px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.08rem; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.88rem;
+    font-weight: 600; cursor: pointer; transition: 0.15s;
+  }
+  .btn-tab { background: rgba(255,255,255,0.16); color: #fff; }
+  .btn-tab.active, .btn-tab:hover { background: #fff; color: var(--primary); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+  .container { max-width: 1200px; margin: 18px auto; padding: 0 16px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .banner {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pill { padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; background: #dbeafe; color: var(--primary); }
+  .advice { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; padding: 7px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: 600; }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    justify-content: space-between; margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  select, input[type="text"], textarea {
+    padding: 9px 11px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 0.92rem;
+  }
+
+  /* Learner Prompt & Horizontal Runway */
+  .prompt-box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px;
+    padding: 22px; text-align: center; margin-bottom: 22px;
+  }
+  .prompt-text { font-size: 1.48rem; font-weight: 700; color: var(--primary); line-height: 1.5; max-width: 850px; margin: 0 auto 8px; }
+  .prompt-text.paragraph { font-size: 1.2rem; text-align: left; }
+  .prompt-img { max-height: 235px; max-width: 100%; border-radius: 10px; border: 2px solid var(--border); background: #fff; object-fit: cover; }
+
+  .runway { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+  @media (max-width: 820px) { .runway { grid-template-columns: 1fr; } }
+  .card-opt {
+    background: #fff; border: 3px solid var(--border); border-radius: 12px;
+    padding: 12px; min-height: 225px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; cursor: pointer; transition: 0.18s;
+  }
+  .card-opt:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .card-opt img { width: 100%; height: 190px; object-fit: cover; border-radius: 8px; }
+  .card-opt .opt-txt { font-size: 1.06rem; font-weight: 600; line-height: 1.45; padding: 6px; }
+  .card-opt.dim { opacity: 0.25; pointer-events: none; }
+  .card-opt.hit { border-color: var(--success); background: #f0fdf4; }
+
+  /* Parent Supervision Bar */
+  .sup-footer {
+    background: #f8fafc; border: 1.5px solid #94a3b8; border-radius: 12px;
+    padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 10px;
+  }
+  .sup-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sup-btn {
+    padding: 8px 12px; border-radius: 8px; border: 2px solid var(--border);
+    background: #fff; font-weight: 700; font-size: 0.84rem; cursor: pointer;
+  }
+  .sup-btn.active[data-s="3"] { background: #dcfce7; border-color: var(--success); color: #14532d; }
+  .sup-btn.active[data-s="2"] { background: #fef3c7; border-color: var(--warn); color: #78350f; }
+  .sup-btn.active[data-s="1"] { background: #ffedd5; border-color: #c2410c; color: #7c2d12; }
+  .sup-btn.active[data-s="0"] { background: #fee2e2; border-color: var(--danger); color: #7f1d1d; }
+
+  /* Grade Progression Builder & Picture Picker */
+  .builder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .builder-grid { grid-template-columns: 1fr; } }
+  .picker-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .pick-thumb {
+    border: 2.5px solid var(--border); border-radius: 8px; height: 95px; overflow: hidden;
+    cursor: pointer; background: #f8fafc; display: flex; align-items: center; justify-content: center;
+  }
+  .pick-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .pick-thumb.chosen { border-color: var(--success); box-shadow: 0 0 0 2px var(--success); }
+  .paste-drop {
+    border: 2px dashed #64748b; border-radius: 10px; padding: 14px; text-align: center;
+    background: #f8fafc; cursor: pointer; margin-top: 10px;
+  }
+  .paste-drop:focus { border-color: var(--primary); background: #eff6ff; outline: none; }
+  .repo-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px; margin-top: 14px; max-height: 520px; overflow-y: auto;
+  }
+  .repo-card {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    background: #fff; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .repo-card img { width: 100%; height: 130px; object-fit: cover; border-radius: 6px; }
+  .ws-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; align-items: center; border-bottom: 1px solid var(--border); padding: 12px 0; }
+  .ws-row img { width: 150px; height: 105px; object-fit: cover; border: 1px solid var(--border); border-radius: 8px; }
+  @media print { header, .no-print { display: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Rayan FA01 Curriculum — Grade-Level Reading &amp; Comprehension Studio</h1>
+  <div class="nav">
+    <button class="btn btn-tab active" onclick="showTab('learner', this)">1. Learner Runway</button>
+    <button class="btn btn-tab" onclick="showTab('builder', this)">2. Grade-Level Builder &amp; Picture Matcher</button>
+    <button class="btn btn-tab" onclick="showTab('worksheet', this)">3. Printable Worksheet</button>
+    <button class="btn btn-tab" onclick="showTab('scores', this)">4. Scoring &amp; Grade Promotion</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="banner">
+    <div>
+      <span class="pill" id="repoPill">Repository: 0 Verified Exercises</span>
+      <span class="pill" style="background:#ccfbf1;color:#115e59;" id="gradePill">Grade Ladder: Prep &rarr; Year 4+</span>
+    </div>
+    <div class="advice" id="progressionAdvice">Ready: Select a Grade Stage in the Learner Runway or build new grade-level cards in Tab 2.</div>
+  </div>
+
+  <!-- TAB 1: LEARNER HORIZONTAL RUNWAY -->
+  <div id="tab-learner" class="view active">
+    <div class="panel">
+      <div class="toolbar">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="gradeFilter" onchange="nextTask()">
+            <option value="1">Grade Prep (Age 5–6): Concrete Action (SVO)</option>
+            <option value="2">Grade 1 (Age 6–7): Spatial Prepositions (In/On/Under)</option>
+            <option value="3" selected>Grade 2 (Age 7–8 Baseline): Adjectives &amp; Tools</option>
+            <option value="4">Grade 3 (Age 8–9): Compound Cause &amp; Effect</option>
+            <option value="5">Grade 4+ (Age 9–10): 3-Sentence Narrative Passage</option>
+            <option value="ALL">All Grade Levels Mixed</option>
+          </select>
+          <select id="modeSelect" onchange="nextTask()">
+            <option value="text_to_pic">Mode A: Read Text &rarr; Pick Matching Picture</option>
+            <option value="pic_to_text">Mode B: See Picture &rarr; Pick Matching Text</option>
+            <option value="mixed">Mode C: Mixed Alternating</option>
+          </select>
+        </div>
+        <button class="btn btn-outline" onclick="readAloud()">🔊 Read Aloud (0.85x)</button>
+      </div>
+
+      <div class="prompt-box" id="promptBox"></div>
+      <div class="runway" id="runway"></div>
+
+      <!-- PARENT SUPERVISION FOOTER ON EVERY EXERCISE -->
+      <div class="sup-footer">
+        <div>
+          <strong style="font-size:0.9rem;">Parent Supervision Log (How was this answered?):</strong>
+          <div style="font-size:0.8rem; color:var(--muted);" id="tapStatus">Awaiting Rayan's selection...</div>
+        </div>
+        <div class="sup-btns">
+          <button class="sup-btn" data-s="3" onclick="selectScore(3, 'Independent')">✅ Independent (3)</button>
+          <button class="sup-btn" data-s="2" onclick="selectScore(2, 'Parent Prompt')">💡 Parent Prompt (2)</button>
+          <button class="sup-btn" data-s="1" onclick="selectScore(1, 'Answered by Parent')">🤝 By Parent (1)</button>
+          <button class="sup-btn" data-s="0" onclick="selectScore(0, 'No Response')">⏭️ Skip (0)</button>
+          <button class="btn btn-primary" onclick="saveAndAdvance()">Save &amp; Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: GRADE-LEVEL SENTENCE BUILDER + EXACT PICTURE MATCHER -->
+  <div id="tab-builder" class="view">
+    <div class="panel">
+      <div class="builder-grid">
+        <div>
+          <h2 style="margin-top:0; font-size:1.1rem;">Step 1: Build Sentence by Child's Grade Level</h2>
+          <label style="font-size:0.82rem; font-weight:700; color:var(--muted);">SELECT GRADE COMPLEXITY</label>
+          <select id="buildGrade" style="width:100%; margin:5px 0 12px;" onchange="suggestGradeSentence()">
+            <option value="1">Grade Prep (Age 5–6): Simple 4–5 Word Action ("The boy eats an apple.")</option>
+            <option value="2">Grade 1 (Age 6–7): Spatial Preposition ("The cat sleeps on a stone wall.")</option>
+            <option value="3" selected>Grade 2 (Age 7–8): Tool &amp; Descriptive Detail ("The mechanic tightens a bolt with a wrench.")</option>
+            <option value="4">Grade 3 (Age 8–9): Compound Cause &amp; Effect ("The tire was flat, so he pumped air.")</option>
+            <option value="5">Grade 4+ (Age 9–10): 3-Sentence Sequential Story Paragraph</option>
+          </select>
+
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label style="font-size:0.82rem; font-weight:700; color:var(--muted);">SENTENCE OR 3-LINE PASSAGE</label>
+            <button class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="suggestGradeSentence()">✨ Generate Next Grade Sentence</button>
+          </div>
+          <textarea id="buildText" rows="3" style="width:100%; margin:5px 0 12px;" placeholder="Click 'Generate Next Grade Sentence' or type your own..."></textarea>
+
+          <label style="font-size:0.82rem; font-weight:700; color:var(--muted);">STEP 2: FIND OR PASTE EXACT MATCHING PICTURE</label>
+          <div style="display:flex; gap:8px; margin-top:5px;">
+            <input type="text" id="picSearchQuery" style="flex:1;" placeholder="Visual search terms (auto-filled from sentence)...">
+            <button class="btn btn-primary" onclick="searchCandidatePhotos()">🔍 Search Web Photos</button>
+          </div>
+
+          <div class="picker-grid" id="candidateGrid"></div>
+
+          <div id="pasteDropZone" class="paste-drop" tabindex="0">
+            <strong>Or Click Here &amp; Press Ctrl + V</strong> to paste any copied picture from Google Images / Pinterest
+          </div>
+
+          <button class="btn btn-accent" style="width:100%; margin-top:12px; padding:12px;" onclick="saveVerifiedExercise()">💾 Save Verified Sentence + Picture to Repository</button>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Verified Grade-Level Repository</strong>
+            <button class="btn btn-outline" style="padding:5px 10px; font-size:0.8rem;" onclick="exportRepoJSON()">Export JSON</button>
+          </div>
+          <div class="repo-grid" id="repoGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: WORKSHEET -->
+  <div id="tab-worksheet" class="view">
+    <div class="panel">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>Auto-Generated Grade-Level Matching Worksheet</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="buildWorksheet()">🔄 Shuffle New Sheet</button>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ Print Worksheet</button>
+        </div>
+      </div>
+      <div id="wsBody"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SCORING & PROMOTION LOG -->
+  <div id="tab-scores" class="view">
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>Performance Telemetry &amp; Grade-Level Promotion Readiness</strong>
+        <button class="btn btn-primary" onclick="downloadCSV()">📥 Export CSV for Master Curriculum Sheet</button>
+      </div>
+      <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+        <thead>
+          <tr style="background:#f1f5f9; text-align:left;">
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Time</th>
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Grade Stage</th>
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Sentence / Passage</th>
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Supervision Rating</th>
+            <th style="padding:9px; border-bottom:1px solid var(--border);">Score</th>
+          </tr>
+        </thead>
+        <tbody id="scoreTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- GRADE-LEVEL PROGRESSION CURRICULUM BANK (PREP TO YEAR 4+) ---
+const GRADE_NAMES = {
+  1: "Grade Prep (Age 5–6)",
+  2: "Grade 1 (Age 6–7)",
+  3: "Grade 2 (Age 7–8)",
+  4: "Grade 3 (Age 8–9)",
+  5: "Grade 4+ (Age 9–10)"
+};
+
+// Scaffolded grade sentences with targeted visual search queries
+const GRADE_CURRICULUM_BANK = {
+  1: [ // Grade Prep: Concrete SVO (4-5 words)
+    { text: "The boy eats an apple.", query: "boy eating red apple" },
+    { text: "The dog catches a ball.", query: "dog catching ball" },
+    { text: "The girl reads a book.", query: "girl reading book" },
+    { text: "The chef cooks hot soup.", query: "chef cooking soup" },
+    { text: "The bird sits on a branch.", query: "bird sitting on branch" },
+    { text: "The boy drinks cold milk.", query: "glass of milk" }
+  ],
+  2: [ // Grade 1: Spatial Prepositions (in, on, under, beside, behind)
+    { text: "The black cat sleeps on top of a stone wall.", query: "cat sleeping stone wall" },
+    { text: "The red bicycle is parked beside a brick wall.", query: "bicycle parked brick wall" },
+    { text: "The stack of books sits on the wooden desk.", query: "stack of books wooden desk" },
+    { text: "The green caterpillar crawls across a wide leaf.", query: "caterpillar on green leaf" },
+    { text: "The silver coins are kept inside an open box.", query: "coins inside box" },
+    { text: "The golden dog runs along the sandy beach.", query: "dog running beach" }
+  ],
+  3: [ // Grade 2 (Baseline): Adjectives, Tools & Functional Actions
+    { text: "The mechanic uses a steel wrench to tighten a bolt.", query: "wrench tightening bolt" },
+    { text: "Mama slices fresh bread on a wooden cutting board.", query: "slicing bread knife" },
+    { text: "The teenager rides a mountain bicycle along the park trail.", query: "person riding bicycle" },
+    { text: "The carpenter measures a wooden plank with a tape measure.", query: "carpenter measuring wood" },
+    { text: "The boy washes his hands thoroughly with soap and water.", query: "washing hands soap water" },
+    { text: "The baker decorates a chocolate cake in the kitchen.", query: "chocolate cake baking" }
+  ],
+  4: [ // Grade 3: Compound Cause & Effect
+    { text: "The bicycle tire was flat, so the rider used a pump to fill it with air.", query: "bicycle tire pump" },
+    { text: "The laptop battery was empty, so Rayan plugged the charger into the wall.", query: "laptop charging cable" },
+    { text: "Heavy rain started falling outside, so the walker opened a bright umbrella.", query: "person holding umbrella rain" },
+    { text: "The kitchen table was dusty, so he wiped the surface clean with a wet cloth.", query: "wiping wooden table cloth" },
+    { text: "The garden soil became dry, so she used a watering can to soak the plants.", query: "watering can flowers" }
+  ],
+  5: [ // Grade 4+: 3-Sentence Sequential Narrative Paragraphs
+    { text: "Rayan noticed a loose bolt on the front wheel of his scooter. He knelt down on the driveway with his toolbox. He used a silver wrench to tighten the bolt securely.", query: "wrench tightening bolt wheel" },
+    { text: "The morning sun shone into the bright kitchen. Mama placed flour, eggs, and cocoa on the counter. She mixed the batter and baked a warm chocolate cake.", query: "baking chocolate cake kitchen" },
+    { text: "Rayan walked into the quiet garden carrying a magnifying glass. He spotted a bright green caterpillar resting on a wide leaf. He leaned closer to observe how the caterpillar moved.", query: "caterpillar green leaf closeup" },
+    { text: "A delivery van stopped outside the workshop with a flat tire. The mechanic rolled a jack under the frame to lift the wheel. He replaced the flat tire and tightened every lug nut.", query: "mechanic changing car tire" }
+  ]
+};
+
+let db, repo = [], logs = [], currentTask = null, currentMode = 'text_to_pic', firstWrong = false, chosenScore = null;
+let selectedCandidateImg = null, suggestIdx = 0;
+
+function initDB() {
+  const req = indexedDB.open('RayanGradeReadingDB', 1);
+  req.onupgradeneeded = e => {
+    const d = e.target.result;
+    if (!d.objectStoreNames.contains('repo')) d.createObjectStore('repo', { keyPath: 'id' });
+    if (!d.objectStoreNames.contains('logs')) d.createObjectStore('logs', { keyPath: 'id' });
+  };
+  req.onsuccess = e => { db = e.target.result; loadAll(); };
+}
+
+async function fetchWikimediaCandidates(searchQuery, limit = 6) {
+  try {
+    const q = encodeURIComponent(searchQuery);
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+${q}&gsrnamespace=6&gsrlimit=${limit}&prop=imageinfo&iiprop=url&iiurlwidth=480&format=json&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const urls = [];
+    if (data && data.query && data.query.pages) {
+      Object.values(data.query.pages).forEach(p => {
+        if (p.imageinfo && p.imageinfo[0] && p.imageinfo[0].thumburl) {
+          const u = p.imageinfo[0].thumburl;
+          if (!u.toLowerCase().endsWith('.svg') && !u.toLowerCase().endsWith('.tif')) urls.push(u);
+        }
+      });
+    }
+    return urls;
+  } catch (e) { return []; }
+}
+
+async function seedInitialGrades() {
+  // Seed 3 verified starter exercises per Grade Level (Grades 1 to 5 = 15 exercises)
+  for (let g = 1; g <= 5; g++) {
+    const sample = GRADE_CURRICULUM_BANK[g].slice(0, 3);
+    for (let i = 0; i < sample.length; i++) {
+      const entry = sample[i];
+      const pics = await fetchWikimediaCandidates(entry.query, 3);
+      const imgUrl = pics[0] || makeFallbackSVG(g, entry.text);
+      const item = { id: `seed_g${g}_${i}`, grade: g, text: entry.text, image: imgUrl };
+      await new Promise(r => {
+        const tx = db.transaction('repo', 'readwrite');
+        tx.objectStore('repo').put(item);
+        tx.oncomplete = () => { repo.push(item); r(); };
+      });
+    }
+  }
+  updateUI();
+  nextTask();
+}
+
+function makeFallbackSVG(g, txt) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+    <rect width="400" height="260" fill="#e2e8f0"/>
+    <text x="200" y="115" font-size="16" font-family="sans-serif" font-weight="bold" fill="#1e3a8a" text-anchor="middle">${GRADE_NAMES[g]}</text>
+    <text x="200" y="145" font-size="12" font-family="sans-serif" fill="#475569" text-anchor="middle">${txt.slice(0, 42)}</text>
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+function loadAll() {
+  const tx = db.transaction(['repo', 'logs'], 'readonly');
+  tx.objectStore('repo').getAll().onsuccess = e => {
+    repo = e.target.result;
+    tx.objectStore('logs').getAll().onsuccess = ev => {
+      logs = ev.target.result.sort((a,b) => b.ts - a.ts);
+      if (repo.length === 0) {
+        document.getElementById('progressionAdvice').textContent = '⏳ Loading initial Grade Prep to Grade 4+ visual exercises...';
+        seedInitialGrades();
+      } else {
+        updateUI();
+        nextTask();
+      }
+      suggestGradeSentence();
+    };
+  };
+}
+
+// --- GRADE BUILDER & EXACT VISUAL PICKER ---
+function suggestGradeSentence() {
+  const g = parseInt(document.getElementById('buildGrade').value);
+  const list = GRADE_CURRICULUM_BANK[g] || GRADE_CURRICULUM_BANK[3];
+  const item = list[suggestIdx % list.length];
+  suggestIdx++;
+  document.getElementById('buildText').value = item.text;
+  document.getElementById('picSearchQuery').value = item.query;
+  searchCandidatePhotos();
+}
+
+async function searchCandidatePhotos() {
+  const q = document.getElementById('picSearchQuery').value.trim() || document.getElementById('buildText').value.trim();
+  const grid = document.getElementById('candidateGrid');
+  grid.innerHTML = '<div style="grid-column:1/-1; font-size:0.84rem; color:var(--muted);">Searching matching photos...</div>';
+  const urls = await fetchWikimediaCandidates(q, 6);
+  grid.innerHTML = '';
+  if (urls.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1; font-size:0.84rem; color:var(--muted);">No direct matches—simplify search words above or paste (Ctrl+V) a picture below.</div>';
+    return;
+  }
+  urls.forEach((u, idx) => {
+    const div = document.createElement('div');
+    div.className = 'pick-thumb' + (idx === 0 ? ' chosen' : '');
+    div.innerHTML = `<img src="${u}" alt="Candidate">`;
+    if (idx === 0) selectedCandidateImg = u;
+    div.onclick = () => {
+      document.querySelectorAll('.pick-thumb').forEach(el => el.classList.remove('chosen'));
+      div.classList.add('chosen');
+      selectedCandidateImg = u;
+    };
+    grid.appendChild(div);
+  });
+}
+
+// Clipboard Ctrl+V support for exact custom images
+const pasteDrop = document.getElementById('pasteDropZone');
+pasteDrop.addEventListener('paste', e => {
+  const clip = (e.clipboardData || e.originalEvent.clipboardData).items;
+  for (let c of clip) {
+    if (c.type.indexOf('image') !== -1) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 480 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          selectedCandidateImg = canvas.toDataURL('image/webp', 0.75);
+          pasteDrop.innerHTML = `<img src="${selectedCandidateImg}" style="max-height:110px; border-radius:6px;"><div style="font-size:0.78rem; color:var(--success); font-weight:700;">Custom Pasted Image Selected!</div>`;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(c.getAsFile());
+      e.preventDefault();
+      break;
+    }
+  }
+});
+
+function saveVerifiedExercise() {
+  const g = parseInt(document.getElementById('buildGrade').value);
+  const text = document.getElementById('buildText').value.trim();
+  if (!text) return alert('Please enter or generate a sentence first.');
+  if (!selectedCandidateImg) return alert('Please click one of the matching pictures or paste one with Ctrl + V.');
+
+  const item = { id: 'ver_' + Date.now(), grade: g, text, image: selectedCandidateImg };
+  const tx = db.transaction('repo', 'readwrite');
+  tx.objectStore('repo').put(item);
+  tx.oncomplete = () => {
+    repo.unshift(item);
+    updateUI();
+    nextTask();
+    suggestGradeSentence();
+  };
+}
+
+function deleteItem(id) {
+  const tx = db.transaction('repo', 'readwrite');
+  tx.objectStore('repo').delete(id);
+  tx.oncomplete = () => { repo = repo.filter(x => x.id !== id); updateUI(); };
+}
+
+// --- LEARNER HORIZONTAL RUNWAY ---
+function nextTask() {
+  firstWrong = false;
+  chosenScore = null;
+  document.querySelectorAll('.sup-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tapStatus').textContent = 'Awaiting Rayan\'s selection...';
+
+  const gFilter = document.getElementById('gradeFilter').value;
+  let pool = gFilter === 'ALL' ? repo : repo.filter(x => x.grade == gFilter);
+  if (pool.length < 3) pool = repo;
+  if (pool.length < 3) return;
+
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  const target = shuffled[0];
+  const options = [target, shuffled[1], shuffled[2]].sort(() => Math.random() - 0.5);
+  currentTask = { target, options };
+
+  const modePref = document.getElementById('modeSelect').value;
+  currentMode = modePref === 'mixed' ? (Math.random() > 0.5 ? 'text_to_pic' : 'pic_to_text') : modePref;
+
+  const promptBox = document.getElementById('promptBox');
+  const runway = document.getElementById('runway');
+  runway.innerHTML = '';
+
+  if (currentMode === 'text_to_pic') {
+    const isPara = target.grade >= 5 || target.text.length > 80;
+    promptBox.innerHTML = `<div class="prompt-text ${isPara ? 'paragraph' : ''}">${target.text}</div><div style="font-size:0.84rem;color:var(--muted);">${GRADE_NAMES[target.grade]} &bull; Tap the picture that matches</div>`;
+    options.forEach(opt => {
+      const c = document.createElement('div');
+      c.className = 'card-opt';
+      c.innerHTML = `<img src="${opt.image}" alt="Option">`;
+      c.onclick = () => onOptionTap(c, opt.id === target.id);
+      runway.appendChild(c);
+    });
+  } else {
+    promptBox.innerHTML = `<img class="prompt-img" src="${target.image}" alt="Target"><div style="font-size:0.84rem;color:var(--muted);margin-top:8px;">${GRADE_NAMES[target.grade]} &bull; Tap the sentence or passage that matches</div>`;
+    options.forEach(opt => {
+      const c = document.createElement('div');
+      c.className = 'card-opt';
+      c.innerHTML = `<div class="opt-txt">${opt.text}</div>`;
+      c.onclick = () => onOptionTap(c, opt.id === target.id);
+      runway.appendChild(c);
+    });
+  }
+}
+
+function onOptionTap(el, correct) {
+  if (correct) {
+    el.classList.add('hit');
+    const sc = firstWrong ? 2 : 3;
+    const lbl = firstWrong ? 'Parent Prompt / Self-Corrected' : 'Independent';
+    selectScore(sc, lbl);
+    document.getElementById('tapStatus').textContent = `Auto-logged: Score ${sc} (${lbl}) — Parent can adjust below.`;
+    speak('Well done.');
+  } else {
+    firstWrong = true;
+    el.classList.add('dim');
+    speak('Look closely. Try again.');
+  }
+}
+
+function selectScore(s, label) {
+  chosenScore = { s, label };
+  document.querySelectorAll('.sup-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.s) === s));
+}
+
+function saveAndAdvance() {
+  if (!currentTask) return;
+  const r = chosenScore || { s: 0, label: 'Skipped' };
+  const row = {
+    id: 'log_' + Date.now(), ts: Date.now(), time: new Date().toLocaleString(),
+    grade: currentTask.target.grade, text: currentTask.target.text, rating: r.label, score: r.s
+  };
+  const tx = db.transaction('logs', 'readwrite');
+  tx.objectStore('logs').put(row);
+  tx.oncomplete = () => { logs.unshift(row); updateUI(); nextTask(); };
+}
+
+function readAloud() { if (currentTask) speak(currentTask.target.text); }
+function speak(t) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.rate = 0.85;
+  window.speechSynthesis.speak(u);
+}
+
+function buildWorksheet() {
+  const gFilter = document.getElementById('gradeFilter').value;
+  let pool = gFilter === 'ALL' ? repo : repo.filter(x => x.grade == gFilter);
+  if (pool.length < 3) pool = repo;
+  const sample = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+  const pics = [...sample].sort(() => Math.random() - 0.5);
+  document.getElementById('wsBody').innerHTML = sample.map((s, i) => `
+    <div class="ws-row">
+      <div><strong>${i+1}. [${GRADE_NAMES[s.grade]}]</strong> ${s.text}</div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span>&#9744; Score: [ 0 / 1 / 2 / 3 ]</span>
+        <img src="${pics[i].image}" alt="Pic ${i+1}">
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateUI() {
+  document.getElementById('repoPill').textContent = `Repository: ${repo.length} Grade-Matched Exercises`;
+  document.getElementById('repoGrid').innerHTML = repo.map(it => `
+    <div class="repo-card">
+      <img src="${it.image}" alt="Scene">
+      <p style="font-size:0.83rem; margin:8px 0; font-weight:600;">[${GRADE_NAMES[it.grade]}] ${it.text}</p>
+      <button onclick="deleteItem('${it.id}')" style="border:none;background:none;color:var(--danger);cursor:pointer;font-weight:700;text-align:right;font-size:0.75rem;">Delete</button>
+    </div>
+  `).join('');
+
+  const recent = logs.slice(0, 12);
+  const ind = recent.filter(x => x.score === 3).length;
+  const pct = recent.length ? Math.round((ind / recent.length) * 100) : 0;
+  document.getElementById('progressionAdvice').textContent = recent.length >= 8 && pct >= 80
+    ? `🚀 ${pct}% Independent (Score 3)! Ready to promote Rayan to the next Grade Stage.`
+    : `📊 Recent Independent Mastery: ${pct}% (${ind}/${recent.length} trials). Target 80% over 10+ trials to promote Grade Stage.`;
+
+  document.getElementById('scoreTbody').innerHTML = logs.slice(0, 40).map(l => `
+    <tr>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;">${l.time}</td>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;">${GRADE_NAMES[l.grade] || l.grade}</td>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;">${l.text}</td>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;"><strong>${l.rating}</strong></td>
+      <td style="padding:8px; border-bottom:1px solid #e2e8f0;">${l.score}</td>
+    </tr>
+  `).join('');
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'worksheet') buildWorksheet();
+}
+
+function exportRepoJSON() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(repo, null, 2)], { type: 'application/json' }));
+  a.download = `rayan_grade_reading_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function downloadCSV() {
+  const rows = [['Time', 'Grade_Stage', 'Sentence', 'Supervision_Rating', 'Score']];
+  logs.forEach(l => rows.push([`"${l.time}"`, `"${GRADE_NAMES[l.grade]}"`, `"${l.text.replace(/"/g,'""')}"`, `"${l.rating}"`, l.score]));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = `rayan_FA01_grade_scores_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+initDB();
+</script>
+</body>
+</html>

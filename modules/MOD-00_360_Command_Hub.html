@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOD-00 | Rayan 360° Curriculum Command Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    .drop-zone { border: 2px dashed #475569; transition: all 0.15s ease; }
+    .drop-zone:focus, .drop-zone.dragover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.08); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- TOP HEADER & CLOUD SYNC STATUS -->
+  <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <div id="syncDot" class="w-3.5 h-3.5 rounded-full bg-amber-500"></div>
+      <div>
+        <h1 class="text-lg font-extrabold tracking-wide text-white">MOD-00: Rayan 360° Curriculum Command Hub</h1>
+        <p class="text-xs text-slate-400 font-mono">Google Sheets + Drive Cloud Spine • 24 Functional Areas • ABLLS-R Governance</p>
+      </div>
+    </div>
+
+    <!-- Cloud API URL Bar -->
+    <div class="flex items-center gap-2 flex-1 max-w-xl">
+      <input type="text" id="apiUrlInput" placeholder="Paste Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)" 
+        class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 font-mono focus:outline-none focus:border-sky-500" />
+      <button onclick="saveAndSync()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs shrink-0 transition">
+        🔄 Connect &amp; Sync
+      </button>
+    </div>
+  </header>
+
+  <!-- KPI SUMMARY BAR -->
+  <section class="max-w-7xl w-full mx-auto px-6 pt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Measured Holistic DAE</p>
+      <p id="kpiDae" class="text-2xl font-black text-sky-400 mt-1">-- yrs</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">Across Active Functional Areas</p>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Active vs. Locked FAs</p>
+      <p id="kpiActiveFas" class="text-2xl font-black text-emerald-400 mt-1">-- / 24</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">4-Session Mastery Gate Enforced</p>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Cloud Exercise Bank</p>
+      <p id="kpiExercises" class="text-2xl font-black text-indigo-400 mt-1">0</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">Synced Across All Devices</p>
+    </div>
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+      <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Pending Level-Up Proposals</p>
+      <p id="kpiProposals" class="text-2xl font-black text-amber-400 mt-1">0</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">Awaiting Parent Attestation</p>
+    </div>
+  </section>
+
+  <!-- MAIN TABS -->
+  <nav class="max-w-7xl w-full mx-auto px-6 pt-6 flex gap-2 border-b border-slate-800 pb-3">
+    <button onclick="switchTab('tab-360')" id="btn-tab-360" class="tab-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold">🌐 360° Curriculum Matrix</button>
+    <button onclick="switchTab('tab-author')" id="btn-tab-author" class="tab-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">➕ Cloud Exercise Generator</button>
+    <button onclick="switchTab('tab-governance')" id="btn-tab-governance" class="tab-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">📋 Governance &amp; Module Contracts</button>
+  </nav>
+
+  <main class="max-w-7xl w-full mx-auto px-6 py-6 flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: 360° CURRICULUM MATRIX & WEEKEND SCORE OVERRIDE                -->
+    <!-- ===================================================================== -->
+    <section id="tab-360" class="space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">24 Functional Areas — Live Cloud Status &amp; DAE</h2>
+          <p class="text-xs text-slate-400">Click <strong>Override / Attest</strong> on any row to log a Weekend Simulation Score 4, unlock a domain, or step up a difficulty tier.</p>
+        </div>
+        <select id="filterModuleSelect" onchange="renderBlueprintTable()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200">
+          <option value="ALL">All Modules (MOD-01 to MOD-07)</option>
+          <option value="MOD-01">MOD-01: STEM &amp; Spatial</option>
+          <option value="MOD-02">MOD-02: Literacy &amp; Humanities</option>
+          <option value="MOD-03">MOD-03: Practical Autonomy</option>
+          <option value="MOD-04">MOD-04: Biological &amp; Survival</option>
+          <option value="MOD-05">MOD-05: Social &amp; Risk</option>
+          <option value="MOD-06">MOD-06: Character &amp; Arts</option>
+          <option value="MOD-07">MOD-07: Executive &amp; Sovereign</option>
+        </select>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-950 text-slate-400 font-mono border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-4">FA Code</th>
+                <th class="py-3 px-4">Module</th>
+                <th class="py-3 px-4">Hex Tier</th>
+                <th class="py-3 px-4">Functional Area</th>
+                <th class="py-3 px-4">Active Tier</th>
+                <th class="py-3 px-4">DAE (Yrs)</th>
+                <th class="py-3 px-4">Mastery Streak</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Parent Action</th>
+              </tr>
+            </thead>
+            <tbody id="blueprintTbody" class="divide-y divide-slate-800">
+              <tr><td colspan="9" class="py-8 text-center text-slate-500">Connect your Google Apps Script URL above to load live 360° curriculum data.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: UNIVERSAL CLOUD EXERCISE GENERATOR (PUSHES TO SHEETS + DRIVE)  -->
+    <!-- ===================================================================== -->
+    <section id="tab-author" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
+        <div class="border-b border-slate-800 pb-4 mb-6">
+          <h2 class="text-lg font-bold text-white">Universal Cloud Exercise Builder</h2>
+          <p class="text-xs text-slate-400">Create exercises for any module or difficulty level from any device. Images compress to &lt;30 KB WebP and upload straight to Google Drive.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">1. Target Functional Area</label>
+            <select id="authFaSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">2. Difficulty Tier (Scaling)</label>
+            <select id="authLevelSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white">
+              <option value="1">Tier 1 — Foundational (Age 7–8 Baseline)</option>
+              <option value="2">Tier 2 — Developing (Age 9–11 Compound)</option>
+              <option value="3">Tier 3 — Proficient (Age 12–14 Multi-Step)</option>
+              <option value="4">Tier 4 — Mastery (Age 15–16+ Real-World)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">3. App Engine Template</label>
+            <select id="authEngineSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white">
+              <option value="contrastive_runway">3-Card Contrastive Runway (Horizontal)</option>
+              <option value="sequence_track">TEACCH Left-to-Right Step Sequencer</option>
+              <option value="spatial_slice">Split-Picture Axis Alignment</option>
+              <option value="sorting_bins">Dual/Triple Category Sorting Bins</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1.5">4. Prompt / Reading Sentence / Scenario</label>
+          <input type="text" id="authPromptInput" placeholder="e.g., The mechanic uses a torque wrench to tighten the wheel lug nuts." 
+            class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <!-- 3 Visual Option Cards with Ctrl+V Paste -->
+        <div class="mb-6">
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-2">5. Visual Choices (Click box &amp; press Ctrl+V to paste image from web)</label>
+          <div id="authCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <button id="publishCloudBtn" onclick="publishExerciseToCloud()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-2xl text-sm shadow-lg transition">
+          ☁️ Compress Images &amp; Publish Exercise to Cloud Bank
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: PREDETERMINED MODULE GOVERNANCE CONTRACT                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-governance" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <h2 class="text-base font-bold text-white mb-2">Locked Architectural Contract (App vs. Parent Inputs)</h2>
+        <p class="text-xs text-slate-400 mb-4">Every standalone module (MOD-01 to MOD-07) adheres strictly to this separation of duties so adding skills never breaks the UI.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-800">
+            <thead class="bg-slate-950 text-slate-300 font-mono">
+              <tr>
+                <th class="p-3 border-b border-slate-800">Module</th>
+                <th class="p-3 border-b border-slate-800">Functional Areas</th>
+                <th class="p-3 border-b border-slate-800">App Engine Expectation (Locked Code)</th>
+                <th class="p-3 border-b border-slate-800">Parent Front-End Input (Cloud Data)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="p-3 font-mono font-bold text-sky-400">MOD-01</td><td class="p-3">FA02 Math, FA03 Science</td><td class="p-3">1–100 Grid, Ten-Frames, Split-Picture Runway, Block Replication, Variable Simulators</td><td class="p-3">Word problems, photos for slicing, block templates, science cause/effect cards</td></tr>
+              <tr><td class="p-3 font-mono font-bold text-sky-400">MOD-02</td><td class="p-3">FA01 Lang, FA04 Hist, FA05 Digital</td><td class="p-3">Contrastive Runway, Red/Blue Analog Clock, Chronological Sequencer, Digital Intent Sorter</td><td class="p-3">Progressive sentences (Simple → 3-Line), clock times, timeline cards, webpage screenshots</td></tr>
+              <tr><td class="p-3 font-mono font-bold text-sky-400">MOD-03</td><td class="p-3">FA06–09, FA22 Autonomy</td><td class="p-3">Budget Ledger, TEACCH Left-to-Right Routine Track, Tool/Diagram Hotspot Engine</td><td class="p-3">Receipt/price images, step-by-step home/car maintenance photos, tool safety rules</td></tr>
+              <tr><td class="p-3 font-mono font-bold text-sky-400">MOD-04</td><td class="p-3">FA10 Fitness, FA11 Nutr, FA12 Surv</td><td class="p-3">Macro Sorting Bins, Exercise Form Checklist, Map/Emergency Decision Runway</td><td class="p-3">Meal photos + macro tags, workout form photos, map/hazard scenario cards</td></tr>
+              <tr><td class="p-3 font-mono font-bold text-sky-400">MOD-05</td><td class="p-3">FA13–16 Social, FA21 Risk</td><td class="p-3">Emotion/Body-Language Decoder, Perspective-Taking Cards, OODA Hazard Checklist</td><td class="p-3">Social dialogue scenarios, street/scam/safety hazard images + safe responses</td></tr>
+              <tr><td class="p-3 font-mono font-bold text-sky-400">MOD-06</td><td class="p-3">FA17–19 Moral &amp; Creative</td><td class="p-3">Moral Dilemma Runway, Scripture/Virtue Match, Visual/Rhythm Pattern Canvas</td><td class="p-3">Ethical case stories, scripture prompts, visual art/pattern templates</td></tr>
+              <tr><td class="p-3 font-mono font-bold text-sky-400">MOD-07</td><td class="p-3">FA20, FA23–24 Executive</td><td class="p-3">Pomodoro Focus Block Timer, Guided Form Simulator, Source Credibility Sorter</td><td class="p-3">Sample ID/bank/medical form screenshots, multi-source article snippets</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ATTESTATION / OVERRIDE MODAL -->
+  <div id="attestModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-md w-full space-y-4">
+      <h3 class="text-base font-bold text-white" id="modalTitle">Parent Attestation &amp; Tier Override</h3>
+      <input type="hidden" id="modalFaCode" />
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Set Active Difficulty Tier (1–4)</label>
+        <select id="modalTier" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+          <option value="1">Tier 1 (Foundational / Age 7–8)</option>
+          <option value="2">Tier 2 (Developing / Age 9–11)</option>
+          <option value="3">Tier 3 (Proficient / Age 12–14)</option>
+          <option value="4">Tier 4 (Mastery / Age 15–16+)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Measured DAE (Developmental Age Equivalency in Years)</label>
+        <input type="number" step="0.5" id="modalDae" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Domain Status</label>
+        <select id="modalStatus" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white">
+          <option value="Active">Active</option>
+          <option value="Mastered (Score 4)">Mastered (Weekend Score 4 Verified)</option>
+          <option value="Locked">Locked (Pending Prerequisite)</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAttestModal()" class="bg-slate-800 px-4 py-2 rounded-xl text-xs font-bold">Cancel</button>
+        <button onclick="submitAttestation()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold">Save to Cloud</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="compressCanvas" class="hidden"></canvas>
+
+  <script>
+    let blueprintData = [];
+    let draftOptions = [
+      { label: "Target Correct", is_correct: true, base64Data: "" },
+      { label: "Verb Distractor", is_correct: false, base64Data: "" },
+      { label: "Noun Distractor", is_correct: false, base64Data: "" }
+    ];
+
+    window.onload = () => {
+      const savedUrl = localStorage.getItem("rayan_cloud_api_url") || "";
+      document.getElementById("apiUrlInput").value = savedUrl;
+      renderDraftCards();
+      if (savedUrl) syncFromCloud();
+    };
+
+    function saveAndSync() {
+      const url = document.getElementById("apiUrlInput").value.trim();
+      if (!url) return alert("Please paste your Google Apps Script Web App URL first.");
+      localStorage.setItem("rayan_cloud_api_url", url);
+      syncFromCloud();
+    }
+
+    async function syncFromCloud() {
+      const url = localStorage.getItem("rayan_cloud_api_url");
+      if (!url) return;
+      const dot = document.getElementById("syncDot");
+      dot.className = "w-3.5 h-3.5 rounded-full bg-sky-400 animate-pulse";
+
+      try {
+        const res = await fetch(`${url}?action=dashboard`);
+        const data = await res.json();
+        if (data.status === "ok") {
+          blueprintData = data.blueprint || [];
+          dot.className = "w-3.5 h-3.5 rounded-full bg-emerald-400";
+          updateKPIs(data);
+          renderBlueprintTable();
+          populateFaDropdown();
+        }
+      } catch (err) {
+        dot.className = "w-3.5 h-3.5 rounded-full bg-rose-500";
+        alert("Cloud sync error. Ensure your Apps Script is deployed as 'Anyone'.\n" + err.message);
+      }
+    }
+
+    function updateKPIs(data) {
+      const active = blueprintData.filter(r => r.Status !== "Locked");
+      const avgDae = active.length ? (active.reduce((s, r) => s + Number(r.DAE_Years || 7), 0) / active.length).toFixed(1) : "--";
+      const pending = (data.attestations || []).filter(a => a.Parent_Decision === "Pending").length;
+
+      document.getElementById("kpiDae").textContent = `${avgDae} yrs`;
+      document.getElementById("kpiActiveFas").textContent = `${active.length} / ${blueprintData.length}`;
+      document.getElementById("kpiExercises").textContent = data.exerciseCount || 0;
+      document.getElementById("kpiProposals").textContent = pending;
+    }
+
+    function renderBlueprintTable() {
+      const filter = document.getElementById("filterModuleSelect").value;
+      const tbody = document.getElementById("blueprintTbody");
+      const rows = filter === "ALL" ? blueprintData : blueprintData.filter(r => r.Module_ID === filter);
+
+      tbody.innerHTML = rows.map(r => {
+        const isLocked = r.Status === "Locked";
+        const badge = isLocked 
+          ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">Locked</span>`
+          : `<span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-mono">${r.Status}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-3 px-4 font-mono font-bold text-indigo-400">${r.FA_Code}</td>
+            <td class="py-3 px-4 font-mono text-slate-300">${r.Module_ID}</td>
+            <td class="py-3 px-4 text-slate-400">${r.Hex_Tier}</td>
+            <td class="py-3 px-4 font-semibold text-white">${r.Functional_Area}</td>
+            <td class="py-3 px-4 font-mono text-sky-400">Tier ${r.Active_Level_Tier}</td>
+            <td class="py-3 px-4 font-mono font-bold text-slate-200">${r.DAE_Years}y</td>
+            <td class="py-3 px-4 font-mono text-amber-400">${r.Consecutive_Mastery_Streak} / 4</td>
+            <td class="py-3 px-4">${badge}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="openAttestModal('${r.FA_Code}', ${r.Active_Level_Tier}, ${r.DAE_Years}, '${r.Status}')" 
+                class="bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white px-3 py-1 rounded-lg font-bold transition">
+                Override / Attest
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function populateFaDropdown() {
+      const sel = document.getElementById("authFaSelect");
+      sel.innerHTML = blueprintData.map(r => 
+        `<option value="${r.FA_Code}|${r.Module_ID}">${r.FA_Code} (${r.Module_ID}) — ${r.Functional_Area}</option>`
+      ).join("");
+    }
+
+    // --- PARENT STUDIO IMAGE PASTE & COMPRESSION ---
+    function renderDraftCards() {
+      const grid = document.getElementById("authCardsGrid");
+      grid.innerHTML = draftOptions.map((opt, idx) => `
+        <div class="bg-slate-950 border-2 ${opt.is_correct ? 'border-emerald-500' : 'border-slate-800'} rounded-2xl p-4 space-y-3">
+          <div class="flex justify-between items-center">
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer ${opt.is_correct ? 'text-emerald-400' : 'text-slate-400'}">
+              <input type="radio" name="correctOpt" ${opt.is_correct ? 'checked' : ''} onchange="setDraftCorrect(${idx})" />
+              ${opt.is_correct ? '✅ Target Correct' : 'Distractor'}
+            </label>
+            ${opt.base64Data ? `<button onclick="clearDraftImg(${idx})" class="text-[11px] text-rose-400">Clear</button>` : ''}
+          </div>
+          <div tabindex="0" onpaste="handlePaste(event, ${idx})" 
+            class="drop-zone h-40 rounded-xl flex flex-col items-center justify-center text-center p-2 cursor-pointer overflow-hidden">
+            ${opt.base64Data 
+              ? `<img src="${opt.base64Data}" class="w-full h-full object-cover rounded-lg" />`
+              : `<span class="text-2xl mb-1">📋</span><span class="text-xs text-slate-300 font-semibold">Click &amp; Press Ctrl+V</span><span class="text-[10px] text-slate-500">Auto-compresses to WebP</span>`}
+          </div>
+          <input type="text" value="${opt.label}" onchange="draftOptions[${idx}].label = this.value" 
+            class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-200" />
+        </div>
+      `).join("");
+    }
+
+    function setDraftCorrect(idx) {
+      draftOptions.forEach((o, i) => o.is_correct = (i === idx));
+      renderDraftCards();
+    }
+
+    function clearDraftImg(idx) {
+      draftOptions[idx].base64Data = "";
+      renderDraftCards();
+    }
+
+    function handlePaste(e, idx) {
+      e.preventDefault();
+      const items = (e.clipboardData || window.clipboardData).items;
+      for (let item of items) {
+        if (item.type.includes("image")) {
+          const file = item.getAsFile();
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.getElementById("compressCanvas");
+              const maxW = 480;
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              canvas.width = img.width * scale;
+              canvas.height = img.height * scale;
+              canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+              draftOptions[idx].base64Data = canvas.toDataURL("image/webp", 0.78);
+              renderDraftCards();
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+    }
+
+    async function publishExerciseToCloud() {
+      const url = localStorage.getItem("rayan_cloud_api_url");
+      if (!url) return alert("Connect your Google Apps Script URL first.");
+
+      const [fa_code, module_id] = document.getElementById("authFaSelect").value.split("|");
+      const level_tier = Number(document.getElementById("authLevelSelect").value);
+      const engine_type = document.getElementById("authEngineSelect").value;
+      const prompt_text = document.getElementById("authPromptInput").value.trim();
+
+      if (!prompt_text) return alert("Enter a prompt or reading sentence.");
+      if (draftOptions.some(o => !o.base64Data)) return alert("Please paste an image into all 3 option boxes.");
+
+      const btn = document.getElementById("publishCloudBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ Uploading WebP assets to Google Drive & Sheet...";
+
+      try {
+        const payload = {
+          action: "save_exercise",
+          task_id: `${module_id}_${fa_code}_L${level_tier}_${Date.now()}`,
+          module_id,
+          fa_code,
+          level_tier,
+          engine_type,
+          prompt_text,
+          media_items: draftOptions
+        };
+
+        await fetch(url, { method: "POST", body: JSON.stringify(payload) });
+        document.getElementById("authPromptInput").value = "";
+        draftOptions.forEach(o => o.base64Data = "");
+        renderDraftCards();
+        await syncFromCloud();
+        alert("Published! Exercise and images are now live on Google Drive & Sheets across all devices.");
+      } catch (err) {
+        alert("Upload failed: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "☁️ Compress Images & Publish Exercise to Cloud Bank";
+      }
+    }
+
+    // --- ATTESTATION MODAL ---
+    function openAttestModal(fa, tier, dae, status) {
+      document.getElementById("modalFaCode").value = fa;
+      document.getElementById("modalTitle").textContent = `Parent Attestation: ${fa}`;
+      document.getElementById("modalTier").value = tier;
+      document.getElementById("modalDae").value = dae;
+      document.getElementById("modalStatus").value = status;
+      document.getElementById("attestModal").classList.remove("hidden");
+      document.getElementById("attestModal").classList.add("flex");
+    }
+
+    function closeAttestModal() {
+      document.getElementById("attestModal").classList.add("hidden");
+      document.getElementById("attestModal").classList.remove("flex");
+    }
+
+    async function submitAttestation() {
+      const url = localStorage.getItem("rayan_cloud_api_url");
+      const payload = {
+        action: "attest_tier",
+        fa_code: document.getElementById("modalFaCode").value,
+        new_tier: document.getElementById("modalTier").value,
+        new_dae: document.getElementById("modalDae").value,
+        status: document.getElementById("modalStatus").value
+      };
+      await fetch(url, { method: "POST", body: JSON.stringify(payload) });
+      closeAttestModal();
+      syncFromCloud();
+    }
+
+    function switchTab(tabId) {
+      ["tab-360", "tab-author", "tab-governance"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== tabId);
+        const btn = document.getElementById(`btn-${id}`);
+        btn.className = id === tabId 
+          ? "tab-btn bg-indigo-600 text-white px-4 py-2 rounded-xl text-xs font-bold"
+          : "tab-btn bg-slate-800 text-slate-300 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold";
+      });
+    }
+  </script>
+</body>
+</html>

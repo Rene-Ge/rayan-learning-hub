@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select: none" />
+  <title>Rayan's Skyline Runner &amp; Ten-Frame Adventure</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP COMMAND & DIFFICULTY HUD BAR */
+    .hud-header {
+      background: #0f172a;
+      border-bottom: 2px solid #1e293b;
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 30;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      border: 1.5px solid rgba(186, 230, 253, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    /* Difficulty Segmented Pills */
+    .diff-group {
+      display: flex;
+      background: #1e293b;
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      gap: 4px;
+    }
+
+    .diff-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .diff-btn:hover {
+      background: #334155;
+      color: #ffffff;
+    }
+
+    .diff-btn.active {
+      background: #10b981;
+      color: #022c22;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+    }
+
+    /* Utility & Goal Controls */
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .goal-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .goal-select {
+      background: transparent;
+      border: none;
+      color: #fde047;
+      font-weight: 800;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .goal-select option {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    .hud-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .hud-btn:hover {
+      background: #334155;
+    }
+
+    .hud-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hud-btn.voice-on {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    .hud-btn.fullscreen {
+      background: #4f46e5;
+      border-color: #818cf8;
+      color: #ffffff;
+    }
+
+    /* MAIN SPLIT WORKSPACE: PLAYFIELD + SIDE TEN-FRAME TRAY */
+    .workspace {
+      flex: 1;
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .stage-wrap {
+      flex: 1;
+      position: relative;
+      height: 100%;
+      overflow: hidden;
+      background: #38bdf8;
+    }
+
+    canvas#runnerCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* LARGE ERGONOMIC TOUCH CONTROLS AT BOTTOM CORNERS */
+    .touch-controls {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .action-pad {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 108px;
+      height: 86px;
+      border-radius: 22px;
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      color: #ffffff;
+      font-weight: 900;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.45);
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.1s ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .action-pad:active, .action-pad.pressed {
+      transform: scale(0.92) translateY(3px);
+      filter: brightness(1.15);
+    }
+
+    .pad-jump {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.9), rgba(5, 150, 105, 0.95));
+    }
+
+    .pad-duck {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.92), rgba(217, 119, 6, 0.96));
+    }
+
+    .pad-arrow {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .pad-label {
+      font-size: 13px;
+      letter-spacing: 0.6px;
+      margin-top: 3px;
+    }
+
+    .pad-key-hint {
+      font-size: 10px;
+      opacity: 0.85;
+      font-weight: 700;
+    }
+
+    /* Gentle Action Prompt Banner */
+    .cue-pill {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid #38bdf8;
+      color: #f8fafc;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    /* RIGHT SIDEBAR: STRUCTURED BASE-10 TEN-FRAME COIN TRAY */
+    .counting-sidebar {
+      width: 310px;
+      background: #0f172a;
+      border-left: 2px solid #1e293b;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 25;
+      box-shadow: -6px 0 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .counter-summary {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .counter-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #94a3b8;
+    }
+
+    .counter-big {
+      font-size: 32px;
+      font-weight: 900;
+      color: #fde047;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .counter-goal {
+      font-size: 13px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .place-value-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 7px 10px;
+      text-align: right;
+    }
+
+    .pv-title {
+      font-size: 10px;
+      font-weight: 800;
+      color: #38bdf8;
+      text-transform: uppercase;
+    }
+
+    .pv-val {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid #334155;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #fde047);
+      transition: width 0.3s ease;
+    }
+
+    .frames-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .ten-frame-card {
+      background: #1e293b;
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 9px;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .ten-frame-card.complete {
+      background: rgba(6, 78, 59, 0.55);
+      border-color: #34d399;
+    }
+
+    .tf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .ten-frame-card.complete .tf-header {
+      color: #6ee7b7;
+    }
+
+    .tf-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .tf-slot {
+      height: 36px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #475569;
+    }
+
+    .coin-token {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef9c3 0%, #facc15 55%, #b45309 100%);
+      border: 2px solid #fef08a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #78350f;
+      animation: coinPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .coin-token.star {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #38bdf8 55%, #0369a1 100%);
+      border-color: #bae6fd;
+      color: #ffffff;
+    }
+
+    @keyframes coinPop {
+      0% { transform: scale(0.15); opacity: 0; }
+      75% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .voice-footer {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .spoken-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6ee7b7;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* START / GOAL REACHED MODAL */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      background: #0f172a;
+      border: 2.5px solid #38bdf8;
+      border-radius: 26px;
+      padding: 26px 28px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .modal-emoji {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.45);
+    }
+
+    .modal-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .modal-keys-row {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .key-card {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .start-cta {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #022c22;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.38);
+      transition: transform 0.12s ease;
+    }
+
+    .start-cta:active {
+      transform: scale(0.97);
+    }
+
+    /* Responsive adjustments for smaller screens / tablets in portrait */
+    @media (max-width: 820px) {
+      .workspace {
+        flex-direction: column;
+      }
+      .stage-wrap {
+        height: 64%;
+      }
+      .counting-sidebar {
+        width: 100%;
+        height: 36%;
+        border-left: none;
+        border-top: 2px solid #1e293b;
+        padding: 8px 12px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .action-pad {
+        width: 92px;
+        height: 74px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HUD BAR -->
+  <header class="hud-header">
+    <div class="brand-group">
+      <div class="brand-badge">🏃</div>
+      <div>
+        <div class="brand-title">Rayan's Skyline Runner</div>
+        <div class="brand-sub">Up Arrow = Jump &bull; Down Arrow = Duck &amp; Slide</div>
+      </div>
+    </div>
+
+    <!-- Difficulty Selector -->
+    <div class="diff-group" role="group" aria-label="Difficulty">
+      <button id="btn-easy" class="diff-btn active" onclick="setDifficulty('easy')">Level 1: Easy</button>
+      <button id="btn-medium" class="diff-btn" onclick="setDifficulty('medium')">Level 2: Medium</button>
+      <button id="btn-hard" class="diff-btn" onclick="setDifficulty('hard')">Level 3: Challenge</button>
+    </div>
+
+    <!-- Goal, Audio, Reset & Fullscreen -->
+    <div class="controls-group">
+      <div class="goal-pill">
+        <label for="goalSelect">Goal:</label>
+        <select id="goalSelect" class="goal-select" onchange="setGoal(this.value)">
+          <option value="0">Free Run (&infin;)</option>
+          <option value="10" selected>Count to 10</option>
+          <option value="20">Count to 20</option>
+          <option value="30">Count to 30</option>
+        </select>
+      </div>
+
+      <button id="voiceToggleBtn" class="hud-btn voice-on" onclick="toggleVoice()">🔊 Voice: ON</button>
+      <button class="hud-btn" onclick="resetGame()">🔄 Reset</button>
+      <button class="hud-btn fullscreen" onclick="toggleFullScreen()">⛶ Full Screen</button>
+    </div>
+  </header>
+
+  <!-- MAIN PLAY WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT: ANIMATED PLATFORMER PLAYFIELD -->
+    <section class="stage-wrap" id="stageWrap">
+      <canvas id="runnerCanvas"></canvas>
+
+      <!-- Live Action Cue Pill -->
+      <div id="cuePill" class="cue-pill">⬆️ Press UP Arrow to Jump &bull; ⬇️ Press DOWN Arrow to Duck</div>
+
+      <!-- Large Ergonomic Touch Pads for Tablet/Touchscreen -->
+      <div class="touch-controls">
+        <button id="padDuck" class="action-pad pad-duck" aria-label="Duck and Slide">
+          <span class="pad-arrow">⬇️</span>
+          <span class="pad-label">DUCK</span>
+          <span class="pad-key-hint">Down Arrow</span>
+        </button>
+
+        <button id="padJump" class="action-pad pad-jump" aria-label="Jump">
+          <span class="pad-arrow">⬆️</span>
+          <span class="pad-label">JUMP</span>
+          <span class="pad-key-hint">Up Arrow</span>
+        </button>
+      </div>
+
+      <!-- Start / Goal Reached Overlay -->
+      <div id="modalBackdrop" class="modal-backdrop">
+        <div class="modal-card">
+          <div id="modalEmoji" class="modal-emoji">⚡</div>
+          <h2 id="modalTitle" class="modal-title">Ready to Run, Jump &amp; Duck?</h2>
+          <p id="modalDesc" class="modal-desc">
+            Guide Rayan through the animated skyline! Jump over pipes and brick blocks, duck under overhead drone beams, and collect gold coins into the <strong>Ten-Frame</strong> counter.
+          </p>
+          <div class="modal-keys-row">
+            <div class="key-card" style="color: #6ee7b7; border-color: #10b981;">
+              ⬆️ UP ARROW<br><span style="color:#94a3b8; font-weight:600;">Jump Over Hurdles</span>
+            </div>
+            <div class="key-card" style="color: #fde047; border-color: #f59e0b;">
+              ⬇️ DOWN ARROW<br><span style="color:#94a3b8; font-weight:600;">Duck Under Beams</span>
+            </div>
+          </div>
+          <button id="modalStartBtn" class="start-cta" onclick="startGame()">▶ Start Running</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: BASE-10 TEN-FRAME COLLECTION TRAY -->
+    <aside class="counting-sidebar">
+      <div>
+        <div class="counter-summary">
+          <div>
+            <span class="counter-label">Coins Collected</span>
+            <div>
+              <span id="coinTotalEl" class="counter-big">0</span>
+              <span id="coinGoalEl" class="counter-goal">/ 10</span>
+            </div>
+          </div>
+          <div class="place-value-box">
+            <div class="pv-title">Place Value</div>
+            <div id="placeValueEl" class="pv-val">0 Tens + 0 Ones</div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Structured 2x5 Ten-Frames -->
+      <div id="tenFramesList" class="frames-scroll"></div>
+
+      <!-- Voice Readout Footer -->
+      <div class="voice-footer">
+        <span id="spokenTextEl" class="spoken-text">Ready to collect coins...</span>
+        <button class="hud-btn" onclick="speakCurrentCount()">🗣️ Say</button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * RAYAN'S SKYLINE RUNNER & TEN-FRAME ADVENTURE
+     * Complete self-contained 2.5D/3D-shaded animated side-scrolling platformer.
+     * Supports Up/Down arrow keys (plus W/S/Space), touch buttons, and vertical swipe gestures.
+     */
+
+    const canvas = document.getElementById('runnerCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // ==========================================
+    // 1. DIFFICULTY PRESETS & GAME STATE
+    // ==========================================
+    const LEVELS = {
+      easy: {
+        label: 'Level 1: Easy',
+        runSpeed: 295,          // Calm, clear forward speed (px/s)
+        spawnGapMin: 480,       // Generous spacing between obstacles
+        spawnGapMax: 640,
+        gravity: 1650,
+        jumpVelocity: -730,
+        allowCombo: false       // Single clear obstacle per pattern
+      },
+      medium: {
+        label: 'Level 2: Medium',
+        runSpeed: 390,
+        spawnGapMin: 390,
+        spawnGapMax: 520,
+        gravity: 1850,
+        jumpVelocity: -760,
+        allowCombo: true
+      },
+      hard: {
+        label: 'Level 3: Challenge',
+        runSpeed: 490,
+        spawnGapMin: 330,
+        spawnGapMax: 440,
+        gravity: 2050,
+        jumpVelocity: -790,
+        allowCombo: true
+      }
+    };
+
+    const state = {
+      running: false,
+      difficulty: 'easy',
+      goalTarget: 10,
+      collectedCoins: [],      // 'gold' | 'star'
+      voiceOn: true,
+      distance: 0,
+      nextSpawnDist: 420,
+      lastTime: 0,
+      stumbleTimer: 0,         // Brief non-punitive slow-down if bumped
+      celebrationTimer: 0,
+      patternCount: 0
+    };
+
+    // Input flags
+    const keys = {
+      up: false,
+      down: false,
+      jumpBufferTimer: 0,
+      coyoteTimer: 0
+    };
+
+    // Player Physics & Animation State
+    const player = {
+      x: 150,
+      y: 0,                    // Feet Y position (set relative to groundY)
+      vy: 0,
+      width: 48,
+      standHeight: 96,
+      duckHeight: 50,
+      currentHeight: 96,
+      grounded: true,
+      ducking: false,
+      runCycle: 0,
+      squashX: 1,
+      squashY: 1
+    };
+
+    // World Entities
+    let obstacles = [];        // Pipes, Brick Hurdles, Overhead Drone Barriers, Question Blocks
+    let coins = [];            // Collectible Gold Coins & Blue Bonus Stars
+    let particles = [];        // Dust puffs, sparkle bursts
+    let clouds = [];
+    let hills = [];
+    let trees = [];
+
+    // ==========================================
+    // 2. AUDIO & SPEECH SYNTHESIS ENGINE
+    // ==========================================
+    let audioCtx = null;
+
+    function unlockAudio() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function playTone(freq, endFreq, dur, type = 'sine', vol = 0.13) {
+      if (!state.voiceOn) return;
+      try {
+        unlockAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+        }
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function playJumpSound() {
+      playTone(280, 580, 0.16, 'triangle', 0.12);
+    }
+
+    function playDuckSound() {
+      playTone(320, 170, 0.12, 'sine', 0.1);
+    }
+
+    function playCoinSound(count, isStar) {
+      const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00];
+      const note = pentatonic[(count - 1) % 10];
+      playTone(note, isStar ? note * 1.35 : note * 1.15, 0.22, isStar ? 'triangle' : 'sine', 0.14);
+    }
+
+    function playGentleBumpSound() {
+      playTone(180, 95, 0.18, 'sine', 0.11);
+    }
+
+    function speakPhrase(text) {
+      document.getElementById('spokenTextEl').textContent = text;
+      if (!state.voiceOn) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.rate = 0.94;
+          u.pitch = 1.03;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function speakCurrentCount() {
+      const total = state.collectedCoins.length;
+      if (total === 0) {
+        speakPhrase('Zero coins collected yet.');
+        return;
+      }
+      const tens = Math.floor(total / 10);
+      const ones = total % 10;
+      if (tens === 0) {
+        speakPhrase(`${total} ${total === 1 ? 'coin' : 'coins'}.`);
+      } else if (ones === 0) {
+        speakPhrase(`${total}! ${tens} full ${tens === 1 ? 'group' : 'groups'} of ten!`);
+      } else {
+        speakPhrase(`${total}! ${tens} ${tens === 1 ? 'ten' : 'tens'} and ${ones} ${ones === 1 ? 'one' : 'ones'}.`);
+      }
+    }
+
+    // ==========================================
+    // 3. TEN-FRAME SIDE COLLECTION UI
+    // ==========================================
+    function renderTenFrames() {
+      const total = state.collectedCoins.length;
+      const tens = Math.floor(total / 10);
+      const ones = total % 10;
+
+      document.getElementById('coinTotalEl').textContent = total;
+      document.getElementById('coinGoalEl').textContent = state.goalTarget > 0 ? `/ ${state.goalTarget}` : 'coins';
+      document.getElementById('placeValueEl').textContent =
+        `${tens} ${tens === 1 ? 'Ten' : 'Tens'} + ${ones} ${ones === 1 ? 'One' : 'Ones'}`;
+
+      const pct = state.goalTarget > 0
+        ? Math.min(100, (total / state.goalTarget) * 100)
+        : ((ones === 0 && total > 0 ? 10 : ones) * 10);
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      const frameCount = Math.max(1, Math.ceil(Math.max(total + 1, state.goalTarget) / 10));
+      const container = document.getElementById('tenFramesList');
+      container.innerHTML = '';
+
+      for (let f = 0; f < frameCount; f++) {
+        const startIdx = f * 10;
+        const countInFrame = Math.max(0, Math.min(10, total - startIdx));
+        const isFull = countInFrame === 10;
+
+        const card = document.createElement('div');
+        card.className = `ten-frame-card ${isFull ? 'complete' : ''}`;
+        card.innerHTML = `
+          <div class="tf-header">
+            <span>Ten-Frame #${f + 1} ${isFull ? '✓ (10)' : ''}</span>
+            <span>${countInFrame} / 10</span>
+          </div>
+        `;
+
+        const grid = document.createElement('div');
+        grid.className = 'tf-grid';
+
+        for (let s = 0; s < 10; s++) {
+          const idx = startIdx + s;
+          const slot = document.createElement('div');
+          slot.className = 'tf-slot';
+          if (idx < total) {
+            const type = state.collectedCoins[idx];
+            const token = document.createElement('div');
+            token.className = `coin-token ${type === 'star' ? 'star' : ''}`;
+            token.textContent = type === 'star' ? '★' : '$';
+            slot.appendChild(token);
+          } else {
+            slot.textContent = idx + 1;
+          }
+          grid.appendChild(slot);
+        }
+
+        card.appendChild(grid);
+        container.appendChild(card);
+      }
+
+      if (frameCount > 2) {
+        const activeIdx = Math.floor(Math.max(0, total - 1) / 10);
+        if (container.children[activeIdx]) {
+          container.children[activeIdx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    // ==========================================
+    // 4. WORLD INITIALIZATION & OBSTACLE PATTERNS
+    // ==========================================
+    function getGroundY() {
+      return Math.round(canvas.height * 0.78);
+    }
+
+    function initParallaxScenery() {
+      clouds = [];
+      hills = [];
+      trees = [];
+
+      for (let i = 0; i < 6; i++) {
+        clouds.push({
+          x: i * 260 + Math.random() * 100,
+          y: 45 + Math.random() * 110,
+          scale: 0.7 + Math.random() * 0.55,
+          speed: 18 + Math.random() * 14
+        });
+      }
+
+      for (let i = 0; i < 6; i++) {
+        hills.push({
+          x: i * 320,
+          w: 260 + (i % 2) * 90,
+          h: 110 + (i % 3) * 45,
+          color: i % 2 === 0 ? '#0284c7' : '#0369a1'
+        });
+      }
+
+      for (let i = 0; i < 9; i++) {
+        trees.push({
+          x: i * 190 + 40,
+          scale: 0.85 + (i % 3) * 0.18
+        });
+      }
+    }
+
+    function spawnObstaclePattern() {
+      const groundY = getGroundY();
+      const startX = canvas.width + 90;
+      const cfg = LEVELS[state.difficulty];
+      state.patternCount++;
+
+      // Alternate clearly between JUMP obstacles and DUCK obstacles so Rayan practices both Up and Down arrows!
+      const patternType = state.patternCount % 4;
+
+      if (patternType === 1) {
+        // PATTERN A: Classic Emerald Pipe (UP ARROW TO JUMP) + Coin Arc Over Top
+        const pipeH = 64;
+        obstacles.push({
+          kind: 'pipe',
+          x: startX,
+          y: groundY - pipeH,
+          w: 62,
+          h: pipeH,
+          hit: false,
+          cue: '⬆️ UP Arrow: Jump Over Pipe!'
+        });
+
+        // Graceful coin arc above pipe
+        for (let i = -1; i <= 1; i++) {
+          coins.push({
+            x: startX + 31 + i * 48,
+            y: groundY - pipeH - 72 + Math.abs(i) * 18,
+            r: 16,
+            type: i === 0 ? 'star' : 'gold',
+            bobPhase: i * 0.7
+          });
+        }
+      } else if (patternType === 2) {
+        // PATTERN B: Overhead Hover Drone / Tech Barrier (DOWN ARROW TO DUCK & SLIDE) + Low Coin Line
+        // Positioned 56px above ground: standing runner (96px tall) must duck (50px tall) to pass cleanly!
+        const clearance = 56;
+        const beamH = 44;
+        obstacles.push({
+          kind: 'overhead',
+          x: startX,
+          y: groundY - clearance - beamH,
+          w: 135,
+          h: beamH,
+          clearance: clearance,
+          hit: false,
+          cue: '⬇️ DOWN Arrow: Duck & Slide Under!'
+        });
+
+        // Low coins along the ground encouraging a smooth slide underneath
+        for (let i = 0; i < 3; i++) {
+          coins.push({
+            x: startX + 22 + i * 44,
+            y: groundY - 26,
+            r: 16,
+            type: i === 2 ? 'star' : 'gold',
+            bobPhase: i * 0.6
+          });
+        }
+      } else if (patternType === 3) {
+        // PATTERN C: Elevated Brick & Question Block Platform (JUMP TO BUMP QUESTION BLOCK!)
+        const blockY = groundY - 132;
+        obstacles.push({
+          kind: 'qblock',
+          x: startX + 30,
+          y: blockY,
+          w: 48,
+          h: 48,
+          hit: false,
+          bounceY: 0,
+          cue: '⬆️ UP Arrow: Jump to Hit Question Block!'
+        });
+
+        coins.push({
+          x: startX + 54,
+          y: blockY - 36,
+          r: 17,
+          type: 'star',
+          bobPhase: 0
+        });
+      } else {
+        // PATTERN D: Low Rolling Bumper + Optional Second Step on Medium/Hard
+        obstacles.push({
+          kind: 'hurdle',
+          x: startX,
+          y: groundY - 46,
+          w: 52,
+          h: 46,
+          spin: 0,
+          hit: false,
+          cue: '⬆️ UP Arrow: Jump!'
+        });
+
+        coins.push({
+          x: startX + 26,
+          y: groundY - 106,
+          r: 16,
+          type: 'gold',
+          bobPhase: 0.4
+        });
+
+        if (cfg.allowCombo) {
+          const secondX = startX + 240;
+          const clearance = 56;
+          obstacles.push({
+            kind: 'overhead',
+            x: secondX,
+            y: groundY - clearance - 42,
+            w: 120,
+            h: 42,
+            clearance: clearance,
+            hit: false,
+            cue: '⬇️ DOWN Arrow: Now Duck!'
+          });
+          coins.push({
+            x: secondX + 60,
+            y: groundY - 26,
+            r: 16,
+            type: 'gold',
+            bobPhase: 1.1
+          });
+        }
+      }
+    }
+
+    // ==========================================
+    // 5. PLAYER ACTIONS (JUMP & DUCK)
+    // ==========================================
+    function triggerJump() {
+      if (!state.running) return;
+      keys.jumpBufferTimer = 0.14;
+    }
+
+    function setDucking(active) {
+      keys.down = active;
+      if (active && !player.ducking && state.running) {
+        player.ducking = true;
+        player.squashX = 1.24;
+        player.squashY = 0.76;
+        playDuckSound();
+        // Fast-drop if mid-air so Down Arrow feels crisp and responsive
+        if (!player.grounded && player.vy < 260) {
+          player.vy = 420;
+        }
+        spawnDustPuff(player.x, getGroundY(), 4);
+      } else if (!active) {
+        player.ducking = false;
+      }
+    }
+
+    function spawnDustPuff(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 24,
+          y: y - 4,
+          vx: -60 - Math.random() * 90,
+          vy: -20 - Math.random() * 55,
+          r: 5 + Math.random() * 5,
+          life: 0.35 + Math.random() * 0.2,
+          maxLife: 0.55,
+          color: '#f8fafc'
+        });
+      }
+    }
+
+    function spawnCoinSparkles(x, y, isStar) {
+      for (let i = 0; i < 10; i++) {
+        const ang = (Math.PI * 2 * i) / 10;
+        const spd = 75 + Math.random() * 95;
+        particles.push({
+          x: x,
+          y: y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 4 + Math.random() * 3,
+          life: 0.45,
+          maxLife: 0.45,
+          color: isStar ? '#38bdf8' : '#fde047'
+        });
+      }
+    }
+
+    // ==========================================
+    // 6. SIMULATION & COLLISION UPDATE
+    // ==========================================
+    function update(dt) {
+      const cfg = LEVELS[state.difficulty];
+      const groundY = getGroundY();
+
+      // Keep player feet locked to ground when grounded
+      if (player.grounded && player.y === 0) {
+        player.y = groundY;
+      }
+
+      if (state.celebrationTimer > 0) {
+        state.celebrationTimer = Math.max(0, state.celebrationTimer - dt);
+      }
+
+      if (!state.running) {
+        // Gentle idle breathing animation while on start screen
+        player.y = groundY;
+        player.runCycle += dt * 3;
+        return;
+      }
+
+      // Effective speed slows down momentarily on gentle stumble, never punishes with Game Over
+      if (state.stumbleTimer > 0) {
+        state.stumbleTimer = Math.max(0, state.stumbleTimer - dt);
+      }
+      const speedMult = state.stumbleTimer > 0 ? 0.45 : 1.0;
+      const currentSpeed = cfg.runSpeed * speedMult;
+
+      state.distance += currentSpeed * dt;
+      state.nextSpawnDist -= currentSpeed * dt;
+
+      if (state.nextSpawnDist <= 0) {
+        spawnObstaclePattern();
+        state.nextSpawnDist = cfg.spawnGapMin + Math.random() * (cfg.spawnGapMax - cfg.spawnGapMin);
+      }
+
+      // Coyote time & Jump buffer
+      if (player.grounded) {
+        keys.coyoteTimer = 0.12;
+      } else {
+        keys.coyoteTimer = Math.max(0, keys.coyoteTimer - dt);
+      }
+
+      if (keys.jumpBufferTimer > 0) {
+        keys.jumpBufferTimer = Math.max(0, keys.jumpBufferTimer - dt);
+        if (keys.coyoteTimer > 0) {
+          player.vy = cfg.jumpVelocity;
+          player.grounded = false;
+          player.ducking = false;
+          keys.coyoteTimer = 0;
+          keys.jumpBufferTimer = 0;
+          player.squashX = 0.78;
+          player.squashY = 1.25;
+          playJumpSound();
+          spawnDustPuff(player.x, groundY, 6);
+        }
+      }
+
+      // Variable jump height if Up Arrow released early
+      if (!keys.up && player.vy < -260) {
+        player.vy += cfg.gravity * 1.4 * dt;
+      }
+
+      // Apply gravity
+      player.vy += cfg.gravity * dt;
+      player.y += player.vy * dt;
+
+      if (player.y >= groundY) {
+        if (!player.grounded) {
+          player.squashX = 1.22;
+          player.squashY = 0.8;
+          spawnDustPuff(player.x, groundY, 5);
+        }
+        player.y = groundY;
+        player.vy = 0;
+        player.grounded = true;
+      }
+
+      // Smoothly update duck posture & hitbox height
+      player.ducking = keys.down;
+      const targetH = player.ducking ? player.duckHeight : player.standHeight;
+      player.currentHeight += (targetH - player.currentHeight) * Math.min(1, dt * 22);
+
+      // Recover squash/stretch spring
+      player.squashX += (1 - player.squashX) * Math.min(1, dt * 14);
+      player.squashY += (1 - player.squashY) * Math.min(1, dt * 14);
+
+      if (player.grounded) {
+        player.runCycle += dt * (currentSpeed * 0.036);
+      }
+
+      // Update Parallax Background
+      clouds.forEach((c) => {
+        c.x -= (c.speed + currentSpeed * 0.08) * dt;
+        if (c.x < -180) c.x = canvas.width + 160;
+      });
+      hills.forEach((h) => {
+        h.x -= currentSpeed * 0.22 * dt;
+        if (h.x + h.w < -40) h.x = canvas.width + 80;
+      });
+      trees.forEach((t) => {
+        t.x -= currentSpeed * 0.55 * dt;
+        if (t.x < -90) t.x = canvas.width + 90;
+      });
+
+      // Player Forgiving Hitbox
+      const pLeft = player.x - player.width * 0.36;
+      const pRight = player.x + player.width * 0.36;
+      const pBottom = player.y - 4;
+      const pTop = player.y - player.currentHeight + 6;
+
+      // Update Obstacles & Prompt Cue
+      let nearestAhead = null;
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        obs.x -= currentSpeed * dt;
+        if (obs.kind === 'hurdle') obs.spin -= dt * 5;
+        if (obs.bounceY && obs.bounceY < 0) {
+          obs.bounceY = Math.min(0, obs.bounceY + dt * 90);
+        }
+
+        if (!nearestAhead && obs.x + obs.w > pLeft && obs.x - pRight < 340) {
+          nearestAhead = obs;
+        }
+
+        // AABB Collision Check
+        const oLeft = obs.x + 5;
+        const oRight = obs.x + obs.w - 5;
+        const oTop = obs.y + 4;
+        const oBottom = obs.y + obs.h - 4;
+
+        const overlaps = pRight > oLeft && pLeft < oRight && pBottom > oTop && pTop < oBottom;
+
+        if (overlaps && !obs.hit) {
+          obs.hit = true;
+          if (obs.kind === 'qblock') {
+            // Hitting a Question Block rewards a bonus star!
+            obs.bounceY = -14;
+            collectCoin('star', obs.x + obs.w / 2, obs.y - 20);
+          } else {
+            // Gentle non-punitive stumble: clears obstacle safely and gives encouraging cue
+            state.stumbleTimer = 0.65;
+            player.squashX = 1.25;
+            player.squashY = 0.75;
+            playGentleBumpSound();
+            const cueEl = document.getElementById('cuePill');
+            cueEl.textContent = obs.kind === 'overhead'
+              ? '💡 Tip: Hold DOWN Arrow to Duck Under!'
+              : '💡 Tip: Press UP Arrow to Jump Over!';
+          }
+        }
+
+        if (obs.x + obs.w < -120) {
+          obstacles.splice(i, 1);
+        }
+      }
+
+      if (nearestAhead && state.stumbleTimer <= 0) {
+        document.getElementById('cuePill').textContent = nearestAhead.cue;
+      }
+
+      // Update Coins & Collection
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i];
+        c.x -= currentSpeed * dt;
+        c.bobPhase += dt * 4.5;
+        const drawY = c.y + Math.sin(c.bobPhase) * 5;
+
+        const closestX = Math.max(pLeft - 10, Math.min(pRight + 10, c.x));
+        const closestY = Math.max(pTop - 10, Math.min(pBottom + 10, drawY));
+        const dx = c.x - closestX;
+        const dy = drawY - closestY;
+
+        if (dx * dx + dy * dy <= (c.r + 8) * (c.r + 8)) {
+          coins.splice(i, 1);
+          collectCoin(c.type, c.x, drawY);
+          continue;
+        }
+
+        if (c.x < -60) {
+          coins.splice(i, 1);
+        }
+      }
+
+      // Update Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function collectCoin(type, x, y) {
+      if (state.goalTarget > 0 && state.collectedCoins.length >= state.goalTarget) return;
+
+      state.collectedCoins.push(type);
+      const total = state.collectedCoins.length;
+
+      spawnCoinSparkles(x, y, type === 'star');
+      playCoinSound(total, type === 'star');
+      renderTenFrames();
+
+      if (total % 10 === 0) {
+        const tens = total / 10;
+        state.celebrationTimer = 1.4;
+        speakPhrase(`${total}! ${tens} full ${tens === 1 ? 'group' : 'groups'} of ten!`);
+      } else {
+        speakPhrase(`${total}`);
+      }
+
+      if (state.goalTarget > 0 && total >= state.goalTarget) {
+        finishGoalRound();
+      }
+    }
+
+    function finishGoalRound() {
+      state.running = false;
+      const total = state.collectedCoins.length;
+      const tens = Math.floor(total / 10);
+
+      setTimeout(() => {
+        speakPhrase(`Awesome run, Rayan! You collected ${total} coins!`);
+      }, 650);
+
+      document.getElementById('modalEmoji').textContent = '🏆';
+      document.getElementById('modalTitle').textContent = `Goal Complete: ${total} Coins!`;
+      document.getElementById('modalDesc').innerHTML =
+        `Great jumping and ducking! You filled <strong>${tens} ${tens === 1 ? 'Ten-Frame' : 'Ten-Frames'}</strong> (${total} coins total).`;
+      document.getElementById('modalStartBtn').textContent = '🔄 Run Another Lap';
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 7. HIGH-CONTRAST 2.5D/3D-SHADED RENDERING
+    // ==========================================
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const groundY = getGroundY();
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Vibrant Skyline Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, '#0284c7');
+      skyGrad.addColorStop(0.55, '#38bdf8');
+      skyGrad.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, groundY);
+
+      // Warm Glowing Sun
+      const sunX = w * 0.84;
+      const sunY = h * 0.16;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, 95);
+      sunGlow.addColorStop(0, 'rgba(254, 249, 195, 0.95)');
+      sunGlow.addColorStop(0.4, 'rgba(253, 224, 71, 0.35)');
+      sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = sunGlow;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Drifting Layered Clouds
+      clouds.forEach((c) => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.scale, c.scale);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 28, 0, Math.PI * 2);
+        ctx.arc(26, -6, 34, 0, Math.PI * 2);
+        ctx.arc(56, 2, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 3. Distant Rolling Hills (Parallax Layer 1)
+      hills.forEach((hl) => {
+        const hGrad = ctx.createLinearGradient(hl.x, groundY - hl.h, hl.x, groundY);
+        hGrad.addColorStop(0, '#38bdf8');
+        hGrad.addColorStop(1, hl.color);
+        ctx.fillStyle = hGrad;
+        ctx.beginPath();
+        ctx.moveTo(hl.x, groundY);
+        ctx.quadraticCurveTo(hl.x + hl.w * 0.5, groundY - hl.h * 1.45, hl.x + hl.w, groundY);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 4. Midground Stylized Orchard Trees (Parallax Layer 2)
+      trees.forEach((t) => {
+        ctx.save();
+        ctx.translate(t.x, groundY);
+        ctx.scale(t.scale, t.scale);
+        // Trunk
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(-7, -58, 14, 58);
+        // 3D-shaded canopy
+        const leafGrad = ctx.createRadialGradient(-8, -78, 5, 0, -72, 38);
+        leafGrad.addColorStop(0, '#4ade80');
+        leafGrad.addColorStop(1, '#15803d');
+        ctx.fillStyle = leafGrad;
+        ctx.beginPath();
+        ctx.arc(0, -72, 32, 0, Math.PI * 2);
+        ctx.arc(-20, -60, 22, 0, Math.PI * 2);
+        ctx.arc(20, -60, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 5. Classic Platformer Brick & Turf Ground Track
+      const turfH = 18;
+      const turfGrad = ctx.createLinearGradient(0, groundY, 0, groundY + turfH);
+      turfGrad.addColorStop(0, '#4ade80');
+      turfGrad.addColorStop(1, '#16a34a');
+      ctx.fillStyle = turfGrad;
+      ctx.fillRect(0, groundY, w, turfH);
+
+      // Textured Masonry Sub-Ground
+      const earthGrad = ctx.createLinearGradient(0, groundY + turfH, 0, h);
+      earthGrad.addColorStop(0, '#92400e');
+      earthGrad.addColorStop(1, '#451a03');
+      ctx.fillStyle = earthGrad;
+      ctx.fillRect(0, groundY + turfH, w, h - groundY - turfH);
+
+      // Scrolling Brick Seams
+      const tileW = 56;
+      const scrollOffset = state.distance % tileW;
+      ctx.strokeStyle = 'rgba(69, 26, 3, 0.55)';
+      ctx.lineWidth = 2;
+      for (let gx = -scrollOffset; gx < w + tileW; gx += tileW) {
+        ctx.beginPath();
+        ctx.moveTo(gx, groundY + turfH);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + turfH + 34);
+      ctx.lineTo(w, groundY + turfH + 34);
+      ctx.stroke();
+
+      // 6. Obstacles (Pipes, Overhead Drone Barriers, Question Blocks, Rollers)
+      obstacles.forEach((obs) => {
+        if (obs.kind === 'pipe') {
+          drawPipe(obs.x, obs.y, obs.w, obs.h);
+        } else if (obs.kind === 'overhead') {
+          drawOverheadBarrier(obs.x, obs.y, obs.w, obs.h, groundY);
+        } else if (obs.kind === 'qblock') {
+          drawQuestionBlock(obs.x, obs.y + (obs.bounceY || 0), obs.w, obs.h, obs.hit);
+        } else if (obs.kind === 'hurdle') {
+          drawRollingHurdle(obs.x, obs.y, obs.w, obs.h, obs.spin);
+        }
+      });
+
+      // 7. Collectible Coins & Bonus Stars
+      coins.forEach((c) => {
+        const drawY = c.y + Math.sin(c.bobPhase) * 5;
+        drawCoin(c.x, drawY, c.r, c.type === 'star');
+      });
+
+      // 8. Animated Teenage Runner Character
+      drawRunnerCharacter();
+
+      // 9. Dust & Sparkle Particles
+      particles.forEach((pt) => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    function drawPipe(x, y, w, h) {
+      // Pipe Body
+      const bodyGrad = ctx.createLinearGradient(x + 4, y, x + w - 4, y);
+      bodyGrad.addColorStop(0, '#15803d');
+      bodyGrad.addColorStop(0.32, '#4ade80');
+      bodyGrad.addColorStop(0.75, '#16a34a');
+      bodyGrad.addColorStop(1, '#14532d');
+      ctx.fillStyle = bodyGrad;
+      ctx.fillRect(x + 5, y + 18, w - 10, h - 18);
+
+      // Pipe Lip Collar
+      const lipGrad = ctx.createLinearGradient(x, y, x + w, y);
+      lipGrad.addColorStop(0, '#15803d');
+      lipGrad.addColorStop(0.32, '#86efac');
+      lipGrad.addColorStop(0.75, '#16a34a');
+      lipGrad.addColorStop(1, '#14532d');
+      ctx.fillStyle = lipGrad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, 20, 5);
+      ctx.fill();
+      ctx.strokeStyle = '#052e16';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function drawOverheadBarrier(x, y, w, h, groundY) {
+      // Subtle translucent vertical guide lines showing the safe duck tunnel underneath
+      ctx.fillStyle = 'rgba(250, 204, 21, 0.14)';
+      ctx.fillRect(x + 8, y + h, w - 16, groundY - (y + h));
+
+      // Floating Tech Drone Beam with Hazard Stripes
+      const beamGrad = ctx.createLinearGradient(x, y, x, y + h);
+      beamGrad.addColorStop(0, '#f59e0b');
+      beamGrad.addColorStop(1, '#b45309');
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 12);
+      ctx.fill();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Downward Duck Arrow Emblem on Beam
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⬇️ DUCK', x + w / 2, y + h / 2 + 1);
+    }
+
+    function drawQuestionBlock(x, y, w, h, used) {
+      const grad = ctx.createLinearGradient(x, y, x, y + h);
+      if (used) {
+        grad.addColorStop(0, '#94a3b8');
+        grad.addColorStop(1, '#475569');
+      } else {
+        grad.addColorStop(0, '#fde047');
+        grad.addColorStop(1, '#d97706');
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 8);
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = used ? '#e2e8f0' : '#78350f';
+      ctx.font = '900 26px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(used ? '✓' : '?', x + w / 2, y + h / 2 + 2);
+    }
+
+    function drawRollingHurdle(x, y, w, h, spin) {
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const r = w / 2;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(spin);
+
+      const grad = ctx.createRadialGradient(-6, -6, 3, 0, 0, r);
+      grad.addColorStop(0, '#fb7185');
+      grad.addColorStop(1, '#be123c');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffe4e6';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Inner hub spokes so rotation is clearly visible
+      ctx.strokeStyle = '#ffe4e6';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-r + 6, 0);
+      ctx.lineTo(r - 6, 0);
+      ctx.moveTo(0, -r + 6);
+      ctx.lineTo(0, r - 6);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawCoin(x, y, r, isStar) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 2, 0, 0, r);
+      if (isStar) {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.55, '#38bdf8');
+        grad.addColorStop(1, '#0369a1');
+      } else {
+        grad.addColorStop(0, '#fef9c3');
+        grad.addColorStop(0.55, '#facc15');
+        grad.addColorStop(1, '#b45309');
+      }
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = isStar ? '#ffffff' : '#78350f';
+      ctx.font = '900 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(isStar ? '★' : '$', 0, 1);
+
+      ctx.restore();
+    }
+
+    function drawRunnerCharacter() {
+      const groundY = getGroundY();
+
+      // Ground contact shadow
+      const heightAboveGround = Math.max(0, groundY - player.y);
+      const shadowScale = Math.max(0.35, 1 - heightAboveGround / 260);
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(player.x, groundY + 3, 26 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      ctx.scale(player.squashX, player.squashY);
+
+      // Gentle blink opacity during non-punitive stumble recovery
+      if (state.stumbleTimer > 0 && Math.floor(state.stumbleTimer * 16) % 2 === 0) {
+        ctx.globalAlpha = 0.6;
+      }
+
+      if (player.ducking) {
+        // AERODYNAMIC SLIDE / DUCK POSTURE (Compact 50px height)
+        // Extended sliding leg & sneaker
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(-10, -18, 42, 14, 7);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(24, -18, 16, 14, 6);
+        ctx.fill();
+
+        // Low Crouched Hoodie Torso
+        const hoodieGrad = ctx.createLinearGradient(-22, -42, 16, -14);
+        hoodieGrad.addColorStop(0, '#38bdf8');
+        hoodieGrad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = hoodieGrad;
+        ctx.beginPath();
+        ctx.roundRect(-24, -40, 42, 26, 12);
+        ctx.fill();
+
+        // Head tucked forward
+        ctx.fillStyle = '#f1c27d';
+        ctx.beginPath();
+        ctx.arc(8, -36, 15, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair & Visor Cap
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(7, -39, 15.5, Math.PI, Math.PI * 2.05);
+        ctx.fill();
+        // Forward cap brim
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(10, -42, 18, 5);
+      } else {
+        // UPRIGHT RUNNING / JUMPING POSTURE (96px height)
+        const swing = player.grounded ? Math.sin(player.runCycle) : 0.65;
+
+        // Back Leg
+        ctx.save();
+        ctx.translate(0, -34);
+        ctx.rotate(-swing * 0.55);
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(-7, 0, 14, 28, 6);
+        ctx.fill();
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.roundRect(-6, 24, 20, 10, 5);
+        ctx.fill();
+        ctx.restore();
+
+        // Front Leg
+        ctx.save();
+        ctx.translate(0, -34);
+        ctx.rotate(swing * 0.55);
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.roundRect(-7, 0, 14, 28, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-6, 24, 21, 10, 5);
+        ctx.fill();
+        ctx.restore();
+
+        // Athletic Hoodie Torso
+        const torsoGrad = ctx.createLinearGradient(-16, -68, 16, -32);
+        torsoGrad.addColorStop(0, '#38bdf8');
+        torsoGrad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = torsoGrad;
+        ctx.beginPath();
+        ctx.roundRect(-16, -68, 32, 38, 12);
+        ctx.fill();
+
+        // Backpack / Tech Stripe Accent
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(-4, -62, 6, 26);
+
+        // Front Pumping Arm
+        ctx.save();
+        ctx.translate(2, -60);
+        ctx.rotate(-swing * 0.6);
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.roundRect(-5, 0, 10, 24, 5);
+        ctx.fill();
+        ctx.restore();
+
+        // Head
+        ctx.fillStyle = '#f1c27d';
+        ctx.beginPath();
+        ctx.arc(2, -82, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair & Cap
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(1, -85, 16.5, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.fill();
+
+        // Red Cap Brim
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.roundRect(4, -89, 18, 5, 2.5);
+        ctx.fill();
+
+        // Eye & Confident Smile
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(9, -81, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(8, -77, 5, 0.15, Math.PI * 0.85);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 8. MAIN ANIMATION LOOP
+    // ==========================================
+    function gameLoop(timestamp) {
+      requestAnimationFrame(gameLoop);
+      if (!state.lastTime) state.lastTime = timestamp;
+      const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+      state.lastTime = timestamp;
+
+      update(dt);
+      render();
+    }
+
+    // ==========================================
+    // 9. KEYBOARD, TOUCH BUTTON & SWIPE CONTROLS
+    // ==========================================
+    function setupControls() {
+      // Keyboard Up / Down / W / S / Space
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+          e.preventDefault();
+          if (!keys.up) {
+            keys.up = true;
+            triggerJump();
+            document.getElementById('padJump').classList.add('pressed');
+          }
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          setDucking(true);
+          document.getElementById('padDuck').classList.add('pressed');
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') {
+          keys.up = false;
+          document.getElementById('padJump').classList.remove('pressed');
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          setDucking(false);
+          document.getElementById('padDuck').classList.remove('pressed');
+        }
+      });
+
+      // On-Screen Touch Pads
+      const padJump = document.getElementById('padJump');
+      const padDuck = document.getElementById('padDuck');
+
+      padJump.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        keys.up = true;
+        triggerJump();
+        padJump.classList.add('pressed');
+      });
+      padJump.addEventListener('pointerup', () => {
+        keys.up = false;
+        padJump.classList.remove('pressed');
+      });
+      padJump.addEventListener('pointerleave', () => {
+        keys.up = false;
+        padJump.classList.remove('pressed');
+      });
+
+      padDuck.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        setDucking(true);
+        padDuck.classList.add('pressed');
+      });
+      padDuck.addEventListener('pointerup', () => {
+        setDucking(false);
+        padDuck.classList.remove('pressed');
+      });
+      padDuck.addEventListener('pointerleave', () => {
+        setDucking(false);
+        padDuck.classList.remove('pressed');
+      });
+
+      // Swipe Up / Swipe Down anywhere on the Canvas
+      let swipeStartY = null;
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          swipeStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', (e) => {
+        if (swipeStartY === null || !e.touches || e.touches.length === 0) return;
+        const dy = e.touches[0].clientY - swipeStartY;
+        if (dy < -28) {
+          triggerJump();
+          setDucking(false);
+          swipeStartY = null;
+        } else if (dy > 28) {
+          setDucking(true);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', () => {
+        swipeStartY = null;
+        setDucking(false);
+      });
+    }
+
+    // ==========================================
+    // 10. HUD & SESSION MANAGEMENT
+    // ==========================================
+    function setDifficulty(level) {
+      if (!LEVELS[level]) return;
+      state.difficulty = level;
+      ['easy', 'medium', 'hard'].forEach((k) => {
+        const b = document.getElementById(`btn-${k}`);
+        b.className = k === level ? 'diff-btn active' : 'diff-btn';
+      });
+      speakPhrase(LEVELS[level].label);
+    }
+
+    function setGoal(val) {
+      state.goalTarget = parseInt(val, 10) || 0;
+      renderTenFrames();
+    }
+
+    function toggleVoice() {
+      state.voiceOn = !state.voiceOn;
+      const btn = document.getElementById('voiceToggleBtn');
+      btn.textContent = state.voiceOn ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+      btn.className = state.voiceOn ? 'hud-btn voice-on' : 'hud-btn';
+    }
+
+    function startGame() {
+      unlockAudio();
+      if (state.goalTarget > 0 && state.collectedCoins.length >= state.goalTarget) {
+        state.collectedCoins = [];
+        renderTenFrames();
+      }
+      obstacles = [];
+      coins = [];
+      particles = [];
+      state.distance = 0;
+      state.nextSpawnDist = 260;
+      state.stumbleTimer = 0;
+      player.y = getGroundY();
+      player.vy = 0;
+      player.grounded = true;
+      player.ducking = false;
+      state.running = true;
+      document.getElementById('modalBackdrop').classList.add('hidden');
+      speakPhrase('Run, jump, and duck!');
+    }
+
+    function resetGame() {
+      state.running = false;
+      obstacles = [];
+      coins = [];
+      particles = [];
+      state.collectedCoins = [];
+      state.distance = 0;
+      state.patternCount = 0;
+      renderTenFrames();
+      document.getElementById('spokenTextEl').textContent = 'Ready to collect coins...';
+      document.getElementById('modalEmoji').textContent = '⚡';
+      document.getElementById('modalTitle').textContent = 'Ready for a Fresh Run?';
+      document.getElementById('modalDesc').innerHTML =
+        'Use <strong>Up Arrow</strong> to jump over hurdles and <strong>Down Arrow</strong> to duck under overhead beams.';
+      document.getElementById('modalStartBtn').textContent = '▶ Start Running';
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function handleResize() {
+      const wrap = document.getElementById('stageWrap');
+      if (!wrap) return;
+      canvas.width = wrap.clientWidth;
+      canvas.height = wrap.clientHeight;
+      player.x = Math.max(95, Math.min(180, canvas.width * 0.18));
+      if (player.grounded) {
+        player.y = getGroundY();
+      }
+    }
+
+    window.addEventListener('resize', handleResize);
+
+    window.onload = function () {
+      handleResize();
+      initParallaxScenery();
+      setupControls();
+      renderTenFrames();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>

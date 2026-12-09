@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FA 03 Scientific Inquiry — Interactive & Printable Worksheets</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .print-card { box-shadow: none !important; border: 2px solid #cbd5e1 !important; break-inside: avoid; }
+      .print-bin { min-height: 160px !important; border: 2px dashed #64748b !important; }
+      .print-grid-12 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      .print-grid-9 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    }
+    .paste-active {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+      background-color: #eff6ff !important;
+    }
+    .card-selected {
+      outline: 4px solid #2563eb;
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -6px rgba(37, 99, 235, 0.35);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION & CONTROLS (Hidden on Print) -->
+  <header class="no-print bg-slate-900 text-white px-6 py-4 shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xl">
+          🔬
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">FA 03: Scientific Inquiry Worksheets</h1>
+          <p class="text-xs text-slate-400">Horizontal Classification &amp; Anatomical Alignment • Age 15 Dignity / Grade 2–3 Baseline</p>
+        </div>
+      </div>
+
+      <!-- Worksheet Switcher Tabs -->
+      <nav class="flex flex-wrap items-center gap-2 bg-slate-800 p-1.5 rounded-xl border border-slate-700">
+        <button onclick="switchWorksheet('materials')" id="tab-materials" class="ws-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition bg-emerald-600 text-white">
+          1. Material Sorting
+        </button>
+        <button onclick="switchWorksheet('matter')" id="tab-matter" class="ws-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:bg-slate-700">
+          2. Solid, Liquid &amp; Gas
+        </button>
+        <button onclick="switchWorksheet('plants')" id="tab-plants" class="ws-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition text-slate-300 hover:bg-slate-700">
+          3. Parts of a Plant
+        </button>
+      </nav>
+
+      <!-- Mode & Utility Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="toggleMode()" id="modeBtn" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow">
+          🖼️ Picture Setup Mode: ON
+        </button>
+        <button onclick="resetCurrentWorksheet()" class="px-3 py-2 rounded-xl text-sm font-semibold bg-slate-700 hover:bg-slate-600 text-white transition">
+          ↺ Reset Cards
+        </button>
+        <button onclick="window.print()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition shadow">
+          🖨️ Print Worksheet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SETUP BANNER (Shown when Picture Setup Mode is ON) -->
+  <div id="setupBanner" class="no-print bg-blue-50 border-b border-blue-200 px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-sm">
+      <div class="flex items-center gap-2 text-blue-900">
+        <span class="text-lg">📋</span>
+        <span>
+          <strong>Quick Picture Loader:</strong> Search Google Images in another tab $\rightarrow$ Right-click any photo $\rightarrow$ <strong>Copy Image</strong> $\rightarrow$ Click any picture box below $\rightarrow$ Press <strong>Ctrl + V</strong> (auto-saves offline).
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportBackup()" class="px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-blue-800 font-semibold hover:bg-blue-100 text-xs">
+          💾 Backup Pictures (.JSON)
+        </button>
+        <label class="px-3 py-1.5 rounded-lg bg-white border border-blue-300 text-blue-800 font-semibold hover:bg-blue-100 text-xs cursor-pointer">
+          📂 Restore Backup
+          <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSHEET CANVAS -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-6 py-6">
+
+    <!-- Print-Only Header -->
+    <div class="hidden print:flex justify-between items-center border-b-2 border-slate-800 pb-3 mb-6">
+      <div>
+        <h2 id="printTitle" class="text-2xl font-extrabold uppercase">Worksheet</h2>
+        <p id="printSubtitle" class="text-sm text-slate-600">Curriculum: FA 03 Scientific Inquiry</p>
+      </div>
+      <div class="text-right text-sm font-semibold">
+        <div>Student: Rayan</div>
+        <div>Date: ____ / ____ / 2026</div>
+      </div>
+    </div>
+
+    <!-- Prompt & Read-Aloud Strip -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-4 print-card">
+      <div>
+        <span id="skillBadge" class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 mb-1">
+          FA03-B1 • Physical Material Classification
+        </span>
+        <h2 id="promptText" class="text-xl font-bold text-slate-900">
+          Sort each object into the correct material group: Metal, Glass, Plastic, or Wood.
+        </h2>
+      </div>
+      <div class="no-print flex items-center gap-2">
+        <button onclick="speakPrompt()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm flex items-center gap-2">
+          <span>🔊</span> Read Aloud (0.85×)
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- WORKSHEET 1 & 2 CONTAINER: HORIZONTAL SORTING BINS        -->
+    <!-- ========================================================= -->
+    <section id="sortingWorkspace">
+      <!-- Unsorted Cards Pool -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">
+            Item Cards (Tap a card, then tap the matching group below)
+          </h3>
+          <span id="remainingCount" class="no-print text-xs font-bold text-slate-600 bg-slate-200 px-2.5 py-1 rounded-full">
+            12 items remaining
+          </span>
+        </div>
+        <div id="cardPool" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 print-grid-12">
+          <!-- Cards injected by JS -->
+        </div>
+      </div>
+
+      <!-- Horizontal Category Bins -->
+      <div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-2">
+          Sorting Categories (Left-to-Right Horizontal Track)
+        </h3>
+        <div id="binsGrid" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <!-- Bins injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- WORKSHEET 3 CONTAINER: PARTS OF A PLANT ANATOMY           -->
+    <!-- ========================================================= -->
+    <section id="plantWorkspace" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Side: Draggable / Tappable Plant Part Cards (4 cols) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
+            1. Select a Plant Part Card
+          </h3>
+          <p class="no-print text-xs text-slate-500 mb-4">
+            Paste real photos of each plant part into the boxes (or use the clear labels), then tap a card and tap its matching position on the plant diagram.
+          </p>
+          <div id="plantCardsContainer" class="grid grid-cols-2 lg:grid-cols-1 gap-3">
+            <!-- Plant cards injected by JS -->
+          </div>
+        </div>
+
+        <!-- Right Side: Botanical Diagram with 4 Target Positions (8 cols) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm print-card">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
+            2. Match to the Right Position on the Plant
+          </h3>
+
+          <div class="relative w-full bg-gradient-to-b from-sky-50 via-white to-amber-50/60 rounded-2xl border-2 border-slate-200 p-4 overflow-hidden">
+            <div class="grid grid-cols-12 items-center min-h-[460px]">
+
+              <!-- Left Target Slots (Flower & Roots) -->
+              <div class="col-span-4 flex flex-col justify-between h-full py-4 gap-16 z-10">
+                <!-- Slot: FLOWER -->
+                <div onclick="placeInPlantSlot('flower')" id="slot-flower"
+                     class="plant-slot cursor-pointer rounded-xl border-2 border-dashed border-rose-400 bg-white/95 p-3 text-center transition hover:bg-rose-50 min-h-[115px] flex flex-col items-center justify-center shadow-sm">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-rose-600">Position A</span>
+                  <span class="text-xs text-slate-400 mt-1">Tap to match top bloom</span>
+                </div>
+
+                <!-- Slot: ROOTS -->
+                <div onclick="placeInPlantSlot('roots')" id="slot-roots"
+                     class="plant-slot cursor-pointer rounded-xl border-2 border-dashed border-amber-600 bg-white/95 p-3 text-center transition hover:bg-amber-50 min-h-[115px] flex flex-col items-center justify-center shadow-sm">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Position D</span>
+                  <span class="text-xs text-slate-400 mt-1">Tap to match underground part</span>
+                </div>
+              </div>
+
+              <!-- Center Botanical Plant Illustration -->
+              <div class="col-span-4 flex items-center justify-center">
+                <svg viewBox="0 0 260 440" class="w-full max-w-[230px] h-auto drop-shadow-sm">
+                  <!-- Sky / Soil Divider Line -->
+                  <rect x="0" y="310" width="260" height="130" rx="12" fill="#78350f" opacity="0.16"/>
+                  <line x1="10" y1="310" x2="250" y2="310" stroke="#92400e" stroke-width="4" stroke-dasharray="6 4"/>
+                  <text x="130" y="328" font-size="11" font-weight="700" fill="#78350f" text-anchor="middle">SOIL LINE</text>
+
+                  <!-- Roots -->
+                  <g stroke="#92400e" stroke-width="4" fill="none" stroke-linecap="round">
+                    <path d="M130 310 C130 340, 110 365, 85 405"/>
+                    <path d="M130 310 C130 345, 132 375, 128 420"/>
+                    <path d="M130 310 C135 340, 155 370, 178 408"/>
+                    <path d="M115 350 C95 360, 80 362, 65 375"/>
+                    <path d="M145 355 C165 365, 180 372, 195 385"/>
+                  </g>
+
+                  <!-- Main Stem -->
+                  <path d="M130 310 L130 115" stroke="#15803d" stroke-width="10" stroke-linecap="round"/>
+
+                  <!-- Left Leaf -->
+                  <path d="M130 235 C95 230, 62 205, 58 180 C88 180, 115 202, 130 235 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+                  <path d="M130 235 L75 192" stroke="#15803d" stroke-width="2"/>
+
+                  <!-- Right Leaf -->
+                  <path d="M130 195 C165 190, 198 165, 202 140 C172 140, 145 162, 130 195 Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/>
+                  <path d="M130 195 L185 152" stroke="#15803d" stroke-width="2"/>
+
+                  <!-- Flower Petals -->
+                  <g fill="#f43f5e" stroke="#be123c" stroke-width="2.5">
+                    <circle cx="130" cy="62" r="24"/>
+                    <circle cx="164" cy="84" r="24"/>
+                    <circle cx="152" cy="122" r="24"/>
+                    <circle cx="108" cy="122" r="24"/>
+                    <circle cx="96" cy="84" r="24"/>
+                  </g>
+                  <!-- Flower Center -->
+                  <circle cx="130" cy="94" r="22" fill="#facc15" stroke="#ca8a04" stroke-width="3"/>
+
+                  <!-- Pointer Lines -->
+                  <line x1="15" y1="85" x2="88" y2="85" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <line x1="185" y1="165" x2="245" y2="165" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <line x1="135" y1="265" x2="245" y2="265" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <line x1="15" y1="375" x2="95" y2="375" stroke="#b45309" stroke-width="2.5" stroke-dasharray="4 3"/>
+                </svg>
+              </div>
+
+              <!-- Right Target Slots (Leaf & Stem) -->
+              <div class="col-span-4 flex flex-col justify-center h-full py-4 gap-14 z-10">
+                <!-- Slot: LEAF -->
+                <div onclick="placeInPlantSlot('leaf')" id="slot-leaf"
+                     class="plant-slot cursor-pointer rounded-xl border-2 border-dashed border-emerald-500 bg-white/95 p-3 text-center transition hover:bg-emerald-50 min-h-[115px] flex flex-col items-center justify-center shadow-sm">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Position B</span>
+                  <span class="text-xs text-slate-400 mt-1">Tap to match green blade</span>
+                </div>
+
+                <!-- Slot: STEM -->
+                <div onclick="placeInPlantSlot('stem')" id="slot-stem"
+                     class="plant-slot cursor-pointer rounded-xl border-2 border-dashed border-sky-500 bg-white/95 p-3 text-center transition hover:bg-sky-50 min-h-[115px] flex flex-col items-center justify-center shadow-sm">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700">Position C</span>
+                  <span class="text-xs text-slate-400 mt-1">Tap to match upright stalk</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PARENT SUPERVISION & 0-4 ABLLS-R SCORING FOOTER           -->
+    <!-- ========================================================= -->
+    <footer class="mt-8 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-card">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-700">
+            Parent Supervision &amp; ABLLS-R Mastery Log (0–4 Rubric)
+          </h4>
+          <p class="text-xs text-slate-500">
+            Mark how Rayan completed this worksheet to track 4-Week Consistency &amp; export to your master tracker.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="recordScore(3)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300">
+            ✅ Score 3: Independent
+          </button>
+          <button onclick="recordScore(2)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300">
+            💡 Score 2: Verbal/Visual Prompt
+          </button>
+          <button onclick="recordScore(1)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-100 hover:bg-orange-200 text-orange-900 border border-orange-300">
+            🤝 Score 1: Parent Assisted
+          </button>
+          <button onclick="recordScore(0)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">
+            ⏸️ Score 0: No Response
+          </button>
+          <button onclick="exportScoreCSV()" class="no-print px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white">
+            📊 Export CSV Log
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Log Strip -->
+      <div id="scoreLogStrip" class="no-print mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap gap-2">
+        <span>No scores logged in this session yet.</span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM DATA DEFINITIONS (FA 03: SCIENTIFIC INQUIRY)
+    // =========================================================================
+    const WORKSHEETS = {
+      materials: {
+        title: "Worksheet 1: Identifying & Sorting by Material Type",
+        badge: "FA03-B1 • Physical Material Classification",
+        prompt: "Sort each object into the correct material group: Metal, Glass, Plastic, or Wood.",
+        bins: [
+          { id: "metal", label: "METAL", hint: "Strong, shiny, hard (e.g., tools, keys, cans)", accent: "border-slate-500 bg-slate-50", header: "bg-slate-700 text-white" },
+          { id: "glass", label: "GLASS", hint: "Clear, smooth, breakable (e.g., jars, windows)", accent: "border-sky-500 bg-sky-50/50", header: "bg-sky-700 text-white" },
+          { id: "plastic", label: "PLASTIC", hint: "Lightweight, molded, waterproof (e.g., bottles, toys)", accent: "border-amber-500 bg-amber-50/50", header: "bg-amber-600 text-white" },
+          { id: "wood", label: "WOOD", hint: "Natural, from trees, grain texture (e.g., furniture, pencils)", accent: "border-orange-700 bg-orange-50/50", header: "bg-orange-800 text-white" }
+        ],
+        items: [
+          { id: "mat_1", name: "Steel Wrench", category: "metal", searchHint: "metal wrench tool" },
+          { id: "mat_2", name: "Glass Jar", category: "glass", searchHint: "empty clear glass jar" },
+          { id: "mat_3", name: "Plastic Bottle", category: "plastic", searchHint: "plastic water bottle" },
+          { id: "mat_4", name: "Wooden Chair", category: "wood", searchHint: "wooden chair furniture" },
+          { id: "mat_5", name: "Metal Keys", category: "metal", searchHint: "metal house keys" },
+          { id: "mat_6", name: "Drinking Glass", category: "glass", searchHint: "clear drinking glass cup" },
+          { id: "mat_7", name: "Plastic Bucket", category: "plastic", searchHint: "plastic bucket" },
+          { id: "mat_8", name: "Wooden Pencil", category: "wood", searchHint: "wooden pencil" },
+          { id: "mat_9", name: "Metal Spoon", category: "metal", searchHint: "stainless steel spoon" },
+          { id: "mat_10", name: "Magnifying Lens", category: "glass", searchHint: "glass magnifying lens" },
+          { id: "mat_11", name: "Plastic Blocks", category: "plastic", searchHint: "plastic building blocks" },
+          { id: "mat_12", name: "Wooden Cutting Board", category: "wood", searchHint: "wooden cutting board" }
+        ]
+      },
+      matter: {
+        title: "Worksheet 2: Sorting by Solid, Liquid & Gas",
+        badge: "FA03-B1 • States of Matter Classification",
+        prompt: "Sort each picture into Solid, Liquid, or Gas.",
+        bins: [
+          { id: "solid", label: "SOLID", hint: "Keeps its own shape and volume", accent: "border-indigo-500 bg-indigo-50/50", header: "bg-indigo-700 text-white" },
+          { id: "liquid", label: "LIQUID", hint: "Flows and takes the shape of its container", accent: "border-cyan-500 bg-cyan-50/50", header: "bg-cyan-700 text-white" },
+          { id: "gas", label: "GAS", hint: "Spreads out to fill all available space", accent: "border-teal-500 bg-teal-50/50", header: "bg-teal-700 text-white" }
+        ],
+        items: [
+          { id: "sta_1", name: "Ice Cube", category: "solid", searchHint: "ice cubes solid" },
+          { id: "sta_2", name: "Pouring Water", category: "liquid", searchHint: "pouring water into glass" },
+          { id: "sta_3", name: "Kettle Steam", category: "gas", searchHint: "boiling kettle steam" },
+          { id: "sta_4", name: "Brick / Stone", category: "solid", searchHint: "red clay brick" },
+          { id: "sta_5", name: "Orange Juice", category: "liquid", searchHint: "glass of orange juice" },
+          { id: "sta_6", name: "Helium Balloons", category: "gas", searchHint: "floating helium balloons" },
+          { id: "sta_7", name: "Bicycle", category: "solid", searchHint: "bicycle" },
+          { id: "sta_8", name: "Milk", category: "liquid", searchHint: "pouring milk" },
+          { id: "sta_9", name: "Clouds / Air", category: "gas", searchHint: "white clouds in sky" }
+        ]
+      },
+      plants: {
+        title: "Worksheet 3: Parts of a Plant — Positional Matching",
+        badge: "FA03-C1 • Biological Systems & Plant Anatomy",
+        prompt: "Match each plant part card (Flower, Leaf, Stem, Roots) to its exact position on the plant.",
+        items: [
+          { id: "plt_flower", target: "flower", name: "Flower", desc: "Top bloom that makes seeds", color: "border-rose-400 bg-rose-50 text-rose-900" },
+          { id: "plt_leaf", target: "leaf", name: "Leaf", desc: "Green blade that captures sunlight", color: "border-emerald-400 bg-emerald-50 text-emerald-900" },
+          { id: "plt_stem", target: "stem", name: "Stem", desc: "Upright stalk carrying water up", color: "border-sky-400 bg-sky-50 text-sky-900" },
+          { id: "plt_roots", target: "roots", name: "Roots", desc: "Underground anchors absorbing water", color: "border-amber-500 bg-amber-50 text-amber-900" }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 2. STATE & INDEXEDDB PERSISTENT STORAGE FOR PASTED IMAGES
+    // =========================================================================
+    let currentTab = "materials";
+    let setupMode = true;
+    let activePasteItemId = null;
+    let selectedCardId = null;
+    let imageStore = {}; // itemId -> compressed WebP dataURL
+    let placedItems = { materials: {}, matter: {}, plants: {} };
+    let scoreLogs = JSON.parse(localStorage.getItem("rayan_fa03_scores") || "[]");
+
+    const DB_NAME = "RayanFA03ScienceDB";
+    const STORE_NAME = "worksheetImages";
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadAllImages() {
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const keysReq = store.getAllKeys();
+        const valsReq = store.getAll();
+        await new Promise((res) => { tx.oncomplete = res; });
+        keysReq.result.forEach((k, idx) => { imageStore[k] = valsReq.result[idx]; });
+      } catch (err) {
+        console.warn("IndexedDB load fallback:", err);
+      }
+      renderWorksheet();
+      renderScoreLog();
+    }
+
+    async function saveImageToDB(itemId, dataUrl) {
+      imageStore[itemId] = dataUrl;
+      const db = await openDB();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(dataUrl, itemId);
+    }
+
+    // =========================================================================
+    // 3. CLIPBOARD PASTE (CTRL+V) & IMAGE COMPRESSION (<30 KB WEBP)
+    // =========================================================================
+    function compressBlobToWebP(blob) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(blob);
+        img.onload = () => {
+          const maxDim = 280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL("image/webp", 0.8));
+        };
+        img.src = url;
+      });
+    }
+
+    window.addEventListener("paste", async (e) => {
+      if (!activePasteItemId) return;
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          e.preventDefault();
+          const blob = item.getAsFile();
+          const dataUrl = await compressBlobToWebP(blob);
+          await saveImageToDB(activePasteItemId, dataUrl);
+          renderWorksheet();
+          break;
+        }
+      }
+    });
+
+    function activatePasteSlot(itemId, event) {
+      if (event) event.stopPropagation();
+      activePasteItemId = itemId;
+      document.querySelectorAll(".paste-slot").forEach(el => el.classList.remove("paste-active"));
+      const target = document.getElementById("paste-" + itemId);
+      if (target) target.classList.add("paste-active");
+    }
+
+    function openGoogleImageSearch(query, event) {
+      event.stopPropagation();
+      window.open(`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`, "_blank", "noopener");
+    }
+
+    // =========================================================================
+    // 4. WORKSHEET NAVIGATION & INTERACTION LOGIC
+    // =========================================================================
+    function switchWorksheet(tab) {
+      currentTab = tab;
+      selectedCardId = null;
+      activePasteItemId = null;
+
+      document.querySelectorAll(".ws-tab").forEach(btn => {
+        btn.classList.remove("bg-emerald-600", "text-white");
+        btn.classList.add("text-slate-300", "hover:bg-slate-700");
+      });
+      const activeBtn = document.getElementById("tab-" + tab);
+      activeBtn.classList.add("bg-emerald-600", "text-white");
+      activeBtn.classList.remove("text-slate-300", "hover:bg-slate-700");
+
+      renderWorksheet();
+    }
+
+    function toggleMode() {
+      setupMode = !setupMode;
+      const btn = document.getElementById("modeBtn");
+      const banner = document.getElementById("setupBanner");
+      if (setupMode) {
+        btn.textContent = "🖼️ Picture Setup Mode: ON";
+        btn.className = "px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow";
+        banner.classList.remove("hidden");
+      } else {
+        btn.textContent = "👦 Rayan Learner Mode: ON";
+        btn.className = "px-3.5 py-2 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow";
+        banner.classList.add("hidden");
+      }
+      renderWorksheet();
+    }
+
+    function resetCurrentWorksheet() {
+      placedItems[currentTab] = {};
+      selectedCardId = null;
+      renderWorksheet();
+    }
+
+    function speakPrompt() {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(WORKSHEETS[currentTab].prompt);
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakText(txt) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(txt);
+      utter.rate = 0.88;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // =========================================================================
+    // 5. RENDERING ENGINE
+    // =========================================================================
+    function renderWorksheet() {
+      const ws = WORKSHEETS[currentTab];
+      document.getElementById("printTitle").textContent = ws.title;
+      document.getElementById("printSubtitle").textContent = ws.badge;
+      document.getElementById("skillBadge").textContent = ws.badge;
+      document.getElementById("promptText").textContent = ws.prompt;
+
+      if (currentTab === "plants") {
+        document.getElementById("sortingWorkspace").classList.add("hidden");
+        document.getElementById("plantWorkspace").classList.remove("hidden");
+        renderPlantWorksheet();
+      } else {
+        document.getElementById("plantWorkspace").classList.add("hidden");
+        document.getElementById("sortingWorkspace").classList.remove("hidden");
+        renderSortingWorksheet();
+      }
+    }
+
+    function renderImageBox(item) {
+      const imgData = imageStore[item.id];
+      if (imgData) {
+        return `
+          <div id="paste-${item.id}" onclick="activatePasteSlot('${item.id}', event)"
+               class="paste-slot relative w-full h-28 bg-white rounded-lg overflow-hidden border border-slate-200 flex items-center justify-center">
+            <img src="${imgData}" alt="${item.name}" class="w-full h-full object-contain" />
+            ${setupMode ? `<span class="no-print absolute bottom-1 right-1 bg-slate-900/75 text-white text-[10px] px-1.5 py-0.5 rounded">Click + Ctrl+V to replace</span>` : ""}
+          </div>
+        `;
+      }
+      return `
+        <div id="paste-${item.id}" onclick="activatePasteSlot('${item.id}', event)"
+             class="paste-slot w-full h-28 bg-slate-50 rounded-lg border-2 border-dashed border-slate-300 flex flex-col items-center justify-center p-2 text-center cursor-pointer hover:border-blue-400">
+          <span class="text-xs font-semibold text-slate-500">📋 Click &amp; Ctrl+V</span>
+          <span class="text-[10px] text-slate-400">Paste image here</span>
+          ${setupMode && item.searchHint ? `
+            <button onclick="openGoogleImageSearch('${item.searchHint}', event)"
+                    class="no-print mt-1.5 px-2 py-0.5 rounded bg-blue-100 hover:bg-blue-200 text-blue-800 text-[10px] font-bold">
+              🔍 Find Photo
+            </button>` : ""}
+        </div>
+      `;
+    }
+
+    function renderSortingWorksheet() {
+      const ws = WORKSHEETS[currentTab];
+      const placedMap = placedItems[currentTab];
+      const unplaced = ws.items.filter(item => !placedMap[item.id]);
+
+      document.getElementById("remainingCount").textContent = `${unplaced.length} of ${ws.items.length} items remaining`;
+
+      // Render Unsorted Pool
+      const poolEl = document.getElementById("cardPool");
+      poolEl.innerHTML = unplaced.map(item => {
+        const isSelected = selectedCardId === item.id;
+        return `
+          <div onclick="selectCard('${item.id}')"
+               class="print-card cursor-pointer bg-white rounded-xl p-2.5 border-2 ${isSelected ? 'card-selected border-blue-600' : 'border-slate-200 hover:border-slate-400'} transition flex flex-col items-center gap-2 shadow-sm">
+            ${renderImageBox(item)}
+            <div class="text-center font-bold text-sm text-slate-800 leading-tight">${item.name}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Render Horizontal Bins
+      const binsEl = document.getElementById("binsGrid");
+      binsEl.className = currentTab === "materials"
+        ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        : "grid grid-cols-1 md:grid-cols-3 gap-4";
+
+      binsEl.innerHTML = ws.bins.map(bin => {
+        const itemsInBin = ws.items.filter(i => placedMap[i.id] === bin.id);
+        return `
+          <div onclick="placeInBin('${bin.id}')"
+               class="print-bin cursor-pointer rounded-2xl border-2 ${bin.accent} min-h-[260px] flex flex-col overflow-hidden transition hover:shadow-md">
+            <div class="${bin.header} px-4 py-2.5 text-center">
+              <div class="font-extrabold text-base tracking-wide">${bin.label}</div>
+              <div class="text-[11px] opacity-90">${bin.hint}</div>
+            </div>
+            <div class="p-3 flex-1 grid grid-cols-2 gap-2 content-start">
+              ${itemsInBin.map(item => `
+                <div class="bg-white rounded-lg p-2 border border-emerald-400 shadow-sm flex flex-col items-center">
+                  ${imageStore[item.id] ? `<img src="${imageStore[item.id]}" class="w-full h-16 object-contain mb-1" />` : ""}
+                  <span class="text-xs font-bold text-slate-800 text-center">${item.name}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectCard(itemId) {
+      selectedCardId = (selectedCardId === itemId) ? null : itemId;
+      const item = WORKSHEETS[currentTab].items.find(i => i.id === itemId);
+      if (item && selectedCardId) speakText(item.name);
+      renderWorksheet();
+    }
+
+    function placeInBin(binId) {
+      if (!selectedCardId) return;
+      const ws = WORKSHEETS[currentTab];
+      const item = ws.items.find(i => i.id === selectedCardId);
+      if (!item) return;
+
+      if (item.category === binId) {
+        placedItems[currentTab][item.id] = binId;
+        selectedCardId = null;
+        speakText(`Correct! ${item.name} is ${binId}.`);
+        renderWorksheet();
+      } else {
+        speakText(`Try again. Look closely at ${item.name}.`);
+      }
+    }
+
+    // =========================================================================
+    // 6. WORKSHEET 3: PLANT ANATOMY MATCHING
+    // =========================================================================
+    function renderPlantWorksheet() {
+      const ws = WORKSHEETS.plants;
+      const placedMap = placedItems.plants;
+      const container = document.getElementById("plantCardsContainer");
+
+      container.innerHTML = ws.items.map(item => {
+        const isMatched = Boolean(placedMap[item.target]);
+        const isSelected = selectedCardId === item.id;
+        return `
+          <div onclick="${isMatched ? '' : `selectCard('${item.id}')`}"
+               class="print-card rounded-xl p-3 border-2 ${item.color} ${isSelected ? 'card-selected' : ''} ${isMatched ? 'opacity-40' : 'cursor-pointer hover:shadow'} transition">
+            <div class="flex items-center gap-3">
+              <div class="w-24 shrink-0">
+                ${renderImageBox({ id: item.id, name: item.name, searchHint: `plant ${item.name.toLowerCase()} close up` })}
+              </div>
+              <div>
+                <div class="font-extrabold text-base">${item.name}</div>
+                <div class="text-xs opacity-80">${item.desc}</div>
+                ${isMatched ? `<span class="inline-block mt-1 text-xs font-bold text-emerald-700">✓ Matched</span>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Update Target Slots on Plant Diagram
+      ["flower", "leaf", "stem", "roots"].forEach(pos => {
+        const slotEl = document.getElementById("slot-" + pos);
+        const matchedItem = ws.items.find(i => i.target === pos);
+        if (placedMap[pos]) {
+          slotEl.classList.remove("border-dashed");
+          slotEl.classList.add("border-solid", "bg-emerald-50", "border-emerald-600");
+          slotEl.innerHTML = `
+            ${imageStore[matchedItem.id] ? `<img src="${imageStore[matchedItem.id]}" class="h-14 object-contain mb-1" />` : ""}
+            <span class="text-sm font-extrabold text-emerald-900">✓ ${matchedItem.name}</span>
+          `;
+        } else {
+          slotEl.classList.add("border-dashed");
+          slotEl.classList.remove("bg-emerald-50", "border-emerald-600");
+          slotEl.innerHTML = `
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Match Here</span>
+            <span class="text-[11px] text-slate-400 mt-1">Tap card, then tap box</span>
+          `;
+        }
+      });
+    }
+
+    function placeInPlantSlot(targetPos) {
+      if (!selectedCardId) return;
+      const item = WORKSHEETS.plants.items.find(i => i.id === selectedCardId);
+      if (!item) return;
+
+      if (item.target === targetPos) {
+        placedItems.plants[targetPos] = true;
+        selectedCardId = null;
+        speakText(`Correct! That is the ${item.name}.`);
+        renderWorksheet();
+      } else {
+        speakText(`Look closely at the plant part and try again.`);
+      }
+    }
+
+    // =========================================================================
+    // 7. ABLLS-R SCORING & BACKUP UTILITIES
+    // =========================================================================
+    function recordScore(score) {
+      const entry = {
+        date: new Date().toISOString().split("T")[0],
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        worksheet: WORKSHEETS[currentTab].title,
+        skillCode: currentTab === "plants" ? "FA03-C1" : "FA03-B1",
+        score
+      };
+      scoreLogs.unshift(entry);
+      localStorage.setItem("rayan_fa03_scores", JSON.stringify(scoreLogs));
+      renderScoreLog();
+    }
+
+    function renderScoreLog() {
+      const strip = document.getElementById("scoreLogStrip");
+      if (!scoreLogs.length) return;
+      strip.innerHTML = scoreLogs.slice(0, 5).map(log => `
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 font-medium">
+          ${log.date} • <strong>${log.skillCode}</strong> (${log.worksheet.split(":")[0]}): <strong>Score ${log.score}</strong>
+        </span>
+      `).join("");
+    }
+
+    function exportScoreCSV() {
+      if (!scoreLogs.length) return alert("No scores logged yet.");
+      const rows = [["Date", "Time", "Skill Code", "Worksheet", "ABLLS-R Score (0-4)"]];
+      scoreLogs.forEach(l => rows.push([l.date, l.time, l.skillCode, `"${l.worksheet}"`, l.score]));
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `rayan_FA03_science_scores_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(imageStore)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "rayan_science_worksheet_images.json";
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const parsed = JSON.parse(e.target.result);
+        for (const [k, v] of Object.entries(parsed)) {
+          await saveImageToDB(k, v);
+        }
+        renderWorksheet();
+      };
+      reader.readAsText(file);
+    }
+
+    loadAllImages();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rayan's Visual Sentence & Fill-in-the-Blank Exercise Studio</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --text: #0f172a;
+      --muted: #475569;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    body.single-screen-lock {
+      overflow: hidden;
+      height: 100dvh;
+    }
+    body.single-screen-lock .app-shell {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    header {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 9px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 50;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.14);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+    header .sub {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+    }
+
+    .mode-switcher {
+      display: inline-flex;
+      background: #0f172a;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+    .mode-tab {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-teal { background: var(--accent); color: #fff; }
+    .btn-teal:hover { background: #115e59; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-light { background: #334155; color: #f8fafc; border-color: #475569; }
+    .btn-light:hover { background: #475569; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-google { background: #1d4ed8; color: #ffffff; border: 1.5px solid #1e40af; box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25); }
+    .btn-google:hover { background: #1e40af; }
+    .btn-sm { padding: 4px 9px; font-size: 0.76rem; }
+
+    .container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 12px auto;
+      padding: 0 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    body.single-screen-lock .container {
+      margin: 6px auto;
+      padding: 0 12px 8px;
+      gap: 8px;
+      overflow: hidden;
+      height: calc(100dvh - 52px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .editor-card.collapsed {
+      display: none;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    /* Parent Setup Inputs */
+    .setup-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .setup-top-row input[type="text"] {
+      flex: 1;
+      min-width: 240px;
+      padding: 8px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .setup-top-row input[type="text"]:focus,
+    textarea.story-box:focus,
+    .distractor-row input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    textarea.story-box {
+      width: 100%;
+      min-height: 76px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1.02rem;
+      font-family: inherit;
+      resize: vertical;
+      color: var(--text);
+    }
+
+    .distractor-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .distractor-row input {
+      flex: 1;
+      min-width: 220px;
+      padding: 7px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .toggle-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f8fafc;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    select {
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fff;
+    }
+
+    /* Saved Exercise Repository Strip */
+    .library-section {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1.5px dashed #cbd5e1;
+    }
+    .library-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .saved-ex-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .saved-ex-card.active-ex {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .saved-ex-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .saved-ex-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .saved-ex-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .badge-fib { background: #dbeafe; color: #1e40af; }
+    .badge-read { background: #ccfbf1; color: #115e59; }
+    .saved-ex-preview {
+      font-size: 0.75rem;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .saved-ex-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* =====================================================================
+       MODE 1: WIDGIT SYMBOL SENTENCE READING
+       ===================================================================== */
+    #symbolOutput {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .paragraph-block {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .sentence-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 8px 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      margin-bottom: 6px;
+    }
+    .sentence-row:last-child { margin-bottom: 0; }
+    .sentence-row:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    .sentence-row.speaking {
+      background: #fef9c3;
+      border-color: #eab308;
+    }
+    .sentence-speak-btn {
+      align-self: center;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.82rem;
+      margin-right: 4px;
+    }
+
+    .word-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-width: 74px;
+      max-width: 118px;
+      padding: 5px 5px 7px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s, border-color 0.12s;
+      user-select: none;
+    }
+    .word-unit:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .word-unit.custom-saved { border-color: #10b981; }
+    .word-unit.missing-pic {
+      border-style: dashed;
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .word-unit.function-word {
+      min-width: 38px;
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      justify-content: center;
+    }
+    .word-text {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: center;
+      margin-bottom: 5px;
+      line-height: 1.2;
+    }
+    .word-unit.symbol-top .word-text { order: 2; margin-bottom: 0; margin-top: 5px; }
+    .word-unit.symbol-top .pic-box { order: 1; }
+
+    .pic-box {
+      width: 70px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+    .pic-box img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .pic-box img.photo-fit { object-fit: cover; }
+    .pic-placeholder {
+      font-size: 0.68rem;
+      color: #b45309;
+      text-align: center;
+      padding: 3px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .badge-custom {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       MODE 2: SINGLE-SCREEN FILL-IN-THE-BLANK WORKSHEET
+       ===================================================================== */
+    #fibWorkspace {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .fib-bank-panel {
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 14px;
+      flex-shrink: 0;
+    }
+    .fib-bank-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .fib-options-runway {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 11px;
+    }
+
+    .fib-option-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 110px;
+      padding: 6px 8px;
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      border-radius: 11px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+      position: relative;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+    }
+    .fib-option-card:active { cursor: grabbing; }
+    .fib-option-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(37, 99, 235, 0.16);
+    }
+    .fib-option-card.used {
+      opacity: 0.28;
+      border-style: dashed;
+      pointer-events: none;
+      transform: none;
+    }
+    .fib-option-card.dragging-source {
+      opacity: 0.35;
+      border-color: var(--primary);
+    }
+    .fib-option-card .opt-pic {
+      width: 66px;
+      height: 66px;
+      border-radius: 8px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 4px;
+      pointer-events: none;
+    }
+    .fib-option-card .opt-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .fib-option-card .opt-pic img.photo-fit { object-fit: cover; }
+    .fib-option-card .opt-word {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+      line-height: 1.15;
+      pointer-events: none;
+    }
+    .opt-edit-btn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #1e293b;
+      z-index: 5;
+    }
+    .opt-edit-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Floating Pointer Drag Ghost Card */
+    .drag-ghost-card {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      width: 110px;
+      padding: 6px 8px;
+      background: #ffffff;
+      border: 2.5px solid var(--primary);
+      border-radius: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.28);
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+    .drag-ghost-card .opt-pic {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+    .drag-ghost-card .opt-pic img { width: 100%; height: 100%; object-fit: contain; }
+    .drag-ghost-card .opt-pic img.photo-fit { object-fit: cover; }
+    .drag-ghost-card .opt-word {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #0f172a;
+      text-align: center;
+    }
+
+    /* Live Warning / Guidance Alert Strip */
+    .fib-alert-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      color: #1e40af;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .fib-alert-strip.warning {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #b91c1c;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.14);
+    }
+    .fib-alert-strip.success {
+      background: #f0fdf4;
+      border-color: #4ade80;
+      color: #15803d;
+    }
+
+    /* Middle Sentences Area */
+    .fib-sentences-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+      padding: 4px 10px;
+      overflow-y: auto;
+    }
+
+    .fib-sentence-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 6px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-size: clamp(1.16rem, 2.05vw, 1.44rem);
+      font-weight: 600;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    .fib-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .blank-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 142px;
+      height: 43px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 2.5px dashed #64748b;
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      vertical-align: middle;
+    }
+    .blank-slot:hover {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+    .blank-slot.active-target,
+    .blank-slot.drag-hover {
+      border-style: solid;
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: #1d4ed8;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.24);
+      transform: scale(1.03);
+    }
+    .blank-slot.correct {
+      border-style: solid;
+      border-color: #16a34a;
+      background: #dcfce7;
+      color: #14532d;
+      cursor: default;
+    }
+    .blank-slot.incorrect-warning {
+      border-style: solid;
+      border-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22);
+      animation: gentleShake 0.36s ease;
+    }
+    .blank-slot img.mini-slot-pic {
+      width: 27px;
+      height: 27px;
+      object-fit: contain;
+      border-radius: 4px;
+      background: #fff;
+      pointer-events: none;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .fib-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      flex-shrink: 0;
+    }
+    .fib-score-status {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0f766e;
+    }
+    .supervision-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .sup-btn {
+      padding: 4px 8px;
+      font-size: 0.74rem;
+      border-radius: 7px;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+    }
+    .sup-btn.logged {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+
+    /* =====================================================================
+       FAST 1-CLICK IMAGE PICKER MODAL
+       ===================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.28);
+    }
+
+    .google-hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 11px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .search-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .search-bar-row input {
+      flex: 1;
+      min-width: 210px;
+      padding: 8px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+    .search-bar-row input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .quick-top-section {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .quick-top-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .candidates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .candidate-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+      cursor: pointer;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+    }
+    .candidate-card:hover {
+      border-color: var(--primary);
+      background: #eff6ff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16);
+    }
+    .candidate-card.quick-pick {
+      border-color: #22c55e;
+      background: #ffffff;
+    }
+    .candidate-card.quick-pick:hover {
+      border-color: #15803d;
+      background: #dcfce7;
+    }
+    .candidate-card img {
+      width: 88px;
+      height: 88px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #f8fafc;
+      margin-bottom: 5px;
+    }
+    .candidate-card img.icon-fit { object-fit: contain; }
+    .cand-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-bottom: 3px;
+    }
+    .tag-icon { background: #e0e7ff; color: #3730a3; }
+    .tag-photo { background: #dcfce7; color: #166534; }
+    .cand-title {
+      font-size: 0.7rem;
+      color: var(--muted);
+      width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .paste-zone {
+      border: 2px dashed #3b82f6;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 9px 14px;
+      text-align: center;
+      margin-top: 12px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .quick-top-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-height: 820px) {
+      .fib-bank-panel { padding: 6px 10px; }
+      .fib-option-card { width: 96px; padding: 5px 6px; }
+      .fib-option-card .opt-pic { width: 52px; height: 52px; margin-bottom: 3px; }
+      .fib-option-card .opt-word { font-size: 0.9rem; }
+      .fib-alert-strip { padding: 5px 10px; font-size: 0.84rem; }
+      .fib-sentence-line { padding: 8px 12px; font-size: 1.1rem; }
+      .blank-slot { height: 37px; min-width: 122px; font-size: 0.98rem; }
+      .fib-footer-bar { padding: 6px 11px; }
+    }
+
+    @media print {
+      header, .editor-card, .sentence-speak-btn, .badge-custom, .opt-edit-btn, .fib-footer-bar, .fib-alert-strip { display: none !important; }
+      body, body.single-screen-lock { background: #fff; overflow: visible !important; height: auto !important; }
+      .app-shell, .container { height: auto !important; overflow: visible !important; margin: 0; padding: 0; max-width: 100%; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .fib-bank-panel { border: 2px solid #0f172a; margin-bottom: 18px; }
+      .blank-slot { border: 2px solid #0f172a; background: #fff !important; color: transparent !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header>
+    <div>
+      <h1>Rayan's Visual Sentence & Worksheet Studio</h1>
+      <div class="sub" id="sessionSubtitle">Custom Exercise Repository • Collective Practice • Single-Screen View</div>
+    </div>
+
+    <div class="mode-switcher">
+      <button class="mode-tab" id="tabReading" onclick="switchMode('reading')">📖 Symbol Reading</button>
+      <button class="mode-tab active" id="tabFib" onclick="switchMode('fib')">🧩 Fill-in-the-Blank</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn-light" id="toggleEditorBtn" onclick="toggleEditorPanel()">⚙️ Parent Setup & Library</button>
+      <button class="btn-light" id="focusViewBtn" onclick="toggleSingleScreenLock()">🖥️ Fit Single Screen</button>
+      <button class="btn-light" onclick="exportFullBackup()">💾 Backup All</button>
+      <button class="btn-light" onclick="document.getElementById('importFile').click()">📂 Restore All</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importFullBackup(event)" />
+      <button class="btn-primary" onclick="window.print()">🖨️ Print</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- PARENT AUTHORING & SAVED EXERCISE REPOSITORY PANEL -->
+    <div class="card editor-card" id="editorCard">
+      <div class="card-header">
+        <h2 class="card-title" id="editorTitle">Parent Exercise Builder — Create, Save & Practice Regularly</h2>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <span id="exCountStatus" style="font-size:0.78rem; color:#2563eb; font-weight:700;">Saved Exercises: 0</span>
+          <span id="dictStatus" style="font-size:0.78rem; color:#0f766e; font-weight:700;">Custom Pictures: 0</span>
+        </div>
+      </div>
+
+      <div class="setup-top-row">
+        <input type="text" id="exerciseTitleInput" placeholder="Exercise Title (e.g., Set 1: Workshop Tools / Daily Routine)..." />
+        <button class="btn-outline btn-sm" onclick="clearEditorFields()">🆕 New Blank Exercise</button>
+      </div>
+
+      <textarea id="storyInput" class="story-box" placeholder="Type your sentences here...&#10;• For Fill-in-the-Blank mode: wrap answer words in [brackets], e.g. Rayan uses a [wrench] to fix his [scooter].&#10;• For Symbol Reading mode: type normal sentences or paragraphs."></textarea>
+
+      <div class="distractor-row" id="fibDistractorRow">
+        <label style="font-size:0.78rem; font-weight:700; color:#334155;">Extra Picture Distractors (optional, comma-separated):</label>
+        <input type="text" id="extraDistractorsInput" placeholder="e.g., hammer, apple, bicycle" />
+        <label class="toggle-group" style="margin:0;">
+          <input type="checkbox" id="showPicInSlot" checked onchange="renderFibWorksheet()" />
+          Show mini picture inside filled blank
+        </label>
+      </div>
+
+      <div class="controls-bar">
+        <button class="btn-primary" onclick="generateActiveMode()">✨ Preview Exercise</button>
+        <button class="btn-success" onclick="saveCurrentExercise()">💾 Save Exercise to Library</button>
+        <button class="btn-teal" onclick="launchLearnerSingleScreen()">🎯 Start Single-Screen Practice</button>
+
+        <div id="readingOnlyControls" style="display:none; gap:8px; flex-wrap:wrap;">
+          <label class="toggle-group">
+            Picture Position:
+            <select id="layoutMode" onchange="renderStory()">
+              <option value="bottom" selected>Picture Below Word</option>
+              <option value="top">Picture Above Word</option>
+            </select>
+          </label>
+          <label class="toggle-group">
+            <input type="checkbox" id="hideFunctionWords" checked onchange="renderStory()" />
+            Text-only grammar words
+          </label>
+        </div>
+
+        <label class="toggle-group">
+          <input type="checkbox" id="autoContextSearch" checked onchange="generateActiveMode()" />
+          Auto-fetch pictures for new words
+        </label>
+      </div>
+
+      <!-- SAVED EXERCISES REPOSITORY -->
+      <div class="library-section">
+        <div class="library-header">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:0.84rem; font-weight:700; color:#0f172a;">📚 Saved Exercises Library (Repeated & Collective Practice):</span>
+            <select id="libraryFilter" onchange="renderExerciseLibrary()">
+              <option value="all">All Saved Exercises</option>
+              <option value="fib">Fill-in-the-Blank Only</option>
+              <option value="reading">Symbol Reading Only</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-teal btn-sm" onclick="startCollectivePractice(false)">🔁 Collective Practice (In Order)</button>
+            <button class="btn-primary btn-sm" onclick="startCollectivePractice(true)">🔀 Collective Practice (Shuffled)</button>
+          </div>
+        </div>
+        <div class="library-grid" id="exerciseLibraryGrid"></div>
+      </div>
+    </div>
+
+    <!-- MODE 1 OUTPUT: WIDGIT SYMBOL READING -->
+    <div class="card" id="readingCard" style="display:none; flex-direction:column; flex:1; min-height:0;">
+      <div class="card-header">
+        <h2 class="card-title" id="readingBannerTitle">Widgit Picture-Supported Reading Strip</h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button class="btn-teal btn-sm" onclick="speakFullText()">🔊 Read All (0.85×)</button>
+          <button class="btn-primary btn-sm" id="readingNextBtn" style="display:none;" onclick="advanceCollectivePractice()">Next Exercise ➔</button>
+          <span style="font-size:0.76rem; color:#475569;">Click any word to pick a picture or open Google Images.</span>
+        </div>
+      </div>
+      <div id="symbolOutput"></div>
+    </div>
+
+    <!-- MODE 2 OUTPUT: FILL-IN-THE-BLANK WORKSHEET (SINGLE SCREEN FIT) -->
+    <div class="card" id="fibCard" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+      <div id="fibWorkspace">
+        <!-- Top Answer Bank with Widgit Pictures -->
+        <div class="fib-bank-panel">
+          <div class="fib-bank-header">
+            <span id="fibTopHeaderTitle">👆 STEP 1: TAP A BLANK BELOW (OR DRAG A PICTURE CARD DIRECTLY ONTO A BLANK)</span>
+            <span style="font-size:0.74rem; color:#2563eb;">Click ✎ on any option card for 1-click picture swap or Google Images</span>
+          </div>
+          <div class="fib-options-runway" id="fibOptionsRunway"></div>
+        </div>
+
+        <!-- Live Warning / Guidance Alert Banner -->
+        <div class="fib-alert-strip" id="fibAlertBanner">
+          <span>👆 Tap any blank box below to select it, then tap or drag the matching picture card above.</span>
+        </div>
+
+        <!-- Middle Text-Only Sentences with Blanks -->
+        <div class="fib-sentences-panel" id="fibSentencesPanel"></div>
+
+        <!-- Bottom Reset, Collective Next & Parent Supervision Scoring Bar -->
+        <div class="fib-footer-bar">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button class="btn-outline" onclick="resetFibWorksheet()">↺ Reset & Shuffle</button>
+            <button class="btn-primary" id="fibNextBtn" style="display:none;" onclick="advanceCollectivePractice()">Next Exercise ➔</button>
+            <span class="fib-score-status" id="fibProgressStatus">Completed: 0 / 0 blanks</span>
+          </div>
+
+          <div class="supervision-pills">
+            <span style="font-size:0.74rem; font-weight:700; color:#475569;">ABLLS-R Log:</span>
+            <button class="sup-btn" onclick="logSupervision(this, 'Independent (3)')">Independent (3)</button>
+            <button class="sup-btn" onclick="logSupervision(this, 'Prompted (2)')">Prompted (2)</button>
+            <button class="sup-btn" onclick="logSupervision(this, 'Assisted (1)')">Assisted (1)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAST 1-CLICK EXACT KEYWORD & GOOGLE IMAGES PICKER MODAL -->
+<div class="modal-backdrop" id="pickerModal" onclick="closeModalOnBackdrop(event)">
+  <div class="modal">
+    <div class="card-header">
+      <h3 class="card-title" id="modalWordTitle">Replace Picture for Keyword</h3>
+      <button class="btn-outline btn-sm" onclick="closeModal()">✕ Close</button>
+    </div>
+
+    <!-- Direct Exact-Keyword Google Images Bridge -->
+    <div class="google-hero-bar">
+      <div>
+        <div style="font-size:0.86rem; font-weight:800; color:#1e3a8a;">Want Google Images for exact keyword <span id="exactKeywordLabel" style="text-decoration:underline;">"word"</span>?</div>
+        <div style="font-size:0.75rem; color:#334155;">1) Click the blue button → 2) Right-click any image &amp; <b>Copy Image</b> → 3) Press <b>Ctrl+V</b> anywhere here (auto-saves!).</div>
+      </div>
+      <button class="btn-google" id="googleExactBtn" onclick="openGoogleImagesExact()">🌐 Search Google Images</button>
+    </div>
+
+    <!-- Exact Keyword Search Bar -->
+    <div class="search-bar-row">
+      <input type="text" id="altSearchInput" placeholder="Exact keyword..." onkeydown="if(event.key==='Enter') runExactKeywordSearch()" />
+      <button class="btn-primary btn-sm" onclick="runExactKeywordSearch()">🔍 Refresh Matches</button>
+      <button class="btn-outline btn-sm" onclick="clearWordPicture()">🚫 Text-Only</button>
+    </div>
+
+    <!-- Top 4 Instant 1-Click Options -->
+    <div class="quick-top-section">
+      <div style="font-size:0.8rem; font-weight:800; color:#166534; display:flex; justify-content:space-between;">
+        <span>⚡ Top Quick Options — Single-Click Any Picture to Apply Immediately:</span>
+        <span id="searchResultCount" style="color:#0f766e;"></span>
+      </div>
+      <div class="quick-top-grid" id="quickTopGrid"></div>
+    </div>
+
+    <!-- More Visual Matches -->
+    <div style="font-size:0.78rem; font-weight:700; color:#475569;">More Single-Click Visual Matches:</div>
+    <div class="candidates-grid" id="candidatesGrid"></div>
+
+    <!-- Clipboard Paste & File Upload Fallback -->
+    <div class="paste-zone" id="pasteZone" tabindex="0">
+      <div style="font-weight:700; color:#1d4ed8; font-size:0.84rem;">📋 Press <b>Ctrl + V</b> anywhere in this popup to paste a copied Google Image, or <label style="color:#2563eb; text-decoration:underline; cursor:pointer;">choose file<input type="file" accept="image/*" style="display:none" onchange="handleFileUpload(event)"></label></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // 1. VERIFIED OPENMOJI / WIDGIT-STYLE CORE LEXICON
+  // =========================================================================
+  const OPENMOJI_CDN = "https://cdn.jsdelivr.net/npm/openmoji@15.0.0/color/svg/";
+
+  const CORE_LEXICON = {
+    "rayan": { hex: "1F466", tags: "teenager boy person" },
+    "boy": { hex: "1F466", tags: "boy teenager person" },
+    "teen": { hex: "1F9D1", tags: "teenager youth" },
+    "girl": { hex: "1F467", tags: "girl person" },
+    "man": { hex: "1F468", tags: "man adult" },
+    "woman": { hex: "1F469", tags: "woman adult" },
+    "mama": { hex: "1F469", tags: "mother woman" },
+    "mom": { hex: "1F469", tags: "mother woman" },
+    "papa": { hex: "1F468", tags: "father man" },
+    "dad": { hex: "1F468", tags: "father man" },
+
+    // Actions
+    "sleep": { hex: "1F634", tags: "sleeping asleep bed rest" },
+    "sleeping": { hex: "1F634", tags: "sleeping asleep bed rest" },
+    "sleeps": { hex: "1F634", tags: "sleeping asleep bed rest" },
+    "jump": { hex: "1F938", tags: "jumping leap" },
+    "jumping": { hex: "1F938", tags: "jumping leap" },
+    "run": { hex: "1F3C3", tags: "running sprint" },
+    "running": { hex: "1F3C3", tags: "running sprint" },
+    "walk": { hex: "1F6B6", tags: "walking stroll" },
+    "walking": { hex: "1F6B6", tags: "walking stroll" },
+    "walks": { hex: "1F6B6", tags: "walking stroll" },
+    "eat": { hex: "1F37D", tags: "eating food meal" },
+    "eating": { hex: "1F37D", tags: "eating food meal" },
+    "drink": { hex: "1F964", tags: "drinking cup glass" },
+    "drinking": { hex: "1F964", tags: "drinking cup glass" },
+    "pour": { hex: "1FAD7", tags: "pouring liquid glass" },
+    "pouring": { hex: "1FAD7", tags: "pouring liquid glass" },
+    "read": { hex: "1F4D6", tags: "reading open book" },
+    "reading": { hex: "1F4D6", tags: "reading open book" },
+    "write": { hex: "270D", tags: "writing hand pen" },
+    "fix": { hex: "1F527", tags: "fixing repair wrench tool" },
+    "fixing": { hex: "1F527", tags: "fixing repair wrench tool" },
+    "tighten": { hex: "1F527", tags: "tightening wrench bolt" },
+    "tightens": { hex: "1F527", tags: "tightening wrench bolt" },
+    "wipe": { hex: "1F9FD", tags: "wiping sponge cloth clean" },
+    "clean": { hex: "1F9F9", tags: "cleaning broom sweep" },
+    "wash": { hex: "1F9FC", tags: "washing soap water" },
+    "bake": { hex: "1F9C1", tags: "baking cake oven" },
+    "cook": { hex: "1F373", tags: "cooking frying pan" },
+    "spread": { hex: "1F52A", tags: "spreading butter knife bread" },
+    "spreads": { hex: "1F52A", tags: "spreading butter knife bread" },
+    "plug": { hex: "1F50C", tags: "electric plug cord socket" },
+    "plugged": { hex: "1F50C", tags: "electric plug cord socket" },
+    "charge": { hex: "1F50B", tags: "charging battery power" },
+    "look": { hex: "1F440", tags: "looking eyes watch" },
+    "looks": { hex: "1F440", tags: "looking eyes watch" },
+
+    // Tools, Tech & Vehicles
+    "scooter": { hex: "1F6F4", tags: "kick scooter vehicle" },
+    "bicycle": { hex: "1F6B2", tags: "bicycle bike wheel" },
+    "cycle": { hex: "1F6B2", tags: "bicycle bike wheel" },
+    "bike": { hex: "1F6B2", tags: "bicycle bike wheel" },
+    "car": { hex: "1F697", tags: "car automobile" },
+    "wrench": { hex: "1F527", tags: "metal wrench spanner tool" },
+    "spanner": { hex: "1F527", tags: "metal wrench spanner tool" },
+    "hammer": { hex: "1F528", tags: "hammer tool" },
+    "screwdriver": { hex: "1FA9B", tags: "screwdriver tool" },
+    "toolbox": { hex: "1F9F0", tags: "toolbox tools" },
+    "bolt": { hex: "1F529", tags: "nut and bolt metal fastener" },
+    "nut": { hex: "1F529", tags: "nut and bolt metal fastener" },
+    "screw": { hex: "1F529", tags: "screw fastener" },
+    "wheel": { hex: "1F6DE", tags: "wheel tire" },
+    "tire": { hex: "1F6DE", tags: "wheel tire" },
+    "laptop": { hex: "1F4BB", tags: "laptop computer" },
+    "computer": { hex: "1F5A5", tags: "desktop computer monitor" },
+    "screen": { hex: "1F5A5", tags: "computer screen display" },
+    "battery": { hex: "1F50B", tags: "battery power" },
+    "cord": { hex: "1F50C", tags: "power cord electric cable" },
+    "cable": { hex: "1F50C", tags: "power cord electric cable" },
+    "socket": { hex: "1F50C", tags: "electrical wall outlet socket" },
+    "light": { hex: "1F4A1", tags: "light bulb indicator" },
+
+    // Home, Kitchen & Food
+    "mat": { hex: "1F7E9", tags: "floor mat rug" },
+    "bed": { hex: "1F6CF", tags: "bed bedroom pillow" },
+    "kitchen": { hex: "1F373", tags: "kitchen cooking" },
+    "table": { hex: "1FA91", tags: "table chair" },
+    "chair": { hex: "1FA91", tags: "chair seat" },
+    "house": { hex: "1F3E0", tags: "house home" },
+    "wall": { hex: "1F9F1", tags: "brick wall stone" },
+    "school": { hex: "1F3EB", tags: "school building" },
+    "park": { hex: "1F3DE", tags: "park trees" },
+    "bread": { hex: "1F35E", tags: "sliced bread loaf" },
+    "toast": { hex: "1F35E", tags: "toasted bread slice" },
+    "butter": { hex: "1F9C8", tags: "butter stick spread" },
+    "milk": { hex: "1F95B", tags: "glass of milk" },
+    "apple": { hex: "1F34E", tags: "red apple fruit" },
+    "banana": { hex: "1F34C", tags: "banana fruit" },
+    "cake": { hex: "1F382", tags: "birthday cake" },
+    "book": { hex: "1F4D5", tags: "book reading" },
+    "cloth": { hex: "1F9FD", tags: "cleaning cloth sponge" },
+    "coin": { hex: "1FA99", tags: "metal coin money" },
+
+    // Animals & Nature
+    "dog": { hex: "1F415", tags: "dog pet animal" },
+    "cat": { hex: "1F408", tags: "cat pet animal" },
+    "bird": { hex: "1F426", tags: "bird" },
+    "caterpillar": { hex: "1F41B", tags: "green caterpillar insect" },
+    "butterfly": { hex: "1F98B", tags: "butterfly" },
+    "leaf": { hex: "1F343", tags: "green leaf plant" },
+    "tree": { hex: "1F333", tags: "tree" },
+    "grass": { hex: "1F331", tags: "green grass lawn" },
+    "garden": { hex: "1F33B", tags: "garden flower" }
+  };
+
+  const FUNCTION_WORDS = new Set([
+    "the", "a", "an", "is", "are", "was", "were", "am", "be", "been",
+    "to", "of", "in", "on", "at", "by", "for", "with", "into", "onto", "from",
+    "and", "or", "but", "so", "that", "this", "his", "her", "their", "my", "its", "went", "turned"
+  ]);
+
+  // =========================================================================
+  // 2. INDEXEDDB STORAGE (SYMBOLS + SAVED EXERCISES REPOSITORY)
+  // =========================================================================
+  let db = null;
+  let customMap = {};
+  let savedExercises = [];
+  let activeExerciseId = null;
+
+  let collectiveQueue = [];
+  let collectiveIndex = -1;
+
+  let currentMode = "fib";
+  let activeEditWord = null;
+
+  // Fill-in-the-blank runtime state
+  let fibSentences = [];
+  let fibOptions = [];
+  let fibPlacements = {};
+  let activeBlankId = null;
+  let wrongClearTimer = null;
+
+  // Universal Pointer Drag-and-Drop State
+  let pointerDrag = {
+    active: false,
+    moved: false,
+    optionId: null,
+    startX: 0,
+    startY: 0,
+    sourceEl: null,
+    ghostEl: null,
+    hoveredSlotEl: null
+  };
+
+  function initDB() {
+    return new Promise((resolve) => {
+      const req = indexedDB.open("RayanWidgitSymbolDB_v3", 1);
+      req.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains("symbols")) {
+          database.createObjectStore("symbols", { keyPath: "word" });
+        }
+        if (!database.objectStoreNames.contains("exercises")) {
+          database.createObjectStore("exercises", { keyPath: "id" });
+        }
+      };
+      req.onsuccess = (e) => {
+        db = e.target.result;
+        Promise.all([loadAllCustomSymbols(), loadAllSavedExercises()]).then(resolve);
+      };
+      req.onerror = () => resolve();
+    });
+  }
+
+  function loadAllCustomSymbols() {
+    return new Promise((resolve) => {
+      if (!db) return resolve();
+      const tx = db.transaction("symbols", "readonly");
+      const req = tx.objectStore("symbols").getAll();
+      req.onsuccess = () => {
+        customMap = {};
+        (req.result || []).forEach(item => {
+          customMap[item.word] = { type: item.type, src: item.src };
+        });
+        updateStatusCounters();
+        resolve();
+      };
+      req.onerror = () => resolve();
+    });
+  }
+
+  function loadAllSavedExercises() {
+    return new Promise((resolve) => {
+      if (!db) return resolve();
+      const tx = db.transaction("exercises", "readonly");
+      const req = tx.objectStore("exercises").getAll();
+      req.onsuccess = () => {
+        savedExercises = (req.result || []).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        updateStatusCounters();
+        renderExerciseLibrary();
+        resolve();
+      };
+      req.onerror = () => resolve();
+    });
+  }
+
+  function saveWordSymbol(word, type, src) {
+    const key = word.toLowerCase().trim();
+    customMap[key] = { type, src };
+    updateStatusCounters();
+    if (db) {
+      const tx = db.transaction("symbols", "readwrite");
+      tx.objectStore("symbols").put({ word: key, type, src });
+    }
+  }
+
+  function updateStatusCounters() {
+    document.getElementById("dictStatus").textContent = `Custom Pictures: ${Object.keys(customMap).length}`;
+    document.getElementById("exCountStatus").textContent = `Saved Exercises: ${savedExercises.length}`;
+  }
+
+  // =========================================================================
+  // 3. EXERCISE LIBRARY MANAGEMENT
+  // =========================================================================
+  function clearEditorFields() {
+    activeExerciseId = null;
+    collectiveQueue = [];
+    collectiveIndex = -1;
+    updateCollectiveUI();
+    document.getElementById("exerciseTitleInput").value = "";
+    document.getElementById("storyInput").value = "";
+    document.getElementById("extraDistractorsInput").value = "";
+    generateActiveMode();
+    renderExerciseLibrary();
+  }
+
+  function saveCurrentExercise() {
+    const text = document.getElementById("storyInput").value.trim();
+    if (!text) {
+      alert("Please enter at least one sentence before saving.");
+      return;
+    }
+    if (currentMode === "fib" && !/\[([^\]]+)\]/.test(text)) {
+      alert("For Fill-in-the-Blank exercises, wrap at least one answer word in [square brackets]—for example: Rayan uses a [wrench].");
+      return;
+    }
+
+    const rawTitle = document.getElementById("exerciseTitleInput").value.trim();
+    const defaultTitle = `Exercise ${savedExercises.length + 1}: ${text.replace(/[\[\]]/g, "").slice(0, 32)}...`;
+    const title = rawTitle || defaultTitle;
+    const distractors = document.getElementById("extraDistractorsInput").value.trim();
+
+    const existingIdx = activeExerciseId ? savedExercises.findIndex(e => e.id === activeExerciseId) : -1;
+    const record = {
+      id: existingIdx >= 0 ? activeExerciseId : "ex_" + Date.now(),
+      title,
+      mode: currentMode,
+      text,
+      distractors,
+      practiceCount: existingIdx >= 0 ? (savedExercises[existingIdx].practiceCount || 0) : 0,
+      createdAt: existingIdx >= 0 ? savedExercises[existingIdx].createdAt : Date.now()
+    };
+
+    if (existingIdx >= 0) {
+      savedExercises[existingIdx] = record;
+    } else {
+      savedExercises.push(record);
+      activeExerciseId = record.id;
+    }
+
+    if (db) {
+      const tx = db.transaction("exercises", "readwrite");
+      tx.objectStore("exercises").put(record);
+    }
+
+    updateStatusCounters();
+    renderExerciseLibrary();
+    generateActiveMode();
+    setAlertBanner(`✓ Saved "${title}" to your Exercise Library!`, "success");
+  }
+
+  function loadSavedExercise(exId, fromCollective = false) {
+    const ex = savedExercises.find(item => item.id === exId);
+    if (!ex) return;
+
+    if (!fromCollective) {
+      collectiveQueue = [];
+      collectiveIndex = -1;
+      updateCollectiveUI();
+    }
+
+    activeExerciseId = ex.id;
+    document.getElementById("exerciseTitleInput").value = ex.title;
+    document.getElementById("storyInput").value = ex.text;
+    document.getElementById("extraDistractorsInput").value = ex.distractors || "";
+
+    switchMode(ex.mode, true);
+    renderExerciseLibrary();
+  }
+
+  function deleteSavedExercise(exId, event) {
+    if (event) event.stopPropagation();
+    savedExercises = savedExercises.filter(item => item.id !== exId);
+    if (activeExerciseId === exId) activeExerciseId = null;
+
+    if (db) {
+      const tx = db.transaction("exercises", "readwrite");
+      tx.objectStore("exercises").delete(exId);
+    }
+
+    updateStatusCounters();
+    renderExerciseLibrary();
+  }
+
+  function incrementPracticeCount(exId) {
+    if (!exId) return;
+    const ex = savedExercises.find(item => item.id === exId);
+    if (!ex) return;
+    ex.practiceCount = (ex.practiceCount || 0) + 1;
+    if (db) {
+      const tx = db.transaction("exercises", "readwrite");
+      tx.objectStore("exercises").put(ex);
+    }
+    renderExerciseLibrary();
+  }
+
+  function renderExerciseLibrary() {
+    const grid = document.getElementById("exerciseLibraryGrid");
+    const filter = document.getElementById("libraryFilter").value;
+    grid.innerHTML = "";
+
+    const filtered = savedExercises.filter(ex => filter === "all" || ex.mode === filter);
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; font-size:0.8rem; color:#64748b; padding:8px;">No saved exercises yet. Type sentences above and click <b>💾 Save Exercise to Library</b> to build your practice bank.</div>`;
+      return;
+    }
+
+    filtered.forEach(ex => {
+      const card = document.createElement("div");
+      card.className = "saved-ex-card" + (ex.id === activeExerciseId ? " active-ex" : "");
+      const badgeClass = ex.mode === "fib" ? "badge-fib" : "badge-read";
+      const badgeLabel = ex.mode === "fib" ? "Fill-in-Blank" : "Symbol Reading";
+
+      card.innerHTML = `
+        <div class="saved-ex-top">
+          <div class="saved-ex-title">${escapeHtml(ex.title)}</div>
+          <span class="saved-ex-badge ${badgeClass}">${badgeLabel}</span>
+        </div>
+        <div class="saved-ex-preview">${escapeHtml(ex.text)}</div>
+        <div class="saved-ex-actions">
+          <span style="font-size:0.7rem; color:#64748b;">Practiced: <b>${ex.practiceCount || 0}×</b></span>
+          <div style="display:flex; gap:5px;">
+            <button class="btn-primary btn-sm" onclick="loadSavedExercise('${ex.id}')">▶ Practice</button>
+            <button class="btn-danger btn-sm" onclick="deleteSavedExercise('${ex.id}', event)" title="Delete exercise">🗑</button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function startCollectivePractice(shuffleOrder = false) {
+    const filter = document.getElementById("libraryFilter").value;
+    const pool = savedExercises.filter(ex => filter === "all" || ex.mode === filter);
+
+    if (pool.length === 0) {
+      alert("Save at least one exercise to your library first before starting Collective Practice.");
+      return;
+    }
+
+    collectiveQueue = pool.map(e => e.id);
+    if (shuffleOrder) {
+      collectiveQueue.sort(() => Math.random() - 0.5);
+    }
+    collectiveIndex = 0;
+
+    loadSavedExercise(collectiveQueue[0], true);
+    updateCollectiveUI();
+
+    document.body.classList.add("single-screen-lock");
+    document.getElementById("editorCard").classList.add("collapsed");
+    document.getElementById("toggleEditorBtn").textContent = "⚙️ Show Parent Setup";
+    document.getElementById("focusViewBtn").textContent = "🖥️ Exit Single Screen";
+  }
+
+  function advanceCollectivePractice() {
+    if (collectiveQueue.length === 0) return;
+    if (collectiveIndex < collectiveQueue.length - 1) {
+      collectiveIndex++;
+      loadSavedExercise(collectiveQueue[collectiveIndex], true);
+      updateCollectiveUI();
+    } else {
+      alert(`🎉 Collective Practice Complete! You finished all ${collectiveQueue.length} saved exercises.`);
+      collectiveQueue = [];
+      collectiveIndex = -1;
+      updateCollectiveUI();
+    }
+  }
+
+  function updateCollectiveUI() {
+    const fibNext = document.getElementById("fibNextBtn");
+    const readNext = document.getElementById("readingNextBtn");
+    const sub = document.getElementById("sessionSubtitle");
+
+    if (collectiveQueue.length > 0 && collectiveIndex >= 0) {
+      sub.textContent = `Collective Practice: Exercise ${collectiveIndex + 1} of ${collectiveQueue.length}`;
+      const isLast = collectiveIndex === collectiveQueue.length - 1;
+      fibNext.style.display = "inline-flex";
+      readNext.style.display = "inline-flex";
+      fibNext.textContent = isLast ? "🏁 Finish Set" : `Next (${collectiveIndex + 2}/${collectiveQueue.length}) ➔`;
+      readNext.textContent = isLast ? "🏁 Finish Set" : `Next (${collectiveIndex + 2}/${collectiveQueue.length}) ➔`;
+    } else {
+      sub.textContent = "Custom Exercise Repository • Collective Practice • Single-Screen View";
+      fibNext.style.display = "none";
+      readNext.style.display = "none";
+    }
+  }
+
+  // =========================================================================
+  // 4. MODE & VIEWPORT CONTROLS
+  // =========================================================================
+  function switchMode(mode) {
+    currentMode = mode;
+    document.getElementById("tabReading").classList.toggle("active", mode === "reading");
+    document.getElementById("tabFib").classList.toggle("active", mode === "fib");
+
+    document.getElementById("readingCard").style.display = mode === "reading" ? "flex" : "none";
+    document.getElementById("fibCard").style.display = mode === "fib" ? "flex" : "none";
+
+    document.getElementById("fibDistractorRow").style.display = mode === "fib" ? "flex" : "none";
+    document.getElementById("readingOnlyControls").style.display = mode === "reading" ? "inline-flex" : "none";
+
+    if (mode === "reading") {
+      document.getElementById("editorTitle").textContent = "Parent Exercise Builder — Widgit Symbol Sentence Reading";
+      renderStory();
+    } else {
+      document.getElementById("editorTitle").textContent = "Parent Exercise Builder — Fill-in-the-Blank (Wrap Answers in [Brackets])";
+      buildFibWorksheet();
+    }
+  }
+
+  function toggleEditorPanel() {
+    const editor = document.getElementById("editorCard");
+    const isCollapsed = editor.classList.toggle("collapsed");
+    document.getElementById("toggleEditorBtn").textContent = isCollapsed ? "⚙️ Show Parent Setup" : "⚙️ Hide Parent Setup";
+  }
+
+  function toggleSingleScreenLock() {
+    const locked = document.body.classList.toggle("single-screen-lock");
+    const editor = document.getElementById("editorCard");
+    if (locked) {
+      editor.classList.add("collapsed");
+      document.getElementById("toggleEditorBtn").textContent = "⚙️ Show Parent Setup";
+      document.getElementById("focusViewBtn").textContent = "🖥️ Exit Single Screen";
+    } else {
+      document.getElementById("focusViewBtn").textContent = "🖥️ Fit Single Screen";
+    }
+  }
+
+  function launchLearnerSingleScreen() {
+    generateActiveMode();
+    document.body.classList.add("single-screen-lock");
+    document.getElementById("editorCard").classList.add("collapsed");
+    document.getElementById("toggleEditorBtn").textContent = "⚙️ Show Parent Setup";
+    document.getElementById("focusViewBtn").textContent = "🖥️ Exit Single Screen";
+  }
+
+  function generateActiveMode() {
+    if (currentMode === "reading") renderStory();
+    else buildFibWorksheet();
+  }
+
+  function setAlertBanner(message, type = "info") {
+    const banner = document.getElementById("fibAlertBanner");
+    if (!banner) return;
+    banner.className = "fib-alert-strip" + (type === "warning" ? " warning" : type === "success" ? " success" : "");
+    banner.innerHTML = `<span>${message}</span>`;
+  }
+
+  // =========================================================================
+  // 5. EXACT-KEYWORD PICTURE RESOLUTION & WIKIMEDIA SEARCH
+  // =========================================================================
+  function normalizeWord(raw) {
+    return raw.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+  }
+
+  function escapeHtml(str) {
+    return (str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function lookupLexiconEntry(cleanWord) {
+    if (!cleanWord) return null;
+    if (CORE_LEXICON[cleanWord]) return CORE_LEXICON[cleanWord];
+    if (cleanWord.endsWith("ing") && CORE_LEXICON[cleanWord.slice(0, -3)]) return CORE_LEXICON[cleanWord.slice(0, -3)];
+    if (cleanWord.endsWith("es") && CORE_LEXICON[cleanWord.slice(0, -2)]) return CORE_LEXICON[cleanWord.slice(0, -2)];
+    if (cleanWord.endsWith("s") && CORE_LEXICON[cleanWord.slice(0, -1)]) return CORE_LEXICON[cleanWord.slice(0, -1)];
+    if (cleanWord.endsWith("ed") && CORE_LEXICON[cleanWord.slice(0, -2)]) return CORE_LEXICON[cleanWord.slice(0, -2)];
+    return null;
+  }
+
+  function getWordVisualInfo(cleanWord) {
+    const saved = customMap[cleanWord];
+    if (saved && saved.type === "none") return { status: "none", src: null, isPhoto: false };
+    if (saved && saved.src) {
+      return {
+        status: "custom",
+        src: saved.src,
+        isPhoto: saved.type === "dataurl" || saved.src.includes("wikimedia")
+      };
+    }
+    const lex = lookupLexiconEntry(cleanWord);
+    if (lex) {
+      return {
+        status: "lexicon",
+        src: `${OPENMOJI_CDN}${lex.hex}.svg`,
+        isPhoto: false
+      };
+    }
+    return { status: "missing", src: null, isPhoto: false };
+  }
+
+  async function queryWikimediaCommonsFiles(searchPhrase, limit = 12) {
+    const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(searchPhrase)}&gsrnamespace=6&gsrlimit=${limit}&prop=imageinfo&iiprop=url|mime&iiurlwidth=240&format=json&origin=*`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+
+    return pages
+      .filter(p => {
+        const mime = p.imageinfo?.[0]?.mime || "";
+        return mime.startsWith("image/") && !mime.includes("tiff");
+      })
+      .sort((a, b) => (a.index || 99) - (b.index || 99))
+      .map(p => ({
+        title: p.title.replace(/^File:/i, "").replace(/\.[^.]+$/, "").replace(/_/g, " "),
+        thumb: p.imageinfo[0].thumburl || p.imageinfo[0].url
+      }));
+  }
+
+  const autoExactCache = {};
+  async function autoFetchExactImage(cleanWord, imgElement, onLoadedCallback) {
+    if (autoExactCache[cleanWord] !== undefined) {
+      if (autoExactCache[cleanWord] && imgElement) {
+        imgElement.src = autoExactCache[cleanWord];
+        imgElement.classList.add("photo-fit");
+        imgElement.style.display = "block";
+        if (onLoadedCallback) onLoadedCallback(autoExactCache[cleanWord]);
+      }
+      return;
+    }
+
+    try {
+      const results = await queryWikimediaCommonsFiles(cleanWord, 4);
+      const best = results[0]?.thumb || null;
+      autoExactCache[cleanWord] = best;
+      if (best && imgElement) {
+        imgElement.src = best;
+        imgElement.classList.add("photo-fit");
+        imgElement.style.display = "block";
+        if (onLoadedCallback) onLoadedCallback(best);
+      }
+    } catch (e) {
+      autoExactCache[cleanWord] = null;
+    }
+  }
+
+  // =========================================================================
+  // 6. UNIVERSAL POINTER DRAG & DROP + EXPLICIT TARGET SELECTION ENGINE
+  // =========================================================================
+  function startCardPointerDrag(e, optionObj, cardEl) {
+    if (e.target.closest(".opt-edit-btn")) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    e.preventDefault();
+
+    pointerDrag.active = true;
+    pointerDrag.moved = false;
+    pointerDrag.optionId = optionObj.id;
+    pointerDrag.startX = e.clientX;
+    pointerDrag.startY = e.clientY;
+    pointerDrag.sourceEl = cardEl;
+    pointerDrag.ghostEl = null;
+    pointerDrag.hoveredSlotEl = null;
+
+    window.addEventListener("pointermove", onCardPointerMove);
+    window.addEventListener("pointerup", onCardPointerUp);
+    window.addEventListener("pointercancel", cleanupPointerDrag);
+  }
+
+  function onCardPointerMove(e) {
+    if (!pointerDrag.active) return;
+
+    const dx = e.clientX - pointerDrag.startX;
+    const dy = e.clientY - pointerDrag.startY;
+
+    if (!pointerDrag.moved && Math.hypot(dx, dy) > 6) {
+      pointerDrag.moved = true;
+      if (pointerDrag.sourceEl) {
+        pointerDrag.sourceEl.classList.add("dragging-source");
+        const ghost = pointerDrag.sourceEl.cloneNode(true);
+        const editBtn = ghost.querySelector(".opt-edit-btn");
+        if (editBtn) editBtn.remove();
+        ghost.className = "drag-ghost-card";
+        document.body.appendChild(ghost);
+        pointerDrag.ghostEl = ghost;
+      }
+    }
+
+    if (pointerDrag.moved && pointerDrag.ghostEl) {
+      pointerDrag.ghostEl.style.left = `${e.clientX}px`;
+      pointerDrag.ghostEl.style.top = `${e.clientY}px`;
+
+      const elUnder = document.elementFromPoint(e.clientX, e.clientY);
+      const slotUnder = elUnder ? elUnder.closest(".blank-slot") : null;
+
+      if (pointerDrag.hoveredSlotEl && pointerDrag.hoveredSlotEl !== slotUnder) {
+        pointerDrag.hoveredSlotEl.classList.remove("drag-hover");
+      }
+      pointerDrag.hoveredSlotEl = slotUnder;
+      if (slotUnder) {
+        slotUnder.classList.add("drag-hover");
+      }
+    }
+  }
+
+  function onCardPointerUp(e) {
+    if (!pointerDrag.active) return;
+
+    const optId = pointerDrag.optionId;
+    const wasDragged = pointerDrag.moved;
+    const targetSlot = pointerDrag.hoveredSlotEl;
+
+    cleanupPointerDrag();
+
+    const optObj = fibOptions.find(o => o.id === optId);
+    if (!optObj) return;
+
+    if (wasDragged) {
+      if (targetSlot && targetSlot.dataset.blankId) {
+        evaluatePlacementOnBlank(targetSlot.dataset.blankId, optId);
+      }
+    } else {
+      const allBlanks = fibSentences.flatMap(s => s.parts).filter(p => p.type === "blank");
+      const targetBlank = allBlanks.find(b => b.id === activeBlankId);
+      const unsolvedBlanks = allBlanks.filter(b => fibPlacements[b.id]?.status !== "correct");
+
+      if (targetBlank && fibPlacements[targetBlank.id]?.status !== "correct") {
+        evaluatePlacementOnBlank(targetBlank.id, optId);
+      } else if (unsolvedBlanks.length === 1) {
+        evaluatePlacementOnBlank(unsolvedBlanks[0].id, optId);
+      } else {
+        speakWordOnly(optObj.word);
+        setAlertBanner(`👆 First tap the blank box you want to fill, or drag "${optObj.word}" directly onto a blank!`, "warning");
+      }
+    }
+  }
+
+  function cleanupPointerDrag() {
+    if (pointerDrag.ghostEl) pointerDrag.ghostEl.remove();
+    if (pointerDrag.sourceEl) pointerDrag.sourceEl.classList.remove("dragging-source");
+    if (pointerDrag.hoveredSlotEl) pointerDrag.hoveredSlotEl.classList.remove("drag-hover");
+
+    pointerDrag.active = false;
+    pointerDrag.moved = false;
+    pointerDrag.optionId = null;
+    pointerDrag.sourceEl = null;
+    pointerDrag.ghostEl = null;
+    pointerDrag.hoveredSlotEl = null;
+
+    window.removeEventListener("pointermove", onCardPointerMove);
+    window.removeEventListener("pointerup", onCardPointerUp);
+    window.removeEventListener("pointercancel", cleanupPointerDrag);
+  }
+
+  // =========================================================================
+  // 7. IMMEDIATE VALIDATION & WARNING ENGINE
+  // =========================================================================
+  function evaluatePlacementOnBlank(blankId, optionId) {
+    const allBlanks = fibSentences.flatMap(s => s.parts).filter(p => p.type === "blank");
+    const blankObj = allBlanks.find(b => b.id === blankId);
+    const optObj = fibOptions.find(o => o.id === optionId);
+    if (!blankObj || !optObj) return;
+
+    if (fibPlacements[blankId]?.status === "correct") return;
+
+    if (wrongClearTimer) {
+      clearTimeout(wrongClearTimer);
+      wrongClearTimer = null;
+    }
+
+    const isMatch = optObj.cleanWord === blankObj.cleanAnswer;
+
+    if (isMatch) {
+      fibPlacements[blankId] = { optionId: optionId, status: "correct" };
+      activeBlankId = null;
+
+      const solvedCount = allBlanks.filter(b => fibPlacements[b.id]?.status === "correct").length;
+      document.getElementById("fibProgressStatus").textContent = `Completed: ${solvedCount} / ${allBlanks.length} blanks`;
+
+      if (solvedCount === allBlanks.length) {
+        setAlertBanner(`🎉 Great job! All ${solvedCount} of ${allBlanks.length} sentences are complete and correct!`, "success");
+        speakWordOnly(`Correct! ${optObj.word}. All answers are complete!`);
+        incrementPracticeCount(activeExerciseId);
+      } else {
+        setAlertBanner(`✅ Correct! "${optObj.word}" fits! Now tap the next blank you want to solve.`, "success");
+        speakWordOnly(`Correct! ${optObj.word}.`);
+      }
+
+      renderFibWorksheet();
+    } else {
+      fibPlacements[blankId] = { optionId: optionId, status: "wrong" };
+      activeBlankId = blankId;
+
+      setAlertBanner(`⚠️ Warning: "${optObj.word}" does not fit this sentence! Read the sentence again and select the correct picture.`, "warning");
+      speakWordOnly(`Not ${optObj.word}. Look closely at the sentence and try again.`);
+
+      renderFibWorksheet();
+
+      wrongClearTimer = setTimeout(() => {
+        if (fibPlacements[blankId]?.status === "wrong") {
+          delete fibPlacements[blankId];
+          renderFibWorksheet();
+        }
+      }, 1600);
+    }
+  }
+
+  // =========================================================================
+  // 8. MODE 2: FILL-IN-THE-BLANK WORKSHEET RENDERER
+  // =========================================================================
+  function buildFibWorksheet() {
+    const rawText = document.getElementById("storyInput").value.trim();
+    const distractorRaw = document.getElementById("extraDistractorsInput").value.trim();
+
+    fibSentences = [];
+    fibOptions = [];
+    fibPlacements = {};
+    activeBlankId = null;
+
+    if (wrongClearTimer) {
+      clearTimeout(wrongClearTimer);
+      wrongClearTimer = null;
+    }
+
+    document.querySelectorAll(".sup-btn.logged").forEach(b => b.classList.remove("logged"));
+
+    if (!rawText) {
+      setAlertBanner("Open Parent Setup & Library above to add sentences with [bracketed] words or load a saved exercise.", "info");
+      document.getElementById("fibProgressStatus").textContent = "Completed: 0 / 0 blanks";
+      renderFibWorksheet();
+      return;
+    }
+
+    const lines = rawText.split(/\n+/).map(l => l.trim()).filter(Boolean);
+    let blankCounter = 0;
+    let optionCounter = 0;
+
+    lines.forEach((line, sIdx) => {
+      const sentenceObj = { id: `sent_${sIdx}`, raw: line, parts: [] };
+      const regex = /\[([^\]]+)\]/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = regex.exec(line)) !== null) {
+        if (match.index > lastIndex) {
+          sentenceObj.parts.push({ type: "text", val: line.slice(lastIndex, match.index) });
+        }
+        const answerWord = match[1].trim();
+        const cleanWord = normalizeWord(answerWord);
+        const bId = `blank_${blankCounter++}`;
+        const optId = `opt_${optionCounter++}`;
+
+        sentenceObj.parts.push({
+          type: "blank",
+          id: bId,
+          answer: answerWord,
+          cleanAnswer: cleanWord
+        });
+
+        fibOptions.push({
+          id: optId,
+          word: answerWord,
+          cleanWord: cleanWord,
+          isDistractor: false
+        });
+
+        lastIndex = regex.lastIndex;
+      }
+
+      if (lastIndex < line.length) {
+        sentenceObj.parts.push({ type: "text", val: line.slice(lastIndex) });
+      }
+
+      fibSentences.push(sentenceObj);
+    });
+
+    if (distractorRaw) {
+      distractorRaw.split(",").map(d => d.trim()).filter(Boolean).forEach(dWord => {
+        const cleanD = normalizeWord(dWord);
+        if (cleanD && !fibOptions.some(o => o.cleanWord === cleanD)) {
+          fibOptions.push({
+            id: `opt_${optionCounter++}`,
+            word: dWord,
+            cleanWord: cleanD,
+            isDistractor: true
+          });
+        }
+      });
+    }
+
+    fibOptions.sort(() => Math.random() - 0.5);
+
+    const totalBlanks = fibSentences.flatMap(s => s.parts).filter(p => p.type === "blank").length;
+    document.getElementById("fibProgressStatus").textContent = `Completed: 0 / ${totalBlanks} blanks`;
+    setAlertBanner("👆 Tap any blank box below to select it, then tap or drag the matching picture card above.", "info");
+
+    renderFibWorksheet();
+  }
+
+  function renderFibWorksheet() {
+    const runway = document.getElementById("fibOptionsRunway");
+    const panel = document.getElementById("fibSentencesPanel");
+    const autoSearch = document.getElementById("autoContextSearch").checked;
+    const showPicInSlot = document.getElementById("showPicInSlot").checked;
+
+    runway.innerHTML = "";
+    panel.innerHTML = "";
+
+    const correctlyUsedOptionIds = new Set(
+      Object.values(fibPlacements)
+        .filter(p => p && p.status === "correct")
+        .map(p => p.optionId)
+    );
+
+    if (fibOptions.length === 0 && fibSentences.length === 0) {
+      runway.innerHTML = `<div style="font-size:0.84rem; color:#64748b; padding:10px;">Your picture-word answer options will appear here once you enter sentences above.</div>`;
+      panel.innerHTML = `<div style="text-align:center; color:#64748b; font-size:0.95rem;">Use <b>Parent Setup & Library</b> above to add new exercises (wrap fill-in words in <code>[brackets]</code>) and save them for regular practice.</div>`;
+      return;
+    }
+
+    // 1. Render Top Picture-Word Option Cards
+    fibOptions.forEach(opt => {
+      const isSolvedUsed = correctlyUsedOptionIds.has(opt.id);
+      const card = document.createElement("div");
+      card.className = "fib-option-card" + (isSolvedUsed ? " used" : "");
+
+      if (!isSolvedUsed) {
+        card.addEventListener("pointerdown", (e) => startCardPointerDrag(e, opt, card));
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.className = "opt-edit-btn";
+      editBtn.title = `Replace picture for "${opt.word}"`;
+      editBtn.textContent = "✎";
+      editBtn.onclick = (e) => {
+        e.stopPropagation();
+        openWordPicker(opt.cleanWord || opt.word);
+      };
+      card.appendChild(editBtn);
+
+      const picDiv = document.createElement("div");
+      picDiv.className = "opt-pic";
+
+      const vis = getWordVisualInfo(opt.cleanWord);
+      const img = document.createElement("img");
+      img.draggable = false;
+
+      if (vis.src) {
+        img.src = vis.src;
+        if (vis.isPhoto) img.classList.add("photo-fit");
+        picDiv.appendChild(img);
+      } else {
+        img.style.display = "none";
+        picDiv.appendChild(img);
+        const ph = document.createElement("span");
+        ph.className = "pic-placeholder";
+        ph.textContent = "+ Pic";
+        picDiv.appendChild(ph);
+
+        if (autoSearch && opt.cleanWord.length > 2) {
+          autoFetchExactImage(opt.cleanWord, img, () => ph.remove());
+        }
+      }
+      card.appendChild(picDiv);
+
+      const wordLabel = document.createElement("div");
+      wordLabel.className = "opt-word";
+      wordLabel.textContent = opt.word;
+      card.appendChild(wordLabel);
+
+      runway.appendChild(card);
+    });
+
+    // 2. Render Text-Only Sentences with Interactive Blanks
+    fibSentences.forEach((sent, idx) => {
+      const lineDiv = document.createElement("div");
+      lineDiv.className = "fib-sentence-line";
+
+      const numBadge = document.createElement("span");
+      numBadge.className = "fib-num-badge";
+      numBadge.textContent = idx + 1;
+      lineDiv.appendChild(numBadge);
+
+      sent.parts.forEach(part => {
+        if (part.type === "text") {
+          const span = document.createElement("span");
+          span.textContent = part.val;
+          lineDiv.appendChild(span);
+        } else {
+          const slot = document.createElement("span");
+          slot.className = "blank-slot";
+          slot.dataset.blankId = part.id;
+
+          const placement = fibPlacements[part.id];
+
+          if (placement && placement.status === "correct") {
+            const optObj = fibOptions.find(o => o.id === placement.optionId);
+            slot.classList.add("correct");
+
+            if (showPicInSlot && optObj) {
+              const vis = getWordVisualInfo(optObj.cleanWord);
+              const cachedSrc = vis.src || autoExactCache[optObj.cleanWord];
+              if (cachedSrc) {
+                const miniImg = document.createElement("img");
+                miniImg.className = "mini-slot-pic";
+                miniImg.src = cachedSrc;
+                slot.appendChild(miniImg);
+              }
+            }
+            const txt = document.createElement("span");
+            txt.textContent = optObj ? `✓ ${optObj.word}` : "";
+            slot.appendChild(txt);
+          } else if (placement && placement.status === "wrong") {
+            const optObj = fibOptions.find(o => o.id === placement.optionId);
+            slot.classList.add("incorrect-warning");
+            slot.textContent = optObj ? `⚠️ ${optObj.word}` : "⚠️ Try again";
+          } else {
+            if (part.id === activeBlankId) {
+              slot.classList.add("active-target");
+              slot.textContent = "[ Tap Picture Above ]";
+            } else {
+              slot.textContent = "Tap to Select";
+            }
+          }
+
+          slot.onclick = () => {
+            if (fibPlacements[part.id]?.status === "correct") return;
+            if (fibPlacements[part.id]?.status === "wrong") {
+              delete fibPlacements[part.id];
+            }
+            activeBlankId = part.id;
+            setAlertBanner(`Selected blank in Sentence ${idx + 1}. Now tap or drag the matching picture card above!`, "info");
+            renderFibWorksheet();
+          };
+
+          lineDiv.appendChild(slot);
+        }
+      });
+
+      panel.appendChild(lineDiv);
+    });
+  }
+
+  function resetFibWorksheet() {
+    if (wrongClearTimer) {
+      clearTimeout(wrongClearTimer);
+      wrongClearTimer = null;
+    }
+    fibPlacements = {};
+    activeBlankId = null;
+    fibOptions.sort(() => Math.random() - 0.5);
+
+    const totalBlanks = fibSentences.flatMap(s => s.parts).filter(p => p.type === "blank").length;
+    document.getElementById("fibProgressStatus").textContent = `Completed: 0 / ${totalBlanks} blanks`;
+    document.querySelectorAll(".sup-btn.logged").forEach(b => b.classList.remove("logged"));
+    setAlertBanner("Reset! Tap any blank box below to select it, then tap or drag the matching picture card above.", "info");
+    renderFibWorksheet();
+  }
+
+  function logSupervision(btn, label) {
+    document.querySelectorAll(".sup-btn.logged").forEach(b => b.classList.remove("logged"));
+    btn.classList.add("logged");
+    setAlertBanner(`✓ Logged ABLLS-R session outcome: ${label}`, "success");
+  }
+
+  // =========================================================================
+  // 9. MODE 1: WIDGIT SYMBOL SENTENCE READING RENDERER
+  // =========================================================================
+  function renderStory() {
+    const rawText = document.getElementById("storyInput").value.replace(/[\[\]]/g, "").trim();
+    const output = document.getElementById("symbolOutput");
+    const layoutMode = document.getElementById("layoutMode").value;
+    const hideFunc = document.getElementById("hideFunctionWords").checked;
+    const autoSearch = document.getElementById("autoContextSearch").checked;
+
+    output.innerHTML = "";
+    if (!rawText) {
+      output.innerHTML = `<div style="color:#64748b; padding:18px; text-align:center;">Type a sentence or paragraph in <b>Parent Setup & Library</b> above to generate its Widgit symbol strip.</div>`;
+      return;
+    }
+
+    const paragraphs = rawText.split(/\n+/).filter(p => p.trim().length > 0);
+
+    paragraphs.forEach((paraText) => {
+      const paraDiv = document.createElement("div");
+      paraDiv.className = "paragraph-block";
+
+      const sentences = paraText.match(/[^.!?]+[.!?]*\s*/g) || [paraText];
+
+      sentences.forEach((sentenceStr) => {
+        const trimmedSentence = sentenceStr.trim();
+        if (!trimmedSentence) return;
+
+        const row = document.createElement("div");
+        row.className = "sentence-row";
+
+        const speakBtn = document.createElement("button");
+        speakBtn.className = "sentence-speak-btn";
+        speakBtn.title = "Read sentence aloud";
+        speakBtn.innerHTML = "🔊";
+        speakBtn.onclick = (e) => {
+          e.stopPropagation();
+          speakText(trimmedSentence, row);
+        };
+        row.appendChild(speakBtn);
+
+        const tokens = trimmedSentence.split(/\s+/);
+        tokens.forEach((token) => {
+          const clean = normalizeWord(token);
+          const unit = document.createElement("div");
+          unit.className = "word-unit" + (layoutMode === "top" ? " symbol-top" : "");
+
+          const wordLabel = document.createElement("div");
+          wordLabel.className = "word-text";
+          wordLabel.textContent = token;
+          unit.appendChild(wordLabel);
+
+          const saved = customMap[clean];
+          const isFunc = FUNCTION_WORDS.has(clean);
+
+          if (saved && saved.type === "none") {
+            unit.classList.add("function-word");
+          } else if (saved && saved.src) {
+            unit.classList.add("custom-saved");
+            const badge = document.createElement("span");
+            badge.className = "badge-custom";
+            unit.appendChild(badge);
+
+            const box = document.createElement("div");
+            box.className = "pic-box";
+            const img = document.createElement("img");
+            img.src = saved.src;
+            if (saved.type === "dataurl" || saved.src.includes("wikimedia")) img.classList.add("photo-fit");
+            box.appendChild(img);
+            unit.appendChild(box);
+          } else if (hideFunc && isFunc) {
+            unit.classList.add("function-word");
+          } else {
+            const lex = lookupLexiconEntry(clean);
+            const box = document.createElement("div");
+            box.className = "pic-box";
+
+            if (lex) {
+              const img = document.createElement("img");
+              img.src = `${OPENMOJI_CDN}${lex.hex}.svg`;
+              img.alt = clean;
+              box.appendChild(img);
+            } else {
+              unit.classList.add("missing-pic");
+              const img = document.createElement("img");
+              img.style.display = "none";
+              box.appendChild(img);
+
+              const ph = document.createElement("div");
+              ph.className = "pic-placeholder";
+              ph.textContent = "+ Pic";
+              box.appendChild(ph);
+
+              if (autoSearch && clean.length > 2) {
+                autoFetchExactImage(clean, img, () => {
+                  ph.remove();
+                  unit.classList.remove("missing-pic");
+                });
+              }
+            }
+            unit.appendChild(box);
+          }
+
+          unit.onclick = () => openWordPicker(clean || token);
+          row.appendChild(unit);
+        });
+
+        paraDiv.appendChild(row);
+      });
+
+      output.appendChild(paraDiv);
+    });
+  }
+
+  // =========================================================================
+  // 10. FAST 1-CLICK EXACT KEYWORD & GOOGLE IMAGES PICKER MODAL
+  // =========================================================================
+  function openWordPicker(word) {
+    activeEditWord = word.toLowerCase().trim();
+
+    document.getElementById("modalWordTitle").textContent = `Picture for "${activeEditWord}"`;
+    document.getElementById("exactKeywordLabel").textContent = `"${activeEditWord}"`;
+    document.getElementById("altSearchInput").value = activeEditWord;
+    document.getElementById("pickerModal").classList.add("open");
+
+    setTimeout(() => document.getElementById("pasteZone").focus(), 40);
+    runExactKeywordSearch();
+  }
+
+  function closeModal() {
+    document.getElementById("pickerModal").classList.remove("open");
+    activeEditWord = null;
+  }
+
+  function closeModalOnBackdrop(e) {
+    if (e.target.id === "pickerModal") closeModal();
+  }
+
+  function clearWordPicture() {
+    if (!activeEditWord) return;
+    saveWordSymbol(activeEditWord, "none", "");
+    closeModal();
+    generateActiveMode();
+  }
+
+  function openGoogleImagesExact() {
+    const exactQuery = document.getElementById("altSearchInput").value.trim() || activeEditWord;
+    document.getElementById("exactKeywordLabel").textContent = `"${exactQuery}"`;
+    const googleUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(exactQuery)}`;
+    window.open(googleUrl, "GoogleExactPicker", "width=920,height=700,left=100,top=60");
+  }
+
+  async function runExactKeywordSearch() {
+    const query = document.getElementById("altSearchInput").value.trim().toLowerCase();
+    document.getElementById("exactKeywordLabel").textContent = `"${query}"`;
+
+    const quickGrid = document.getElementById("quickTopGrid");
+    const grid = document.getElementById("candidatesGrid");
+    const countLabel = document.getElementById("searchResultCount");
+
+    quickGrid.innerHTML = `<div style="grid-column:1/-1; color:#166534; font-size:0.82rem; padding:6px 0;">Loading top options for <b>"${query}"</b>...</div>`;
+    grid.innerHTML = "";
+    countLabel.textContent = "";
+
+    const candidates = [];
+    const queryTokens = query.split(/\s+/).filter(Boolean);
+
+    // 1. Exact & close Widgit/OpenMoji symbol matches first
+    const scoredIcons = [];
+    Object.entries(CORE_LEXICON).forEach(([k, entry]) => {
+      let score = 0;
+      if (k === query) score += 20;
+      queryTokens.forEach(qt => {
+        if (k === qt) score += 8;
+        else if (k.includes(qt) || entry.tags.includes(qt)) score += 2;
+      });
+      if (score > 0) scoredIcons.push({ key: k, hex: entry.hex, score });
+    });
+
+    scoredIcons
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 2)
+      .forEach(item => {
+        const url = `${OPENMOJI_CDN}${item.hex}.svg`;
+        if (!candidates.some(c => c.src === url)) {
+          candidates.push({ label: item.key, src: url, kind: "icon" });
+        }
+      });
+
+    // 2. Exact keyword Wikimedia Commons visual matches
+    try {
+      const mediaResults = await queryWikimediaCommonsFiles(query, 12);
+      mediaResults.forEach(m => {
+        candidates.push({ label: m.title, src: m.thumb, kind: "photo" });
+      });
+    } catch (e) {}
+
+    quickGrid.innerHTML = "";
+    grid.innerHTML = "";
+    countLabel.textContent = `${candidates.length} quick options`;
+
+    if (candidates.length === 0) {
+      quickGrid.innerHTML = `<div style="grid-column:1/-1; color:#475569; font-size:0.82rem;">Click <b>🌐 Search Google Images</b> above for <b>"${query}"</b>, copy any image, and press <b>Ctrl+V</b> here!</div>`;
+      return;
+    }
+
+    // Top 4 Quick Options (Single-Click Immediate Apply)
+    candidates.slice(0, 4).forEach(cand => {
+      quickGrid.appendChild(createCandidateCard(cand, true));
+    });
+
+    // Remaining Options
+    candidates.slice(4, 14).forEach(cand => {
+      grid.appendChild(createCandidateCard(cand, false));
+    });
+  }
+
+  function createCandidateCard(cand, isQuickTop) {
+    const card = document.createElement("div");
+    card.className = "candidate-card" + (isQuickTop ? " quick-pick" : "");
+    const tagHtml = cand.kind === "icon"
+      ? `<span class="cand-tag tag-icon">Widgit Symbol</span>`
+      : `<span class="cand-tag tag-photo">Web Photo</span>`;
+    const imgClass = cand.kind === "icon" ? "icon-fit" : "";
+
+    card.innerHTML = `
+      <img src="${cand.src}" class="${imgClass}" alt="${escapeHtml(cand.label)}" loading="lazy" />
+      ${tagHtml}
+      <span class="cand-title" title="${escapeHtml(cand.label)}">${escapeHtml(cand.label)}</span>
+    `;
+    card.onclick = () => {
+      saveWordSymbol(activeEditWord, "url", cand.src);
+      closeModal();
+      generateActiveMode();
+    };
+    return card;
+  }
+
+  function compressAndSaveImage(fileOrBlob) {
+    if (!activeEditWord) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxSide = 220;
+        let w = img.width, h = img.height;
+        if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+        else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressedDataUrl = canvas.toDataURL("image/webp", 0.78);
+        saveWordSymbol(activeEditWord, "dataurl", compressedDataUrl);
+        closeModal();
+        generateActiveMode();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(fileOrBlob);
+  }
+
+  document.addEventListener("paste", (e) => {
+    if (!document.getElementById("pickerModal").classList.contains("open")) return;
+    const items = e.clipboardData?.items || [];
+    for (const item of items) {
+      if (item.type.startsWith("image/")) {
+        e.preventDefault();
+        compressAndSaveImage(item.getAsFile());
+        return;
+      }
+    }
+  });
+
+  const pasteZone = document.getElementById("pasteZone");
+  pasteZone.addEventListener("dragover", (e) => { e.preventDefault(); pasteZone.style.background = "#dbeafe"; });
+  pasteZone.addEventListener("dragleave", () => { pasteZone.style.background = "#f8fafc"; });
+  pasteZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    pasteZone.style.background = "#f8fafc";
+    if (e.dataTransfer?.files?.[0]) compressAndSaveImage(e.dataTransfer.files[0]);
+  });
+
+  function handleFileUpload(e) {
+    if (e.target.files?.[0]) compressAndSaveImage(e.target.files[0]);
+  }
+
+  // =========================================================================
+  // 11. SPEECH SYNTHESIS (0.85x CADENCE) & FULL BACKUP / RESTORE
+  // =========================================================================
+  function speakWordOnly(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.85;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function speakText(text, rowEl) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    document.querySelectorAll(".sentence-row.speaking").forEach(el => el.classList.remove("speaking"));
+    if (rowEl) rowEl.classList.add("speaking");
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = 0.85;
+    utter.onend = () => { if (rowEl) rowEl.classList.remove("speaking"); };
+    window.speechSynthesis.speak(utter);
+  }
+
+  function speakFullText() {
+    const text = document.getElementById("storyInput").value.replace(/[\[\]]/g, "").trim();
+    if (text) {
+      speakText(text, null);
+      incrementPracticeCount(activeExerciseId);
+    }
+  }
+
+  function exportFullBackup() {
+    const payload = {
+      version: "RayanStudio_v3",
+      exportedAt: new Date().toISOString(),
+      symbols: customMap,
+      exercises: savedExercises
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "rayan_exercises_and_pictures_backup.json";
+    a.click();
+  }
+
+  function importFullBackup(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        const symbolsObj = imported.symbols || (imported.version ? {} : imported);
+        Object.entries(symbolsObj).forEach(([word, val]) => {
+          if (val && val.type !== undefined) {
+            saveWordSymbol(word, val.type, val.src);
+          }
+        });
+
+        if (Array.isArray(imported.exercises)) {
+          imported.exercises.forEach(ex => {
+            const idx = savedExercises.findIndex(item => item.id === ex.id);
+            if (idx >= 0) savedExercises[idx] = ex;
+            else savedExercises.push(ex);
+
+            if (db) {
+              const tx = db.transaction("exercises", "readwrite");
+              tx.objectStore("exercises").put(ex);
+            }
+          });
+        }
+
+        updateStatusCounters();
+        renderExerciseLibrary();
+        generateActiveMode();
+        alert(`Restored ${savedExercises.length} exercises and ${Object.keys(customMap).length} custom pictures!`);
+      } catch (err) {
+        alert("Invalid backup JSON file.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  initDB().then(() => {
+    switchMode("fib");
+    renderExerciseLibrary();
+  });
+</script>
+</body>
+</html>
