@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rayan's Piano Studio — FA19-A1 Beginner Foundations</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #334155;
+      --border: #475569;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      /* Color-coded Right-Hand Finger System (1=Thumb to 5=Pinky) */
+      --f1: #ef4444; /* Thumb - Red */
+      --f2: #f97316; /* Index - Orange */
+      --f3: #eab308; /* Middle - Yellow */
+      --f4: #22c55e; /* Ring - Green */
+      --f5: #3b82f6; /* Pinky - Blue */
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP NAVIGATION BAR */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-module {
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 10px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    select:focus, button:focus {
+      outline: 2px solid var(--primary);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #064e3b;
+      font-weight: 700;
+    }
+
+    .btn-active-mode {
+      background: #4f46e5;
+      border-color: #818cf8;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.35);
+    }
+
+    /* MAIN WORKSPACE */
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* SONG INFO & FINGER LEGEND CARD */
+    .guide-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .song-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .song-title-block h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #ffffff;
+    }
+
+    .song-title-block p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .mode-switchers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* FINGER COLOR LEGEND */
+    .finger-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(71, 85, 105, 0.6);
+    }
+
+    .legend-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .finger-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .finger-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* HORIZONTAL NOTE RUNWAY (LEFT-TO-RIGHT SCANNING) */
+    .runway-wrapper {
+      background: #0b1120;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+
+    .runway-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .note-runway {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      min-height: 92px;
+      padding-bottom: 4px;
+    }
+
+    .note-card {
+      min-width: 76px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .note-card.completed {
+      opacity: 0.45;
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .note-card.active {
+      transform: translateY(-4px) scale(1.06);
+      border-color: #ffffff;
+      background: #1e3a8a;
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.45);
+      z-index: 2;
+    }
+
+    .note-card .lyric {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .note-card .note-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .note-card .finger-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    /* LIVE INSTRUCTION PROMPT BANNER */
+    .prompt-banner {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 12px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .prompt-banner.success {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+
+    .prompt-banner.warning {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+
+    /* 2-OCTAVE PIANO KEYBOARD */
+    .piano-stage {
+      background: #090d16;
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .piano-keys {
+      position: relative;
+      display: flex;
+      height: 240px;
+      width: 100%;
+      max-width: 980px;
+      min-width: 720px;
+    }
+
+    .key-white {
+      flex: 1;
+      background: linear-gradient(to bottom, #ffffff 0%, #f1f5f9 92%, #cbd5e1 100%);
+      border: 1px solid #64748b;
+      border-bottom-width: 5px;
+      border-radius: 0 0 10px 10px;
+      margin: 0 2px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 12px;
+      color: #0f172a;
+      transition: transform 0.06s ease, background 0.1s ease;
+    }
+
+    .key-white:active, .key-white.pressed {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+      background: #e2e8f0;
+    }
+
+    .key-white.target-key {
+      background: linear-gradient(to bottom, #fef08a 0%, #fde047 100%);
+      border-color: #eab308;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.65);
+    }
+
+    .key-white.wrong-key {
+      background: #fecdd3;
+      border-color: var(--rose);
+    }
+
+    .key-label {
+      font-size: 1rem;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    .key-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 2px;
+      pointer-events: none;
+    }
+
+    .key-finger-indicator {
+      position: absolute;
+      top: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+
+    /* BLACK KEYS */
+    .key-black {
+      position: absolute;
+      top: 0;
+      width: 4.4%;
+      height: 145px;
+      background: linear-gradient(to bottom, #334155 0%, #0f172a 90%, #020617 100%);
+      border: 1px solid #020617;
+      border-bottom-width: 5px;
+      border-radius: 0 0 8px 8px;
+      z-index: 3;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 10px;
+      color: #f8fafc;
+      transform: translateX(-50%);
+      transition: transform 0.06s ease;
+    }
+
+    .key-black:active, .key-black.pressed {
+      transform: translateX(-50%) translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    .key-black.target-key {
+      background: linear-gradient(to bottom, #f59e0b 0%, #d97706 100%);
+      border-color: #fef08a;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.75);
+    }
+
+    .key-black .key-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* PARENT SUPERVISION & ABLLS-R TELEMETRY DRAWER */
+    .parent-drawer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .parent-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .parent-bar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .scoring-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-score-3 { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: #6ee7b7; }
+    .btn-score-2 { background: rgba(59, 130, 246, 0.2); border-color: var(--primary); color: #93c5fd; }
+    .btn-score-1 { background: rgba(245, 158, 11, 0.2); border-color: var(--amber); color: #fcd34d; }
+    .btn-score-0 { background: rgba(244, 63, 94, 0.2); border-color: var(--rose); color: #fda4af; }
+
+    .telemetry-table-wrap {
+      display: none;
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+
+    .telemetry-table-wrap.open {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--surface-alt);
+    }
+
+    th {
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header>
+    <div class="brand">
+      <span class="badge-module">FA19-A1 • MUSIC & MOTOR</span>
+      <h1>Rayan's Piano Studio</h1>
+    </div>
+
+    <div class="controls-top">
+      <select id="categoryFilter" onchange="filterSongs()">
+        <option value="all">All Tunes (Devotional & Rhymes)</option>
+        <option value="malayalam">Malayalam Christian Devotional</option>
+        <option value="english">English Christian Devotional</option>
+        <option value="rhymes">Famous Beginner Rhymes</option>
+      </select>
+
+      <select id="songSelect" onchange="loadSelectedSong()"></select>
+
+      <button class="btn-primary" onclick="restartSong()">↺ Restart Tune</button>
+      <button onclick="toggleParentDrawer()">📋 Parent Log</button>
+    </div>
+  </header>
+
+  <!-- MAIN LEARNING WORKSPACE -->
+  <main>
+    <!-- Song Info, Mode Selector, and Right-Hand Finger Guide -->
+    <section class="guide-panel">
+      <div class="song-header">
+        <div class="song-title-block">
+          <h2 id="songTitle">Loading Tune...</h2>
+          <p id="songSubtitle">Level 1 Beginner • Single-Note Melody with Finger Placement</p>
+        </div>
+
+        <div class="mode-switchers">
+          <button id="modeStep" class="btn-active-mode" onclick="setMode('step')">1. Step-by-Step Guide</button>
+          <button id="modeListen" onclick="setMode('listen')">2. Listen & Watch Demo</button>
+          <button id="modeFree" onclick="setMode('free')">3. Free Play</button>
+        </div>
+      </div>
+
+      <!-- Right-Hand Finger Number & Color Legend -->
+      <div class="finger-legend">
+        <span class="legend-label">Right Hand Fingers:</span>
+        <span class="finger-pill"><span class="finger-dot" style="background: var(--f1);"></span>1 = Thumb</span>
+        <span class="finger-pill"><span class="finger-dot" style="background: var(--f2);"></span>2 = Index</span>
+        <span class="finger-pill"><span class="finger-dot" style="background: var(--f3);"></span>3 = Middle</span>
+        <span class="finger-pill"><span class="finger-dot" style="background: var(--f4);"></span>4 = Ring</span>
+        <span class="finger-pill"><span class="finger-dot" style="background: var(--f5);"></span>5 = Pinky</span>
+      </div>
+
+      <!-- Left-to-Right Horizontal Note Runway -->
+      <div class="runway-wrapper">
+        <div class="runway-header">
+          <span><strong>Left-to-Right Note Sequence:</strong> Follow the highlighted card and press the glowing piano key</span>
+          <span id="progressCounter">Note 1 of 1</span>
+        </div>
+        <div class="note-runway" id="noteRunway"></div>
+      </div>
+
+      <!-- Live Prompt / Status Banner -->
+      <div class="prompt-banner" id="promptBanner">
+        <span id="promptInstruction">Press the highlighted key on the piano below.</span>
+        <div style="display:flex; gap:8px;">
+          <button onclick="speakCurrentHint()">🔊 Hear Hint</button>
+          <button id="demoStopBtn" style="display:none;" onclick="stopDemo()">⏹ Stop Demo</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2-Octave Interactive Piano Keyboard -->
+    <section class="piano-stage">
+      <div class="piano-keys" id="pianoKeys"></div>
+    </section>
+  </main>
+
+  <!-- PARENT SUPERVISION & ABLLS-R TELEMETRY FOOTER -->
+  <footer class="parent-drawer">
+    <div class="parent-inner">
+      <div class="parent-bar-top">
+        <div>
+          <strong style="font-size:0.9rem;">Parent Supervision & ABLLS-R Scoring:</strong>
+          <span id="sessionStats" style="font-size:0.82rem; color:var(--muted); margin-left:8px;">First-Tap Accuracy: — | Logged Trials: 0</span>
+        </div>
+
+        <div class="scoring-buttons">
+          <button class="btn-score-3" onclick="logParentScore(3, 'Independent')">✓ Independent (3)</button>
+          <button class="btn-score-2" onclick="logParentScore(2, 'Visual/Verbal Prompt')">👁 Prompted (2)</button>
+          <button class="btn-score-1" onclick="logParentScore(1, 'Hand-over-Hand / Assisted')">🤝 Assisted (1)</button>
+          <button class="btn-score-0" onclick="logParentScore(0, 'No Response / Skip')">— Skip (0)</button>
+          <button onclick="exportTelemetryCSV()">⬇ Export CSV</button>
+        </div>
+      </div>
+
+      <div class="telemetry-table-wrap" id="telemetryWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Song</th>
+              <th>Category</th>
+              <th>Auto Accuracy</th>
+              <th>ABLLS-R Score</th>
+              <th>Parent Observation</th>
+            </tr>
+          </thead>
+          <tbody id="telemetryBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. PIANO KEY DEFINITIONS (2 OCTAVES: C4 to B5)
+    // =========================================================================
+    const WHITE_KEYS = [
+      { note: "C4", label: "C4", solfege: "Sa / Do", freq: 261.63 },
+      { note: "D4", label: "D4", solfege: "Ri / Re", freq: 293.66 },
+      { note: "E4", label: "E4", solfege: "Ga / Mi", freq: 329.63 },
+      { note: "F4", label: "F4", solfege: "Ma / Fa", freq: 349.23 },
+      { note: "G4", label: "G4", solfege: "Pa / Sol", freq: 392.00 },
+      { note: "A4", label: "A4", solfege: "Da / La", freq: 440.00 },
+      { note: "B4", label: "B4", solfege: "Ni / Ti", freq: 493.88 },
+      { note: "C5", label: "C5", solfege: "Sa' / Do'", freq: 523.25 },
+      { note: "D5", label: "D5", solfege: "Ri' / Re'", freq: 587.33 },
+      { note: "E5", label: "E5", solfege: "Ga' / Mi'", freq: 659.25 },
+      { note: "F5", label: "F5", solfege: "Ma' / Fa'", freq: 698.46 },
+      { note: "G5", label: "G5", solfege: "Pa' / Sol'", freq: 783.99 },
+      { note: "A5", label: "A5", solfege: "Da' / La'", freq: 880.00 },
+      { note: "B5", label: "B5", solfege: "Ni' / Ti'", freq: 987.77 }
+    ];
+
+    // Position percentage relative to 14 white keys
+    const BLACK_KEYS = [
+      { note: "C#4", label: "C#", freq: 277.18, leftPct: (1 / 14) * 100 },
+      { note: "D#4", label: "D#", freq: 311.13, leftPct: (2 / 14) * 100 },
+      { note: "F#4", label: "F#", freq: 369.99, leftPct: (4 / 14) * 100 },
+      { note: "G#4", label: "G#", freq: 415.30, leftPct: (5 / 14) * 100 },
+      { note: "A#4", label: "A#", freq: 466.16, leftPct: (6 / 14) * 100 },
+      { note: "C#5", label: "C#", freq: 554.37, leftPct: (8 / 14) * 100 },
+      { note: "D#5", label: "D#", freq: 622.25, leftPct: (9 / 14) * 100 },
+      { note: "F#5", label: "F#", freq: 739.99, leftPct: (11 / 14) * 100 },
+      { note: "G#5", label: "G#", freq: 830.61, leftPct: (12 / 14) * 100 },
+      { note: "A#5", label: "A#", freq: 932.33, leftPct: (13 / 14) * 100 }
+    ];
+
+    const FINGER_META = {
+      1: { name: "Thumb (1)", color: "var(--f1)" },
+      2: { name: "Index (2)", color: "var(--f2)" },
+      3: { name: "Middle (3)", color: "var(--f3)" },
+      4: { name: "Ring (4)", color: "var(--f4)" },
+      5: { name: "Pinky (5)", color: "var(--f5)" }
+    };
+
+    // =========================================================================
+    // 2. PRELOADED BEGINNER SONGS (MALAYALAM, ENGLISH DEVOTIONAL & RHYMES)
+    // =========================================================================
+    const SONG_LIBRARY = [
+      // MALAYALAM CHRISTIAN DEVOTIONAL
+      {
+        id: "mal_1",
+        category: "malayalam",
+        categoryLabel: "Malayalam Devotional",
+        title: "Parishudhan Parishudhan (പരിശുദ്ധൻ പരിശുദ്ധൻ)",
+        subtitle: "Level 1 • Classic Malayalam Worship Hymn (Key of C)",
+        notes: [
+          { note: "C4", finger: 1, lyric: "Pa-" },
+          { note: "E4", finger: 2, lyric: "ri-" },
+          { note: "G4", finger: 3, lyric: "shud-" },
+          { note: "G4", finger: 3, lyric: "dhan" },
+          { note: "A4", finger: 4, lyric: "Pa-" },
+          { note: "G4", finger: 3, lyric: "ri-" },
+          { note: "E4", finger: 2, lyric: "shud-" },
+          { note: "D4", finger: 1, lyric: "dhan" },
+          { note: "C4", finger: 1, lyric: "Pa-" },
+          { note: "E4", finger: 2, lyric: "ri-" },
+          { note: "G4", finger: 3, lyric: "shud-" },
+          { note: "A4", finger: 4, lyric: "dhan" },
+          { note: "G4", finger: 3, lyric: "Kar-" },
+          { note: "E4", finger: 2, lyric: "tha-" },
+          { note: "C4", finger: 1, lyric: "ve" }
+        ]
+      },
+      {
+        id: "mal_2",
+        category: "malayalam",
+        categoryLabel: "Malayalam Devotional",
+        title: "Daivame Nin Sneham (ദൈവമേ നിൻ സ്നേഹം)",
+        subtitle: "Level 1 • Gentle Devotional Melody (5-Finger Position)",
+        notes: [
+          { note: "E4", finger: 3, lyric: "Dai-" },
+          { note: "E4", finger: 3, lyric: "va-" },
+          { note: "F4", finger: 4, lyric: "me" },
+          { note: "G4", finger: 5, lyric: "Nin" },
+          { note: "G4", finger: 5, lyric: "Sne-" },
+          { note: "F4", finger: 4, lyric: "ham" },
+          { note: "E4", finger: 3, lyric: "E-" },
+          { note: "D4", finger: 2, lyric: "thra" },
+          { note: "C4", finger: 1, lyric: "Val-" },
+          { note: "C4", finger: 1, lyric: "la-" },
+          { note: "D4", finger: 2, lyric: "tha-" },
+          { note: "E4", finger: 3, lyric: "nu" },
+          { note: "E4", finger: 3, lyric: "En-" },
+          { note: "D4", finger: 2, lyric: "num" },
+          { note: "C4", finger: 1, lyric: "Vazh-" },
+          { note: "C4", finger: 1, lyric: "thum" }
+        ]
+      },
+      {
+        id: "mal_3",
+        category: "malayalam",
+        categoryLabel: "Malayalam Devotional",
+        title: "Yeshuve En Rakshaka (യേശുവേ എൻ രക്ഷകാ)",
+        subtitle: "Level 1 • Slow Praise Chorus (C to G Range)",
+        notes: [
+          { note: "G4", finger: 5, lyric: "Ye-" },
+          { note: "E4", finger: 3, lyric: "shu-" },
+          { note: "C4", finger: 1, lyric: "ve" },
+          { note: "D4", finger: 2, lyric: "En" },
+          { note: "E4", finger: 3, lyric: "Rak-" },
+          { note: "F4", finger: 4, lyric: "sha-" },
+          { note: "G4", finger: 5, lyric: "ka" },
+          { note: "A4", finger: 5, lyric: "Nin-" },
+          { note: "G4", finger: 4, lyric: "ne" },
+          { note: "E4", finger: 3, lyric: "Njan" },
+          { note: "D4", finger: 2, lyric: "Sthu-" },
+          { note: "C4", finger: 1, lyric: "thi-" },
+          { note: "C4", finger: 1, lyric: "kkun-" },
+          { note: "C4", finger: 1, lyric: "nu" }
+        ]
+      },
+
+      // ENGLISH CHRISTIAN DEVOTIONAL
+      {
+        id: "eng_1",
+        category: "english",
+        categoryLabel: "English Devotional",
+        title: "Jesus Loves Me (This I Know)",
+        subtitle: "Level 1 • Classic Devotional Hymn (Beginner 5-Finger)",
+        notes: [
+          { note: "G4", finger: 4, lyric: "Je-" },
+          { note: "E4", finger: 2, lyric: "sus" },
+          { note: "E4", finger: 2, lyric: "loves" },
+          { note: "D4", finger: 1, lyric: "me" },
+          { note: "E4", finger: 2, lyric: "this" },
+          { note: "G4", finger: 4, lyric: "I" },
+          { note: "A4", finger: 5, lyric: "know" },
+          { note: "A4", finger: 5, lyric: "For" },
+          { note: "G4", finger: 4, lyric: "the" },
+          { note: "E4", finger: 2, lyric: "Bi-" },
+          { note: "E4", finger: 2, lyric: "ble" },
+          { note: "D4", finger: 1, lyric: "tells" },
+          { note: "E4", finger: 2, lyric: "me" },
+          { note: "C4", finger: 1, lyric: "so" }
+        ]
+      },
+      {
+        id: "eng_2",
+        category: "english",
+        categoryLabel: "English Devotional",
+        title: "Amazing Grace (Opening Verse)",
+        subtitle: "Level 1 • Smooth Octave & Stepwise Practice",
+        notes: [
+          { note: "C4", finger: 1, lyric: "A-" },
+          { note: "F4", finger: 2, lyric: "ma-" },
+          { note: "A4", finger: 4, lyric: "zing" },
+          { note: "F4", finger: 2, lyric: "grace" },
+          { note: "A4", finger: 4, lyric: "how" },
+          { note: "G4", finger: 3, lyric: "sweet" },
+          { note: "F4", finger: 2, lyric: "the" },
+          { note: "D4", finger: 1, lyric: "sound" },
+          { note: "C4", finger: 1, lyric: "That" },
+          { note: "F4", finger: 2, lyric: "saved" },
+          { note: "A4", finger: 4, lyric: "a" },
+          { note: "F4", finger: 2, lyric: "soul" },
+          { note: "A4", finger: 4, lyric: "like" },
+          { note: "C5", finger: 5, lyric: "me" }
+        ]
+      },
+      {
+        id: "eng_3",
+        category: "english",
+        categoryLabel: "English Devotional",
+        title: "Joyful, Joyful, We Adore Thee (Ode to Joy)",
+        subtitle: "Level 1 • Strict 5-Finger C-D-E-F-G Position",
+        notes: [
+          { note: "E4", finger: 3, lyric: "Joy-" },
+          { note: "E4", finger: 3, lyric: "ful" },
+          { note: "F4", finger: 4, lyric: "joy-" },
+          { note: "G4", finger: 5, lyric: "ful" },
+          { note: "G4", finger: 5, lyric: "we" },
+          { note: "F4", finger: 4, lyric: "a-" },
+          { note: "E4", finger: 3, lyric: "dore" },
+          { note: "D4", finger: 2, lyric: "Thee" },
+          { note: "C4", finger: 1, lyric: "God" },
+          { note: "C4", finger: 1, lyric: "of" },
+          { note: "D4", finger: 2, lyric: "glo-" },
+          { note: "E4", finger: 3, lyric: "ry" },
+          { note: "E4", finger: 3, lyric: "Lord" },
+          { note: "D4", finger: 2, lyric: "of" },
+          { note: "D4", finger: 2, lyric: "love" }
+        ]
+      },
+
+      // FAMOUS BEGINNER RHYMES
+      {
+        id: "rhy_1",
+        category: "rhymes",
+        categoryLabel: "Famous Rhymes",
+        title: "Twinkle, Twinkle, Little Star",
+        subtitle: "Level 1 • Foundational Finger Jump & Control",
+        notes: [
+          { note: "C4", finger: 1, lyric: "Twin-" },
+          { note: "C4", finger: 1, lyric: "kle" },
+          { note: "G4", finger: 4, lyric: "twin-" },
+          { note: "G4", finger: 4, lyric: "kle" },
+          { note: "A4", finger: 5, lyric: "lit-" },
+          { note: "A4", finger: 5, lyric: "tle" },
+          { note: "G4", finger: 4, lyric: "star" },
+          { note: "F4", finger: 3, lyric: "How" },
+          { note: "F4", finger: 3, lyric: "I" },
+          { note: "E4", finger: 2, lyric: "won-" },
+          { note: "E4", finger: 2, lyric: "der" },
+          { note: "D4", finger: 2, lyric: "what" },
+          { note: "D4", finger: 2, lyric: "you" },
+          { note: "C4", finger: 1, lyric: "are" }
+        ]
+      },
+      {
+        id: "rhy_2",
+        category: "rhymes",
+        categoryLabel: "Famous Rhymes",
+        title: "Mary Had a Little Lamb",
+        subtitle: "Level 1 • 4-Finger Rhythm & Smooth Movement",
+        notes: [
+          { note: "E4", finger: 3, lyric: "Ma-" },
+          { note: "D4", finger: 2, lyric: "ry" },
+          { note: "C4", finger: 1, lyric: "had" },
+          { note: "D4", finger: 2, lyric: "a" },
+          { note: "E4", finger: 3, lyric: "lit-" },
+          { note: "E4", finger: 3, lyric: "tle" },
+          { note: "E4", finger: 3, lyric: "lamb" },
+          { note: "D4", finger: 2, lyric: "Lit-" },
+          { note: "D4", finger: 2, lyric: "tle" },
+          { note: "D4", finger: 2, lyric: "lamb" },
+          { note: "E4", finger: 3, lyric: "Lit-" },
+          { note: "G4", finger: 5, lyric: "tle" },
+          { note: "G4", finger: 5, lyric: "lamb" }
+        ]
+      },
+      {
+        id: "rhy_3",
+        category: "rhymes",
+        categoryLabel: "Famous Rhymes",
+        title: "Row, Row, Row Your Boat",
+        subtitle: "Level 1 • Ascending C-Major Scale Practice",
+        notes: [
+          { note: "C4", finger: 1, lyric: "Row" },
+          { note: "C4", finger: 1, lyric: "row" },
+          { note: "C4", finger: 1, lyric: "row" },
+          { note: "D4", finger: 2, lyric: "your" },
+          { note: "E4", finger: 3, lyric: "boat" },
+          { note: "E4", finger: 3, lyric: "Gent-" },
+          { note: "D4", finger: 2, lyric: "ly" },
+          { note: "E4", finger: 3, lyric: "down" },
+          { note: "F4", finger: 4, lyric: "the" },
+          { note: "G4", finger: 5, lyric: "stream" },
+          { note: "C5", finger: 5, lyric: "Mer-" },
+          { note: "G4", finger: 3, lyric: "ri-" },
+          { note: "E4", finger: 2, lyric: "ly" },
+          { note: "C4", finger: 1, lyric: "life" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. WEB AUDIO API PIANO SYNTHESIZER (ZERO EXTERNAL MP3s NEEDED)
+    // =========================================================================
+    let audioCtx = null;
+
+    function playPianoTone(freq, duration = 0.65) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+
+      // Fundamental + Warm Harmonic Overtones
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = "triangle";
+      osc1.frequency.setValueAtTime(freq, now);
+
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = audioCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.18, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.45, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      osc1.connect(gain);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration + 0.05);
+      osc2.stop(now + duration + 0.05);
+    }
+
+    function speakText(text) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & RENDERING ENGINE
+    // =========================================================================
+    let filteredSongs = [...SONG_LIBRARY];
+    let currentSong = filteredSongs[0];
+    let currentStepIndex = 0;
+    let currentMode = "step"; // 'step' | 'listen' | 'free'
+    let demoTimer = null;
+
+    // Telemetry tracking
+    let totalTargetSteps = 0;
+    let firstTapCorrectCount = 0;
+    let currentStepHasError = false;
+    let telemetryRecords = [];
+
+    function buildPianoKeyboard() {
+      const container = document.getElementById("pianoKeys");
+      container.innerHTML = "";
+
+      // Render White Keys
+      WHITE_KEYS.forEach((k) => {
+        const keyEl = document.createElement("div");
+        keyEl.className = "key-white";
+        keyEl.dataset.note = k.note;
+        keyEl.innerHTML = `
+          <div class="key-finger-indicator" style="display:none;"></div>
+          <span class="key-label">${k.label}</span>
+          <span class="key-sub">${k.solfege}</span>
+        `;
+        keyEl.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          handleKeyPress(k.note, k.freq, keyEl);
+        });
+        container.appendChild(keyEl);
+      });
+
+      // Render Black Keys
+      BLACK_KEYS.forEach((k) => {
+        const keyEl = document.createElement("div");
+        keyEl.className = "key-black";
+        keyEl.dataset.note = k.note;
+        keyEl.style.left = `${k.leftPct}%`;
+        keyEl.innerHTML = `
+          <div class="key-finger-indicator" style="display:none; width:24px; height:24px; font-size:0.8rem;"></div>
+          <span class="key-label">${k.label}</span>
+        `;
+        keyEl.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          handleKeyPress(k.note, k.freq, keyEl);
+        });
+        container.appendChild(keyEl);
+      });
+    }
+
+    function filterSongs() {
+      const cat = document.getElementById("categoryFilter").value;
+      filteredSongs = cat === "all"
+        ? [...SONG_LIBRARY]
+        : SONG_LIBRARY.filter((s) => s.category === cat);
+
+      const select = document.getElementById("songSelect");
+      select.innerHTML = "";
+      filteredSongs.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `[${s.categoryLabel}] ${s.title}`;
+        select.appendChild(opt);
+      });
+
+      if (filteredSongs.length > 0) {
+        currentSong = filteredSongs[0];
+        restartSong();
+      }
+    }
+
+    function loadSelectedSong() {
+      const selectedId = document.getElementById("songSelect").value;
+      const found = filteredSongs.find((s) => s.id === selectedId);
+      if (found) {
+        currentSong = found;
+        restartSong();
+      }
+    }
+
+    function setMode(mode) {
+      stopDemo();
+      currentMode = mode;
+
+      document.getElementById("modeStep").className = mode === "step" ? "btn-active-mode" : "";
+      document.getElementById("modeListen").className = mode === "listen" ? "btn-active-mode" : "";
+      document.getElementById("modeFree").className = mode === "free" ? "btn-active-mode" : "";
+
+      if (mode === "listen") {
+        restartSong(false);
+        startDemoPlayback();
+      } else if (mode === "free") {
+        clearKeyHighlights();
+        updateBanner("Free Play Mode: Tap any piano key to hear and explore notes freely.", "");
+        document.getElementById("progressCounter").textContent = "Free Play";
+      } else {
+        restartSong();
+      }
+    }
+
+    function restartSong(autoUpdateBanner = true) {
+      stopDemo();
+      currentStepIndex = 0;
+      currentStepHasError = false;
+      document.getElementById("songTitle").textContent = currentSong.title;
+      document.getElementById("songSubtitle").textContent = currentSong.subtitle;
+      renderRunway();
+      if (currentMode === "step") {
+        highlightCurrentTarget(autoUpdateBanner);
+      }
+    }
+
+    function renderRunway() {
+      const runway = document.getElementById("noteRunway");
+      runway.innerHTML = "";
+
+      currentSong.notes.forEach((item, idx) => {
+        const fMeta = FINGER_META[item.finger];
+        const card = document.createElement("div");
+        card.className = "note-card";
+        card.id = `note-card-${idx}`;
+        if (idx < currentStepIndex) card.classList.add("completed");
+        if (idx === currentStepIndex && currentMode !== "free") card.classList.add("active");
+
+        card.innerHTML = `
+          <div class="lyric">${item.lyric || ""}</div>
+          <div class="note-name">${item.note}</div>
+          <div class="finger-badge" style="background:${fMeta.color};">F${item.finger}</div>
+        `;
+        runway.appendChild(card);
+      });
+
+      const activeCard = document.getElementById(`note-card-${currentStepIndex}`);
+      if (activeCard) {
+        activeCard.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+
+      document.getElementById("progressCounter").textContent =
+        `Note ${Math.min(currentStepIndex + 1, currentSong.notes.length)} of ${currentSong.notes.length}`;
+    }
+
+    function clearKeyHighlights() {
+      document.querySelectorAll(".key-white, .key-black").forEach((el) => {
+        el.classList.remove("target-key", "wrong-key");
+        const badge = el.querySelector(".key-finger-indicator");
+        if (badge) badge.style.display = "none";
+      });
+    }
+
+    function highlightCurrentTarget(updateText = true) {
+      clearKeyHighlights();
+      renderRunway();
+
+      if (currentStepIndex >= currentSong.notes.length) {
+        updateBanner(`Well done! You completed "${currentSong.title}".`, "success");
+        speakText("Well done! Song completed.");
+        return;
+      }
+
+      const target = currentSong.notes[currentStepIndex];
+      const fMeta = FINGER_META[target.finger];
+      const keyEl = document.querySelector(`[data-note="${target.note}"]`);
+
+      if (keyEl) {
+        keyEl.classList.add("target-key");
+        const badge = keyEl.querySelector(".key-finger-indicator");
+        if (badge) {
+          badge.style.display = "flex";
+          badge.style.background = fMeta.color;
+          badge.textContent = target.finger;
+        }
+      }
+
+      if (updateText) {
+        updateBanner(
+          `Press key ${target.note} using Finger ${target.finger} — ${fMeta.name}`,
+          ""
+        );
+      }
+    }
+
+    function handleKeyPress(noteName, freq, keyEl) {
+      playPianoTone(freq);
+      keyEl.classList.add("pressed");
+      setTimeout(() => keyEl.classList.remove("pressed"), 160);
+
+      if (currentMode !== "step") return;
+      if (currentStepIndex >= currentSong.notes.length) return;
+
+      const target = currentSong.notes[currentStepIndex];
+
+      if (noteName === target.note) {
+        // Correct key pressed
+        totalTargetSteps++;
+        if (!currentStepHasError) {
+          firstTapCorrectCount++;
+        }
+        updateStatsDisplay();
+
+        currentStepIndex++;
+        currentStepHasError = false;
+        highlightCurrentTarget(true);
+      } else {
+        // Gentle non-punitive correction
+        currentStepHasError = true;
+        keyEl.classList.add("wrong-key");
+        setTimeout(() => keyEl.classList.remove("wrong-key"), 400);
+        const fMeta = FINGER_META[target.finger];
+        updateBanner(
+          `Look for the glowing yellow key ${target.note} with Finger ${target.finger} (${fMeta.name}).`,
+          "warning"
+        );
+      }
+    }
+
+    function updateBanner(msg, type) {
+      const banner = document.getElementById("promptBanner");
+      banner.className = "prompt-banner" + (type ? ` ${type}` : "");
+      document.getElementById("promptInstruction").textContent = msg;
+    }
+
+    function speakCurrentHint() {
+      if (currentStepIndex >= currentSong.notes.length) {
+        speakText("Song complete. Press Restart Tune to play again.");
+        return;
+      }
+      const target = currentSong.notes[currentStepIndex];
+      const fMeta = FINGER_META[target.finger];
+      speakText(`Press ${target.note.replace("4", "").replace("5", "")} with finger ${target.finger}, ${fMeta.name.split(" ")[0]}.`);
+    }
+
+    // =========================================================================
+    // 5. LISTEN & WATCH DEMO PLAYBACK
+    // =========================================================================
+    function startDemoPlayback() {
+      document.getElementById("demoStopBtn").style.display = "inline-block";
+      updateBanner(`Listening & Watching: "${currentSong.title}"...`, "");
+
+      const playStep = () => {
+        if (currentMode !== "listen") return;
+        if (currentStepIndex >= currentSong.notes.length) {
+          stopDemo();
+          clearKeyHighlights();
+          updateBanner(`Demo finished! Click "1. Step-by-Step Guide" to play it yourself.`, "success");
+          return;
+        }
+
+        const item = currentSong.notes[currentStepIndex];
+        highlightCurrentTarget(false);
+
+        const keyObj = [...WHITE_KEYS, ...BLACK_KEYS].find((k) => k.note === item.note);
+        if (keyObj) playPianoTone(keyObj.freq, 0.55);
+
+        currentStepIndex++;
+        demoTimer = setTimeout(playStep, 680);
+      };
+
+      playStep();
+    }
+
+    function stopDemo() {
+      if (demoTimer) {
+        clearTimeout(demoTimer);
+        demoTimer = null;
+      }
+      document.getElementById("demoStopBtn").style.display = "none";
+    }
+
+    // =========================================================================
+    // 6. PARENT SUPERVISION & ABLLS-R TELEMETRY LOGGING
+    // =========================================================================
+    function updateStatsDisplay() {
+      const pct = totalTargetSteps > 0
+        ? Math.round((firstTapCorrectCount / totalTargetSteps) * 100) + "%"
+        : "—";
+      document.getElementById("sessionStats").textContent =
+        `First-Tap Accuracy: ${pct} | Logged Trials: ${telemetryRecords.length}`;
+    }
+
+    function logParentScore(score, label) {
+      const pct = totalTargetSteps > 0
+        ? Math.round((firstTapCorrectCount / totalTargetSteps) * 100) + "%"
+        : "N/A";
+
+      const entry = {
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        song: currentSong.title,
+        category: currentSong.categoryLabel,
+        accuracy: pct,
+        score: score,
+        observation: label
+      };
+
+      telemetryRecords.unshift(entry);
+      updateStatsDisplay();
+
+      const tbody = document.getElementById("telemetryBody");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${entry.time}</td>
+        <td>${entry.song}</td>
+        <td>${entry.category}</td>
+        <td>${entry.accuracy}</td>
+        <td><strong>${entry.score}</strong></td>
+        <td>${entry.observation}</td>
+      `;
+      tbody.prepend(tr);
+
+      // Reset note accuracy counters for next trial
+      totalTargetSteps = 0;
+      firstTapCorrectCount = 0;
+      updateBanner(`Logged Score ${score} (${label}) for "${currentSong.title}".`, "success");
+    }
+
+    function toggleParentDrawer() {
+      document.getElementById("telemetryWrap").classList.toggle("open");
+    }
+
+    function exportTelemetryCSV() {
+      if (telemetryRecords.length === 0) {
+        alert("No parent scores logged yet.");
+        return;
+      }
+      const headers = ["Time", "Song", "Category", "First-Tap Accuracy", "ABLLS-R Score", "Parent Observation"];
+      const rows = telemetryRecords.map((r) =>
+        [r.time, `"${r.song}"`, `"${r.category}"`, r.accuracy, r.score, `"${r.observation}"`].join(",")
+      );
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `rayan_piano_fa19_log_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    // Initialize App on Load
+    window.addEventListener("DOMContentLoaded", () => {
+      buildPianoKeyboard();
+      filterSongs();
+    });
+  </script>
+</body>
+</html>
