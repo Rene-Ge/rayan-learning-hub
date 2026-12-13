@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rayan's Learning &amp; Games Hub</title>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { user-select: none; -webkit-tap-highlight-color: transparent; }
+    .app-card { transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease; }
+    .app-card:hover { transform: translateY(-2px); }
+    .app-card:active { transform: scale(0.98); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- TOP HEADER BAR -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-3">
+      <span class="w-3.5 h-3.5 rounded-full bg-emerald-400"></span>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold text-white tracking-wide">Rayan's Learning &amp; Games Hub</h1>
+        <p class="text-xs text-slate-400 font-mono">GitHub Pages Launcher • Interactive Games &amp; Curriculum Modules</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="openManifestModal()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-3 py-2 rounded-xl text-xs font-bold transition">
+        📲 Share &amp; manifest.json
+      </button>
+      <button onclick="openParentModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition shadow">
+        ⚙️ Parent Studio &amp; Log
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN PORTAL CONTENT -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-8">
+
+    <!-- SEARCH & CATEGORY FILTER BAR -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      <div class="flex flex-wrap gap-2" id="filter-pills">
+        <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
+          All (<span id="count-all">0</span>)
+        </button>
+        <button data-filter="games" onclick="setFilter('games')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+          🎮 Games (<span id="count-games">0</span>)
+        </button>
+        <button data-filter="curriculum" onclick="setFilter('curriculum')" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+          📚 Curriculum Modules (<span id="count-curriculum">0</span>)
+        </button>
+      </div>
+
+      <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search games, piano, devotional tunes, modules..."
+        class="w-full md:w-72 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+    </div>
+
+    <!-- SECTION 1: GAMES & MUSIC STUDIO -->
+    <section id="section-games" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <span>🎮</span> <span>Interactive Games &amp; Music Studio</span>
+          </h2>
+          <p class="text-xs text-slate-400">Saved under <code class="text-sky-400">./games/</code> in your repository.</p>
+        </div>
+      </div>
+
+      <div id="grid-games" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rayan's Piano Studio -->
+        <a href="./games/rayan_piano_studio.html" data-category="games"
+          data-keywords="piano studio music devotional malayalam english rhymes keys fa19 beginner"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-cyan-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🎹</span>
+              <span class="px-2 py-0.5 rounded-md bg-cyan-950 text-cyan-400 border border-cyan-800/60 text-[10px] font-mono font-bold">MUSIC • FA19</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Rayan's Piano Studio</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              2-octave interactive keys with on-button highlights, finger guide, Malayalam &amp; English devotional tunes, and rhymes.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-cyan-400">
+            <span>Launch Piano Studio</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <!-- Egg Catcher 3D -->
+        <a href="./games/rayan_egg_catcher_3d.html" data-category="games"
+          data-keywords="egg catcher 3d reflex coordination base-10 counting game"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-amber-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🥚</span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-950 text-amber-400 border border-amber-800/60 text-[10px] font-mono font-bold">GAME • MOTOR</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Egg Catcher 3D</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              3D egg catching, timing, and counting coordination game.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-amber-400">
+            <span>Open Game</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <!-- Skyline Runner -->
+        <a href="./games/rayan_skyline_runner.html" data-category="games"
+          data-keywords="skyline runner timing pacing platformer game"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-emerald-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🏙️</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-950 text-emerald-400 border border-emerald-800/60 text-[10px] font-mono font-bold">GAME • PACING</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Skyline Runner</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Platformer timing, attention, and obstacle-navigation runner game.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-400">
+            <span>Open Game</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <!-- Brick Breaker -->
+        <a href="./games/rayan_brick_breaker.html" data-category="games"
+          data-keywords="brick breaker touch slide tracking coordination game"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-rose-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🧱</span>
+              <span class="px-2 py-0.5 rounded-md bg-rose-950 text-rose-400 border border-rose-800/60 text-[10px] font-mono font-bold">GAME • TRACKING</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Brick Breaker</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Visual tracking and paddle-control brick breaker game.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-rose-400">
+            <span>Open Game</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <!-- Snakes & Ladders -->
+        <a href="./games/rayan_snakes_and_ladders.html" data-category="games"
+          data-keywords="snakes and ladders turn taking counting board game"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-violet-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🎲</span>
+              <span class="px-2 py-0.5 rounded-md bg-violet-950 text-violet-400 border border-violet-800/60 text-[10px] font-mono font-bold">GAME • TURN-TAKING</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Snakes &amp; Ladders</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Number-grid movement, turn-taking, and step-counting board play.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-violet-400">
+            <span>Open Game</span>
+            <span>➔</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CURRICULUM MODULES -->
+    <section id="section-curriculum" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <span>📚</span> <span>Curriculum Modules</span>
+          </h2>
+          <p class="text-xs text-slate-400">Saved under <code class="text-sky-400">./modules/</code> in your repository.</p>
+        </div>
+      </div>
+
+      <div id="grid-curriculum" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <a href="./modules/MOD-00_360_Command_Hub.html" data-category="curriculum"
+          data-keywords="mod-00 command hub 360 curriculum matrix ablls attestation"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-indigo-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🧭</span>
+              <span class="px-2 py-0.5 rounded-md bg-indigo-950 text-indigo-400 border border-indigo-800/60 text-[10px] font-mono font-bold">MOD-00</span>
+            </div>
+            <h3 class="text-base font-bold text-white">360° Curriculum Command Hub</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Central functional-area dashboard, baseline setup, and parent attestation log.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-indigo-400">
+            <span>Open Module</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <a href="./modules/MOD-01_stem_lab.html" data-category="curriculum"
+          data-keywords="mod-01 stem lab math science spatial runway fa02 fa03"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-sky-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🔬</span>
+              <span class="px-2 py-0.5 rounded-md bg-sky-950 text-sky-400 border border-sky-800/60 text-[10px] font-mono font-bold">MOD-01</span>
+            </div>
+            <h3 class="text-base font-bold text-white">STEM &amp; Spatial Lab</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              FA 02 Math manipulatives, FA 03 Science inquiry, and split-picture spatial runway.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-sky-400">
+            <span>Open Module</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <a href="./modules/MOD-02_literacy_humanities.html" data-category="curriculum"
+          data-keywords="mod-02 literacy humanities reading clock history digital fa01 fa04 fa05"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-purple-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">📖</span>
+              <span class="px-2 py-0.5 rounded-md bg-purple-950 text-purple-400 border border-purple-800/60 text-[10px] font-mono font-bold">MOD-02</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Literacy &amp; Humanities</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              FA 01 Progressive reading runway, FA 04 Red/Blue clock &amp; timeline, and FA 05 digital intent.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-purple-400">
+            <span>Open Module</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <a href="./modules/fa03_science_worksheets.html" data-category="curriculum"
+          data-keywords="fa03 science worksheets matter materials plant anatomy"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-teal-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🧪</span>
+              <span class="px-2 py-0.5 rounded-md bg-teal-950 text-teal-400 border border-teal-800/60 text-[10px] font-mono font-bold">FA 03</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Science Worksheets</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Materials, matter properties, and science inquiry worksheets.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-teal-400">
+            <span>Open Module</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <a href="./modules/rayan_spatial_studio.html" data-category="curriculum"
+          data-keywords="spatial studio visual orientation slicing block replication"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-amber-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">📐</span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-950 text-amber-400 border border-amber-800/60 text-[10px] font-mono font-bold">SPATIAL</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Spatial Orientation Studio</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Visual orientation, rotation, and spatial layout practice studio.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-amber-400">
+            <span>Open Module</span>
+            <span>➔</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 border-t border-slate-800 px-4 sm:px-6 py-3 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+    <span>Rayan's Learning &amp; Games Hub • Static GitHub Pages Portal</span>
+    <span class="font-mono text-[11px] text-slate-500">5 Games • 5 Curriculum Modules</span>
+  </footer>
+
+  <!-- MANIFEST.JSON GENERATOR MODAL -->
+  <div id="manifestModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">PWA manifest.json Generator</h3>
+        <button onclick="closeManifestModal()" class="text-slate-400 hover:text-white text-lg font-bold">×</button>
+      </div>
+      <p class="text-xs text-slate-400">
+        Download <code class="text-emerald-400">manifest.json</code> and upload it to the root of your repository next to <code class="text-emerald-400">index.html</code>.
+      </p>
+      <pre id="manifestPreview" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-[11px] text-emerald-300 overflow-x-auto font-mono"></pre>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeManifestModal()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Close</button>
+        <button onclick="downloadManifest()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl text-xs font-bold">⬇️ Download manifest.json</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARENT STUDIO / QUICK LOG MODAL -->
+  <div id="parentModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-lg w-full space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Parent Supervision &amp; Quick Links</h3>
+        <button onclick="closeParentModal()" class="text-slate-400 hover:text-white text-lg font-bold">×</button>
+      </div>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Make sure every linked file exists in its matching <code class="text-sky-400">./games/</code> or <code class="text-sky-400">./modules/</code> subfolder on GitHub, then hard-refresh (<kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">Ctrl+Shift+R</kbd>) after pushing updates.
+      </p>
+      <div class="space-y-2 text-xs">
+        <a href="./games/rayan_piano_studio.html" class="block bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 font-bold text-cyan-400">
+          🎹 Open Rayan's Piano Studio (./games/rayan_piano_studio.html) ➔
+        </a>
+        <a href="./modules/MOD-00_360_Command_Hub.html" class="block bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 font-bold text-indigo-400">
+          🧭 Open MOD-00 360° Command Hub (./modules/MOD-00_360_Command_Hub.html) ➔
+        </a>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeParentModal()" class="bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeFilter = "all";
+
+    const manifestObj = {
+      name: "Rayan's Learning & Games Hub",
+      short_name: "Rayan Hub",
+      start_url: "./index.html",
+      display: "standalone",
+      background_color: "#020617",
+      theme_color: "#0f172a",
+      description: "Interactive learning modules and games for Rayan, including Piano Studio, devotional & rhyme tunes, STEM, and literacy."
+    };
+
+    function updateCounts() {
+      const cards = [...document.querySelectorAll(".app-card")];
+      const gameCount = cards.filter(c => c.dataset.category === "games").length;
+      const currCount = cards.filter(c => c.dataset.category === "curriculum").length;
+      document.getElementById("count-all").textContent = cards.length;
+      document.getElementById("count-games").textContent = gameCount;
+      document.getElementById("count-curriculum").textContent = currCount;
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        const isSelected = btn.dataset.filter === filter;
+        btn.className = isSelected
+          ? "filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition"
+          : "filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition";
+      });
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const cards = [...document.querySelectorAll(".app-card")];
+
+      cards.forEach(card => {
+        const cat = card.dataset.category;
+        const kw = (card.dataset.keywords || "").toLowerCase();
+        const text = card.innerText.toLowerCase();
+        const matchesCat = activeFilter === "all" || cat === activeFilter;
+        const matchesQuery = !query || kw.includes(query) || text.includes(query);
+        card.classList.toggle("hidden", !(matchesCat && matchesQuery));
+      });
+
+      const gamesSection = document.getElementById("section-games");
+      const currSection = document.getElementById("section-curriculum");
+      const anyGameVisible = [...document.querySelectorAll("#grid-games .app-card")].some(c => !c.classList.contains("hidden"));
+      const anyCurrVisible = [...document.querySelectorAll("#grid-curriculum .app-card")].some(c => !c.classList.contains("hidden"));
+
+      gamesSection.classList.toggle("hidden", !anyGameVisible);
+      currSection.classList.toggle("hidden", !anyCurrVisible);
+    }
+
+    function openManifestModal() {
+      document.getElementById("manifestPreview").textContent = JSON.stringify(manifestObj, null, 2);
+      const m = document.getElementById("manifestModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeManifestModal() {
+      const m = document.getElementById("manifestModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function downloadManifest() {
+      const blob = new Blob([JSON.stringify(manifestObj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "manifest.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function openParentModal() {
+      const m = document.getElementById("parentModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeParentModal() {
+      const m = document.getElementById("parentModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateCounts();
+      applyFilters();
+    });
+  </script>
+</body>
+</html>

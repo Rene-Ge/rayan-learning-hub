@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select: none" />
+  <title>Rayan's 3D Egg Catcher & Counting Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 for crisp 3D rendering; app includes a built-in 3D-shaded Canvas fallback if offline -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    /* Custom subtle scrollbar for side counting tray on smaller screens */
+    .tray-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .tray-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    .tray-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 999px;
+    }
+
+    /* Egg icon styling inside the Ten-Frame slots */
+    .tray-egg {
+      width: 24px;
+      height: 31px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      box-shadow: inset -4px -5px 8px rgba(0, 0, 0, 0.25),
+                  inset 3px 4px 6px rgba(255, 255, 255, 0.8),
+                  0 3px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: eggPopIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .tray-egg.white {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%);
+    }
+    .tray-egg.cream {
+      background: radial-gradient(circle at 35% 30%, #fef9c3 0%, #fde68a 65%, #d97706 100%);
+    }
+    .tray-egg.speckled {
+      background: radial-gradient(circle at 35% 30%, #fed7aa 0%, #d97706 70%, #92400e 100%);
+      position: relative;
+    }
+    .tray-egg.gold {
+      background: radial-gradient(circle at 35% 30%, #fef08a 0%, #facc15 55%, #b45309 100%);
+      box-shadow: inset -3px -4px 7px rgba(120, 53, 15, 0.4),
+                  inset 3px 4px 6px rgba(255, 255, 255, 0.95),
+                  0 0 12px rgba(250, 204, 21, 0.7);
+    }
+
+    @keyframes eggPopIn {
+      0% { transform: scale(0.1) translateY(-18px); opacity: 0; }
+      70% { transform: scale(1.18) translateY(0); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Flying Egg Animation from Basket to Side Counting Tray */
+    .flying-egg-token {
+      position: fixed;
+      width: 28px;
+      height: 36px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      pointer-events: none;
+      z-index: 60;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+      transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.48s ease;
+    }
+
+    #playCanvas {
+      touch-action: none;
+      cursor: ew-resize;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-slate-900 text-slate-100 select-none">
+
+  <!-- TOP CONTROL HUD BAR -->
+  <header class="w-full bg-slate-900/95 border-b border-slate-700/80 px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2 z-30 shadow-lg">
+    <!-- Brand & Title -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md border border-emerald-300/30 font-black text-lg text-white">
+        3D
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">
+          Rayan's 3D Egg Catcher
+        </h1>
+        <p class="text-[11px] text-slate-400 font-semibold hidden sm:block">
+          Slide finger or mouse anywhere to move the basket
+        </p>
+      </div>
+    </div>
+
+    <!-- Difficulty Level Selector -->
+    <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700 gap-1" role="group" aria-label="Difficulty Level">
+      <button id="diff-easy" onclick="setDifficulty('easy')" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow">
+        Level 1: Easy
+      </button>
+      <button id="diff-medium" onclick="setDifficulty('medium')" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700">
+        Level 2: Medium
+      </button>
+      <button id="diff-hard" onclick="setDifficulty('hard')" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700">
+        Level 3: Challenge
+      </button>
+    </div>
+
+    <!-- Target Goal & Utility Controls -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <!-- Target Count Mode -->
+      <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-2 py-1">
+        <label for="goalSelect" class="text-xs font-bold text-slate-400 mr-1.5">Goal:</label>
+        <select id="goalSelect" onchange="setGoalTarget(this.value)" class="bg-transparent text-xs sm:text-sm font-extrabold text-amber-300 focus:outline-none cursor-pointer">
+          <option value="0" class="bg-slate-800 text-white">Free Play (∞)</option>
+          <option value="10" class="bg-slate-800 text-white" selected>Count to 10</option>
+          <option value="20" class="bg-slate-800 text-white">Count to 20</option>
+          <option value="30" class="bg-slate-800 text-white">Count to 30</option>
+        </select>
+      </div>
+
+      <!-- Voice & Chime Toggle -->
+      <button id="voiceBtn" onclick="toggleAudio()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/40 transition shadow">
+        🔊 Voice: ON
+      </button>
+
+      <!-- Reset Button -->
+      <button onclick="resetRound()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-600 transition">
+        🔄 Reset
+      </button>
+
+      <!-- Fullscreen Button -->
+      <button onclick="toggleFullScreen()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400/40 transition shadow hidden sm:inline-flex items-center gap-1">
+        ⛶ Full Screen
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE: LEFT 3D PLAYFIELD + RIGHT COUNTING COLLECTION TRAY -->
+  <main class="flex-1 flex flex-col md:flex-row w-full h-full overflow-hidden relative">
+
+    <!-- LEFT: 3D INTERACTIVE PLAYFIELD -->
+    <section id="stageContainer" class="relative flex-1 h-[62%] md:h-full overflow-hidden bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-600">
+      <canvas id="playCanvas"></canvas>
+
+      <!-- Subtle On-Screen Slide Guide Pill (Bottom Center of 3D View) -->
+      <div id="slideHintPill" class="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 bg-slate-900/75 backdrop-blur-md border border-white/20 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold text-white shadow-lg flex items-center gap-2 transition-opacity duration-500">
+        <span>◀ Slide Finger or Mouse Left / Right ▶</span>
+      </div>
+
+      <!-- Floating Catch Toast Badge -->
+      <div id="catchToast" class="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 opacity-0 transition-all duration-300 bg-slate-900/85 border border-emerald-400/60 px-4 py-1.5 rounded-full text-sm sm:text-base font-extrabold text-emerald-300 shadow-xl">
+        +1 Egg!
+      </div>
+
+      <!-- Start / Pause / Goal Reached Overlay Card -->
+      <div id="modalOverlay" class="absolute inset-0 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 z-40">
+        <div class="bg-slate-900 border-2 border-emerald-400/70 rounded-3xl p-6 sm:p-8 max-w-md w-full text-center shadow-2xl flex flex-col items-center gap-4">
+          <div id="modalIcon" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 to-amber-500 flex items-center justify-center text-3xl shadow-lg border-2 border-white">
+            🧺
+          </div>
+          <h2 id="modalTitle" class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            Ready to Catch &amp; Count?
+          </h2>
+          <p id="modalSubtitle" class="text-sm sm:text-base text-slate-300 font-medium leading-relaxed">
+            Slide your finger or mouse left and right to move the basket. Every caught egg lines up neatly in the <span class="text-amber-300 font-bold">Ten-Frame Counting Tray</span> on the side!
+          </p>
+          <div id="modalStats" class="hidden w-full bg-slate-800/90 border border-slate-700 rounded-2xl p-3 text-sm font-bold text-emerald-300">
+            10 Eggs = 1 Full Group of Ten!
+          </div>
+          <button id="modalActionBtn" onclick="startRound()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/30 transition transform active:scale-95 cursor-pointer">
+            ▶ Start Catching
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: STRUCTURED SIDE COUNTING COLLECTION TRAY (TEN-FRAMES) -->
+    <aside id="countingSidebar" class="w-full md:w-[340px] lg:w-[380px] h-[38%] md:h-full bg-slate-900 border-t-2 md:border-t-0 md:border-l-2 border-slate-700 flex flex-col justify-between p-3 sm:p-4 z-20 shadow-2xl">
+      
+      <!-- Top Counter Readout & Base-10 Breakdown -->
+      <div>
+        <div class="flex items-center justify-between bg-slate-800/90 border border-slate-700 rounded-2xl p-3 shadow-inner">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider font-extrabold text-slate-400 block">
+              Eggs Collected
+            </span>
+            <div class="flex items-baseline gap-2">
+              <span id="totalCountDisplay" class="text-3xl sm:text-4xl font-black text-amber-300 tabular-nums">
+                0
+              </span>
+              <span id="goalFractionDisplay" class="text-sm font-extrabold text-slate-400">
+                / 10
+              </span>
+            </div>
+          </div>
+
+          <!-- Base-10 Place Value Pill (Tens + Ones) -->
+          <div class="text-right bg-slate-900/90 border border-slate-700/80 px-3 py-2 rounded-xl">
+            <div class="text-[11px] font-bold text-sky-400 uppercase tracking-wide">
+              Place Value
+            </div>
+            <div id="placeValueText" class="text-xs sm:text-sm font-extrabold text-white mt-0.5">
+              0 Tens + 0 Ones
+            </div>
+          </div>
+        </div>
+
+        <!-- Goal Progress Bar -->
+        <div id="progressBarWrapper" class="mt-2.5 w-full bg-slate-800 h-2.5 rounded-full overflow-hidden border border-slate-700">
+          <div id="goalProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-300 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Center: Neat Horizontal Ten-Frame Slots (Collects on one side in rows of 5/10) -->
+      <div id="tenFramesContainer" class="flex-1 my-2.5 overflow-y-auto tray-scroll pr-1 flex flex-col gap-2.5">
+        <!-- Ten-Frames dynamically rendered here -->
+      </div>
+
+      <!-- Bottom: Spoken Number Readout & Replay Count Button -->
+      <div class="bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+        <div class="truncate">
+          <span class="text-[10px] uppercase font-extrabold text-slate-400 block">Last Counted</span>
+          <span id="spokenReadout" class="text-xs sm:text-sm font-bold text-emerald-300 truncate block">
+            Waiting for first egg...
+          </span>
+        </div>
+        <button onclick="speakCurrentCount()" title="Hear current count aloud" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-extrabold text-white border border-slate-600 transition">
+          🗣️ Say Count
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * RAYAN'S 3D EGG CATCHER & BASE-10 COUNTING STUDIO
+     * Self-contained single-file architecture:
+     * 1. Uses Three.js WebGL 3D scene with realistic lighting, shadows, 3D teen character with wicker basket,
+     *    3D shaded eggs, ground landing ring indicator, and orchard backdrop.
+     * 2. Includes an automatic 3D-shaded Canvas 2D fallback if WebGL or CDN is unavailable offline.
+     * 3. Smooth touch-screen slide & mouse slide controls across the entire playfield.
+     * 4. Side Ten-Frame collection tray with Base-10 grouping, speech synthesis, and ascending musical chimes.
+     */
+
+    // ==========================================
+    // 1. DIFFICULTY CONFIGURATIONS & GAME STATE
+    // ==========================================
+    const DIFFICULTIES = {
+      easy: {
+        label: 'Level 1: Easy',
+        basketWidth: 2.35,      // Wide forgiving basket
+        fallSpeed: 3.1,         // Gentle, easy-to-track fall speed
+        spawnInterval: 2.35,    // One egg at a time with plenty of spacing
+        maxConcurrent: 1,
+        goldChance: 0.12,
+        windSway: 0.0,
+        showGuideRing: true
+      },
+      medium: {
+        label: 'Level 2: Medium',
+        basketWidth: 1.85,
+        fallSpeed: 4.6,
+        spawnInterval: 1.75,
+        maxConcurrent: 2,
+        goldChance: 0.18,
+        windSway: 0.35,
+        showGuideRing: true
+      },
+      hard: {
+        label: 'Level 3: Challenge',
+        basketWidth: 1.48,
+        fallSpeed: 6.3,
+        spawnInterval: 1.25,
+        maxConcurrent: 3,
+        goldChance: 0.22,
+        windSway: 0.75,
+        showGuideRing: false
+      }
+    };
+
+    const state = {
+      running: false,
+      difficulty: 'easy',
+      goalTarget: 10,          // 0 = Free Play, 10, 20, 30
+      eggsCollected: [],       // Array of egg type strings: 'white' | 'cream' | 'speckled' | 'gold'
+      audioOn: true,
+      playerX: 0,              // Normalized world X in [-4.5, 4.5]
+      targetPlayerX: 0,
+      lastPlayerX: 0,
+      playerTilt: 0,
+      basketBounce: 0,
+      spawnTimer: 0.6,
+      eggs: [],                // Active falling eggs
+      particles: [],           // Catch sparkles / gentle grass shell pops
+      useThreeJS: false,
+      lastTimestamp: 0
+    };
+
+    // World coordinate bounds for the 3D courtyard
+    const WORLD_HALF_WIDTH = 4.6;
+    const SPAWN_Y = 6.2;
+    const BASKET_Y = -2.35;
+    const GROUND_Y = -3.6;
+
+    // ==========================================
+    // 2. AUDIO & SPEECH SYNTHESIS ENGINE
+    // ==========================================
+    let audioCtx = null;
+
+    function playChimeForCount(count, isGold) {
+      if (!state.audioOn) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        // Major pentatonic scale ascending with each egg in a group of 10
+        const scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
+        const stepIdx = (count - 1) % 10;
+        const baseFreq = scale[stepIdx];
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = isGold ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        if (count % 10 === 0 || isGold) {
+          // Celebratory octave jump on full Ten-Frame or Gold egg
+          osc.frequency.setValueAtTime(baseFreq * 1.25, now + 0.11);
+        }
+
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.33);
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    function playSoftMissPop() {
+      if (!state.audioOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.14);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } catch (e) {}
+    }
+
+    function speakPhrase(text) {
+      document.getElementById('spokenReadout').textContent = text;
+      if (!state.audioOn) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.rate = 0.92;
+          utter.pitch = 1.02;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch (e) {}
+    }
+
+    function speakCurrentCount() {
+      const total = state.eggsCollected.length;
+      if (total === 0) {
+        speakPhrase('Zero eggs collected yet.');
+        return;
+      }
+      const tens = Math.floor(total / 10);
+      const ones = total % 10;
+      if (tens === 0) {
+        speakPhrase(`${total} ${total === 1 ? 'egg' : 'eggs'}.`);
+      } else if (ones === 0) {
+        speakPhrase(`${total}! ${tens} full ${tens === 1 ? 'group' : 'groups'} of ten!`);
+      } else {
+        speakPhrase(`${total}! ${tens} ${tens === 1 ? 'ten' : 'tens'} and ${ones} ${ones === 1 ? 'one' : 'ones'}.`);
+      }
+    }
+
+    // ==========================================
+    // 3. SIDE TEN-FRAME COUNTING TRAY UI
+    // ==========================================
+    function renderCountingTray() {
+      const total = state.eggsCollected.length;
+      const tens = Math.floor(total / 10);
+      const ones = total % 10;
+
+      // Update numbers & place value breakdown
+      document.getElementById('totalCountDisplay').textContent = total;
+      document.getElementById('goalFractionDisplay').textContent =
+        state.goalTarget > 0 ? `/ ${state.goalTarget}` : 'eggs';
+
+      document.getElementById('placeValueText').textContent =
+        `${tens} ${tens === 1 ? 'Ten' : 'Tens'} + ${ones} ${ones === 1 ? 'One' : 'Ones'}`;
+
+      // Update goal progress bar
+      const bar = document.getElementById('goalProgressBar');
+      if (state.goalTarget > 0) {
+        const pct = Math.min(100, (total / state.goalTarget) * 100);
+        bar.style.width = `${pct}%`;
+      } else {
+        // In Free Play, progress bar fills every 10 eggs
+        bar.style.width = `${(ones === 0 && total > 0 ? 10 : ones) * 10}%`;
+      }
+
+      // Determine how many Ten-Frames to display (minimum 1, or enough for goal/collected)
+      const neededFrames = Math.max(
+        1,
+        Math.ceil(Math.max(total + 1, state.goalTarget) / 10)
+      );
+
+      const container = document.getElementById('tenFramesContainer');
+      container.innerHTML = '';
+
+      for (let f = 0; f < neededFrames; f++) {
+        const frameStart = f * 10;
+        const countInFrame = Math.max(0, Math.min(10, total - frameStart));
+        const isFull = countInFrame === 10;
+
+        const frameCard = document.createElement('div');
+        frameCard.className = `rounded-2xl p-2.5 border transition-all ${
+          isFull
+            ? 'bg-emerald-950/60 border-emerald-400/70 shadow-md shadow-emerald-950/40'
+            : 'bg-slate-800/75 border-slate-700'
+        }`;
+
+        // Frame Header
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between mb-2 px-0.5';
+        header.innerHTML = `
+          <span class="text-xs font-extrabold ${isFull ? 'text-emerald-300' : 'text-slate-300'}">
+            Ten-Frame #${f + 1} ${isFull ? '✓ (10)' : ''}
+          </span>
+          <span class="text-xs font-bold text-slate-400 tabular-nums">
+            ${countInFrame} / 10
+          </span>
+        `;
+        frameCard.appendChild(header);
+
+        // 2x5 Grid for Structured Base-10 Grouping
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-5 gap-1.5';
+
+        for (let s = 0; s < 10; s++) {
+          const globalIdx = frameStart + s;
+          const slot = document.createElement('div');
+          slot.id = `tray-slot-${globalIdx}`;
+          slot.className =
+            'h-10 rounded-xl bg-slate-900/90 border border-slate-700/90 flex items-center justify-center relative';
+
+          // Subtle slot number watermark (1..10)
+          const numHint = document.createElement('span');
+          numHint.className = 'text-[10px] font-bold text-slate-600 select-none';
+          numHint.textContent = globalIdx + 1;
+          slot.appendChild(numHint);
+
+          if (globalIdx < total) {
+            slot.innerHTML = '';
+            const eggEl = document.createElement('div');
+            const eggType = state.eggsCollected[globalIdx] || 'white';
+            eggEl.className = `tray-egg ${eggType}`;
+            eggEl.title = `Egg #${globalIdx + 1}`;
+            slot.appendChild(eggEl);
+          }
+
+          grid.appendChild(slot);
+        }
+
+        frameCard.appendChild(grid);
+        container.appendChild(frameCard);
+      }
+
+      // Auto-scroll to the active Ten-Frame if there are multiple
+      if (neededFrames > 2) {
+        const activeFrameIdx = Math.floor(Math.max(0, total - 1) / 10);
+        const targetCard = container.children[activeFrameIdx];
+        if (targetCard) {
+          targetCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
+    }
+
+    // Visual fly-to-tray animation when an egg lands in the basket
+    function animateEggToTray(screenX, screenY, eggType, slotIndex) {
+      const targetSlot = document.getElementById(`tray-slot-${slotIndex}`);
+      if (!targetSlot) return;
+
+      const rect = targetSlot.getBoundingClientRect();
+      const flyer = document.createElement('div');
+      flyer.className = `flying-egg-token tray-egg ${eggType}`;
+      flyer.style.left = `${screenX - 14}px`;
+      flyer.style.top = `${screenY - 18}px`;
+      document.body.appendChild(flyer);
+
+      requestAnimationFrame(() => {
+        flyer.style.left = `${rect.left + rect.width / 2 - 14}px`;
+        flyer.style.top = `${rect.top + rect.height / 2 - 18}px`;
+        flyer.style.transform = 'scale(0.85)';
+      });
+
+      setTimeout(() => {
+        if (flyer.parentNode) flyer.parentNode.removeChild(flyer);
+      }, 500);
+    }
+
+    // ==========================================
+    // 4. THREE.JS 3D SCENE & CHARACTER BUILDER
+    // ==========================================
+    let scene, camera, renderer;
+    let characterGroup, basketMesh, leftArmGroup, rightArmGroup, headGroup;
+    let guideRingMesh;
+    const eggGeometryCache = {};
+    const eggMaterialCache = {};
+
+    function initThreeJS() {
+      const container = document.getElementById('stageContainer');
+      const canvas = document.getElementById('playCanvas');
+
+      try {
+        if (typeof THREE === 'undefined') throw new Error('Three.js not loaded');
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x7dd3fc);
+        scene.fog = new THREE.Fog(0xbae6fd, 16, 36);
+
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+        camera.position.set(0, 1.35, 13.8);
+        camera.lookAt(0, 0.75, 0);
+
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // Lighting: Warm Daylight + Hemisphere Sky/Grass Bounce
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3f6212, 0.78);
+        hemiLight.position.set(0, 15, 0);
+        scene.add(hemiLight);
+
+        const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+        dirLight.position.set(6, 14, 9);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.near = 2;
+        dirLight.shadow.camera.far = 32;
+        const d = 8.5;
+        dirLight.shadow.camera.left = -d;
+        dirLight.shadow.camera.right = d;
+        dirLight.shadow.camera.top = d;
+        dirLight.shadow.camera.bottom = -d;
+        scene.add(dirLight);
+
+        build3DEnvironment();
+        build3DCharacterAndBasket();
+        build3DEggAssets();
+
+        state.useThreeJS = true;
+      } catch (err) {
+        console.warn('Falling back to 3D-shaded Canvas 2D renderer:', err);
+        state.useThreeJS = false;
+      }
+    }
+
+    function build3DEnvironment() {
+      // Lush Green Orchard Lawn
+      const groundGeo = new THREE.PlaneGeometry(40, 26);
+      const groundMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = GROUND_Y;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      // Subtle Dirt/Stone Pathway Strip where Character Walks
+      const pathGeo = new THREE.BoxGeometry(13.5, 0.08, 2.6);
+      const pathMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.9 });
+      const path = new THREE.Mesh(pathGeo, pathMat);
+      path.position.set(0, GROUND_Y + 0.02, 0);
+      path.receiveShadow = true;
+      scene.add(path);
+
+      // Wooden Orchard Fence in Background
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75 });
+      const railTop = new THREE.Mesh(new THREE.BoxGeometry(18, 0.22, 0.16), woodMat);
+      railTop.position.set(0, GROUND_Y + 1.45, -2.4);
+      railTop.castShadow = true;
+      scene.add(railTop);
+
+      const railBot = new THREE.Mesh(new THREE.BoxGeometry(18, 0.22, 0.16), woodMat);
+      railBot.position.set(0, GROUND_Y + 0.7, -2.4);
+      railBot.castShadow = true;
+      scene.add(railBot);
+
+      for (let x = -8; x <= 8; x += 2) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.9, 0.26), woodMat);
+        post.position.set(x, GROUND_Y + 0.95, -2.4);
+        post.castShadow = true;
+        scene.add(post);
+      }
+
+      // Top Wooden Loft Beam (Clean Origin Point where Eggs Gently Release)
+      const loftBeam = new THREE.Mesh(
+        new THREE.BoxGeometry(11.6, 0.35, 0.9),
+        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 })
+      );
+      loftBeam.position.set(0, SPAWN_Y + 0.35, 0);
+      loftBeam.castShadow = true;
+      scene.add(loftBeam);
+
+      // Cozy Hay Nest Pads along the Top Beam
+      const hayMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.95 });
+      for (let nx = -3.8; nx <= 3.8; nx += 1.9) {
+        const nest = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.42, 0.22, 16), hayMat);
+        nest.position.set(nx, SPAWN_Y + 0.55, 0);
+        scene.add(nest);
+      }
+
+      // Stylized Orchard Trees in Distant Background
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.9 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
+      const treePositions = [-7.5, -4.2, 4.5, 7.8];
+      treePositions.forEach((tx, idx) => {
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 2.4, 12), trunkMat);
+        trunk.position.y = GROUND_Y + 1.2;
+        tree.add(trunk);
+
+        const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45 + (idx % 2) * 0.25, 1), leafMat);
+        foliage.position.y = GROUND_Y + 2.9;
+        tree.add(foliage);
+
+        tree.position.z = -5.2 - (idx % 2) * 1.4;
+        tree.position.x = tx;
+        scene.add(tree);
+      });
+
+      // Soft Clouds in Sky
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+      [[-5.5, 5.2, -7], [4.8, 5.6, -8], [0.5, 6.2, -9]].forEach(([cx, cy, cz]) => {
+        const cloud = new THREE.Group();
+        const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 16), cloudMat);
+        const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 16), cloudMat);
+        c2.position.set(0.75, -0.1, 0);
+        const c3 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), cloudMat);
+        c3.position.set(-0.7, -0.15, 0);
+        cloud.add(c1, c2, c3);
+        cloud.position.set(cx, cy, cz);
+        scene.add(cloud);
+      });
+
+      // Ground Landing Target Ring (Shows exact X alignment of next falling egg on Easy/Medium)
+      const ringGeo = new THREE.RingGeometry(0.45, 0.68, 32);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xfef08a,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.75
+      });
+      guideRingMesh = new THREE.Mesh(ringGeo, ringMat);
+      guideRingMesh.rotation.x = -Math.PI / 2;
+      guideRingMesh.position.set(0, GROUND_Y + 0.08, 0);
+      guideRingMesh.visible = false;
+      scene.add(guideRingMesh);
+    }
+
+    function build3DCharacterAndBasket() {
+      characterGroup = new THREE.Group();
+      characterGroup.position.set(0, GROUND_Y, 0);
+
+      // Materials (Age-appropriate, clean 3D teen/young-man athletic casual look)
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.55 });
+      const hoodieMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.6 }); // Crisp Cobalt Blue Hoodie
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 }); // Slate Navy Joggers
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.7 });
+
+      // Legs & Sneakers
+      const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 1.15, 14), pantsMat);
+      leftLeg.position.set(-0.26, 0.65, -0.25);
+      leftLeg.castShadow = true;
+      characterGroup.add(leftLeg);
+
+      const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 1.15, 14), pantsMat);
+      rightLeg.position.set(0.26, 0.65, -0.25);
+      rightLeg.castShadow = true;
+      characterGroup.add(rightLeg);
+
+      const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.52), shoeMat);
+      leftShoe.position.set(-0.26, 0.09, -0.15);
+      leftShoe.castShadow = true;
+      characterGroup.add(leftShoe);
+
+      const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.18, 0.52), shoeMat);
+      rightShoe.position.set(0.26, 0.09, -0.15);
+      rightShoe.castShadow = true;
+      characterGroup.add(rightShoe);
+
+      // Torso (Hoodie)
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 1.25, 18), hoodieMat);
+      torso.position.set(0, 1.75, -0.25);
+      torso.castShadow = true;
+      characterGroup.add(torso);
+
+      // Head & Hair
+      headGroup = new THREE.Group();
+      headGroup.position.set(0, 2.75, -0.22);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 22), skinMat);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.4, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        hairMat
+      );
+      hair.rotation.x = -0.25;
+      hair.position.y = 0.04;
+      headGroup.add(hair);
+
+      // Clean Eyes looking forward/up toward eggs
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), eyeMat);
+      leftEye.position.set(-0.13, 0.04, 0.35);
+      const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), eyeMat);
+      rightEye.position.set(0.13, 0.04, 0.35);
+      headGroup.add(leftEye, rightEye);
+
+      characterGroup.add(headGroup);
+
+      // Woven Wicker Basket Held in Front of Character
+      const basketGroup = new THREE.Group();
+      basketGroup.position.set(0, 1.32, 0.45);
+
+      const wickerMat = new THREE.MeshStandardMaterial({
+        color: 0xd97706,
+        roughness: 0.65,
+        metalness: 0.05
+      });
+      const rimMat = new THREE.MeshStandardMaterial({
+        color: 0x92400e,
+        roughness: 0.55
+      });
+      const innerMat = new THREE.MeshStandardMaterial({
+        color: 0x78350f,
+        roughness: 0.9
+      });
+
+      // Outer Basket Bowl (scaled dynamically by difficulty basketWidth)
+      const bowlGeo = new THREE.CylinderGeometry(0.5, 0.35, 0.58, 24);
+      const bowl = new THREE.Mesh(bowlGeo, wickerMat);
+      bowl.castShadow = true;
+      bowl.receiveShadow = true;
+      basketGroup.add(bowl);
+
+      // Thick Braided Top Rim
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.055, 12, 28), rimMat);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 0.28;
+      basketGroup.add(rim);
+
+      // Soft Cushion Liner Inside Basket
+      const liner = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.06, 20), innerMat);
+      liner.position.y = 0.24;
+      basketGroup.add(liner);
+
+      basketMesh = basketGroup;
+      characterGroup.add(basketMesh);
+
+      // Arms Holding the Basket Sides
+      leftArmGroup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.78, 12), hoodieMat);
+      leftArmGroup.position.set(-0.52, 1.62, 0.12);
+      leftArmGroup.rotation.x = 0.95;
+      leftArmGroup.rotation.z = -0.25;
+      leftArmGroup.castShadow = true;
+      characterGroup.add(leftArmGroup);
+
+      rightArmGroup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.78, 12), hoodieMat);
+      rightArmGroup.position.set(0.52, 1.62, 0.12);
+      rightArmGroup.rotation.x = 0.95;
+      rightArmGroup.rotation.z = 0.25;
+      rightArmGroup.castShadow = true;
+      characterGroup.add(rightArmGroup);
+
+      scene.add(characterGroup);
+      updateBasketScaleForDifficulty();
+    }
+
+    function updateBasketScaleForDifficulty() {
+      const cfg = DIFFICULTIES[state.difficulty];
+      if (basketMesh) {
+        // Base diameter of cylinder is 1.0 (radius 0.5 * 2), scale X to match cfg.basketWidth
+        basketMesh.scale.set(cfg.basketWidth, 1, 1.15);
+      }
+      if (leftArmGroup && rightArmGroup) {
+        const armOffset = Math.min(0.85, cfg.basketWidth * 0.34);
+        leftArmGroup.position.x = -armOffset;
+        rightArmGroup.position.x = armOffset;
+      }
+    }
+
+    function build3DEggAssets() {
+      // LatheGeometry for authentic ovoid 3D egg shape
+      const points = [];
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20;
+        const angle = t * Math.PI;
+        // Slightly narrower at top, fuller at bottom
+        const taper = 1 - 0.18 * Math.cos(angle);
+        const r = Math.sin(angle) * 0.26 * taper;
+        const y = -Math.cos(angle) * 0.34;
+        points.push(new THREE.Vector2(Math.max(0.001, r), y));
+      }
+      eggGeometryCache.standard = new THREE.LatheGeometry(points, 24);
+
+      eggMaterialCache.white = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.35,
+        metalness: 0.05
+      });
+      eggMaterialCache.cream = new THREE.MeshStandardMaterial({
+        color: 0xfef3c7,
+        roughness: 0.38,
+        metalness: 0.05
+      });
+      eggMaterialCache.speckled = new THREE.MeshStandardMaterial({
+        color: 0xd97706,
+        roughness: 0.45,
+        metalness: 0.05
+      });
+      eggMaterialCache.gold = new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        emissive: 0xca8a04,
+        emissiveIntensity: 0.35,
+        roughness: 0.2,
+        metalness: 0.65
+      });
+    }
+
+    // ==========================================
+    // 5. EGG SPAWNING, PHYSICS & CATCH LOGIC
+    // ==========================================
+    function spawnEgg() {
+      const cfg = DIFFICULTIES[state.difficulty];
+      const types = ['white', 'cream', 'speckled'];
+      const isGold = Math.random() < cfg.goldChance;
+      const type = isGold ? 'gold' : types[Math.floor(Math.random() * types.length)];
+
+      // Choose horizontal spawn slot cleanly within playable bounds
+      const spawnX = (Math.random() * 2 - 1) * (WORLD_HALF_WIDTH - 0.65);
+
+      let mesh = null;
+      let shadowDisc = null;
+
+      if (state.useThreeJS && scene) {
+        mesh = new THREE.Mesh(eggGeometryCache.standard, eggMaterialCache[type]);
+        mesh.position.set(spawnX, SPAWN_Y, 0.45);
+        mesh.castShadow = true;
+        scene.add(mesh);
+
+        // Ground shadow indicator directly beneath egg so depth/position is crystal clear
+        const shGeo = new THREE.CircleGeometry(0.28, 16);
+        const shMat = new THREE.MeshBasicMaterial({
+          color: 0x064e3b,
+          transparent: true,
+          opacity: 0.35
+        });
+        shadowDisc = new THREE.Mesh(shGeo, shMat);
+        shadowDisc.rotation.x = -Math.PI / 2;
+        shadowDisc.position.set(spawnX, GROUND_Y + 0.05, 0.45);
+        scene.add(shadowDisc);
+      }
+
+      state.eggs.push({
+        x: spawnX,
+        baseX: spawnX,
+        y: SPAWN_Y,
+        vy: cfg.fallSpeed * (0.92 + Math.random() * 0.16),
+        swayPhase: Math.random() * Math.PI * 2,
+        swayAmp: cfg.windSway,
+        rotSpeed: (Math.random() - 0.5) * 3.5,
+        type: type,
+        mesh: mesh,
+        shadowDisc: shadowDisc
+      });
+    }
+
+    function projectWorldToScreen(worldX, worldY) {
+      const container = document.getElementById('stageContainer');
+      const rect = container.getBoundingClientRect();
+
+      if (state.useThreeJS && camera) {
+        const vec = new THREE.Vector3(worldX, worldY, 0.45);
+        vec.project(camera);
+        return {
+          x: rect.left + ((vec.x + 1) / 2) * rect.width,
+          y: rect.top + ((-vec.y + 1) / 2) * rect.height
+        };
+      } else {
+        const normX = (worldX + WORLD_HALF_WIDTH) / (WORLD_HALF_WIDTH * 2);
+        const normY = 1 - (worldY - GROUND_Y) / (SPAWN_Y - GROUND_Y);
+        return {
+          x: rect.left + normX * rect.width,
+          y: rect.top + normY * rect.height
+        };
+      }
+    }
+
+    function handleEggCaught(egg) {
+      const cfg = DIFFICULTIES[state.difficulty];
+      const screenPos = projectWorldToScreen(egg.x, BASKET_Y + 0.25);
+
+      // Gold egg adds 2 eggs to help reach groups of 10 faster; standard adds 1
+      const addCount = egg.type === 'gold' ? 2 : 1;
+
+      for (let i = 0; i < addCount; i++) {
+        // Stop adding if a strict target goal is active and reached
+        if (state.goalTarget > 0 && state.eggsCollected.length >= state.goalTarget) break;
+
+        const newSlotIdx = state.eggsCollected.length;
+        state.eggsCollected.push(egg.type);
+        animateEggToTray(screenPos.x, screenPos.y, egg.type, newSlotIdx);
+      }
+
+      // Update Ten-Frame tray
+      renderCountingTray();
+
+      // Basket bounce feedback
+      state.basketBounce = 1.0;
+
+      const total = state.eggsCollected.length;
+      playChimeForCount(total, egg.type === 'gold');
+
+      // Show floating catch toast
+      const toast = document.getElementById('catchToast');
+      toast.textContent = egg.type === 'gold' ? `🌟 Golden Egg! Count: ${total}` : `🥚 Count: ${total}`;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, -6px)';
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 0px)';
+      }, 950);
+
+      // Speak the number clearly (highlighting groups of 10!)
+      if (total % 10 === 0) {
+        const tens = total / 10;
+        speakPhrase(`${total}! ${tens} full ${tens === 1 ? 'group' : 'groups'} of ten!`);
+      } else if (egg.type === 'gold') {
+        speakPhrase(`Golden egg! ${total}!`);
+      } else {
+        speakPhrase(`${total}`);
+      }
+
+      // Check if Target Goal was reached
+      if (state.goalTarget > 0 && total >= state.goalTarget) {
+        completeTargetGoal();
+      }
+    }
+
+    function completeTargetGoal() {
+      state.running = false;
+      clearAllFallingEggs();
+
+      const total = state.eggsCollected.length;
+      const tens = Math.floor(total / 10);
+
+      setTimeout(() => {
+        speakPhrase(`Awesome job, Rayan! You counted ${total} eggs!`);
+      }, 650);
+
+      document.getElementById('modalIcon').textContent = '🏆';
+      document.getElementById('modalTitle').textContent = `Goal Reached: ${total} Eggs!`;
+      document.getElementById('modalSubtitle').textContent =
+        `Great catching and counting! You filled ${tens} full ${tens === 1 ? 'Ten-Frame' : 'Ten-Frames'} (${total} eggs total).`;
+      const statsEl = document.getElementById('modalStats');
+      statsEl.classList.remove('hidden');
+      statsEl.textContent = `${total} Eggs = ${tens} ${tens === 1 ? 'Ten' : 'Tens'} + ${total % 10} Ones`;
+      document.getElementById('modalActionBtn').textContent = '🔄 Play Another Round';
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function clearAllFallingEggs() {
+      state.eggs.forEach((egg) => {
+        if (state.useThreeJS && scene) {
+          if (egg.mesh) scene.remove(egg.mesh);
+          if (egg.shadowDisc) scene.remove(egg.shadowDisc);
+        }
+      });
+      state.eggs = [];
+      if (guideRingMesh) guideRingMesh.visible = false;
+    }
+
+    // ==========================================
+    // 6. MAIN SIMULATION LOOP & FALLBACK RENDERER
+    // ==========================================
+    function updateSimulation(dt) {
+      const cfg = DIFFICULTIES[state.difficulty];
+
+      // Smoothly glide character toward touch/mouse target X
+      const lerpFactor = Math.min(1, dt * 18);
+      state.playerX += (state.targetPlayerX - state.playerX) * lerpFactor;
+      const vx = (state.playerX - state.lastPlayerX) / Math.max(0.001, dt);
+      state.lastPlayerX = state.playerX;
+
+      // Subtle natural lean when sliding fast
+      state.playerTilt += (Math.max(-0.14, Math.min(0.14, -vx * 0.015)) - state.playerTilt) * 0.2;
+
+      if (state.basketBounce > 0) {
+        state.basketBounce = Math.max(0, state.basketBounce - dt * 4.5);
+      }
+
+      // Update 3D character transform
+      if (state.useThreeJS && characterGroup) {
+        characterGroup.position.x = state.playerX;
+        characterGroup.rotation.z = state.playerTilt;
+        if (basketMesh) {
+          basketMesh.position.y = 1.32 - Math.sin(state.basketBounce * Math.PI) * 0.14;
+        }
+      }
+
+      if (!state.running) return;
+
+      // Spawn timer
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0 && state.eggs.length < cfg.maxConcurrent) {
+        spawnEgg();
+        state.spawnTimer = cfg.spawnInterval;
+      }
+
+      // Update falling eggs
+      const catchHalfWidth = cfg.basketWidth * 0.56;
+      let lowestEgg = null;
+
+      for (let i = state.eggs.length - 1; i >= 0; i--) {
+        const egg = state.eggs[i];
+        egg.y -= egg.vy * dt;
+        egg.swayPhase += dt * 2.4;
+        egg.x = Math.max(
+          -WORLD_HALF_WIDTH + 0.4,
+          Math.min(WORLD_HALF_WIDTH - 0.4, egg.baseX + Math.sin(egg.swayPhase) * egg.swayAmp)
+        );
+
+        if (state.useThreeJS && egg.mesh) {
+          egg.mesh.position.set(egg.x, egg.y, 0.45);
+          egg.mesh.rotation.y += egg.rotSpeed * dt;
+          egg.mesh.rotation.z = Math.sin(egg.swayPhase) * 0.16;
+
+          if (egg.shadowDisc) {
+            egg.shadowDisc.position.x = egg.x;
+            const heightRatio = Math.max(0.2, 1 - (egg.y - GROUND_Y) / (SPAWN_Y - GROUND_Y));
+            egg.shadowDisc.scale.set(heightRatio, heightRatio, 1);
+          }
+        }
+
+        if (!lowestEgg || egg.y < lowestEgg.y) {
+          lowestEgg = egg;
+        }
+
+        // Check Catch Collision with Basket Rim
+        if (egg.y <= BASKET_Y + 0.22 && egg.y >= BASKET_Y - 0.42) {
+          if (Math.abs(egg.x - state.playerX) <= catchHalfWidth) {
+            // Caught!
+            if (state.useThreeJS && scene) {
+              if (egg.mesh) scene.remove(egg.mesh);
+              if (egg.shadowDisc) scene.remove(egg.shadowDisc);
+            }
+            state.eggs.splice(i, 1);
+            handleEggCaught(egg);
+            continue;
+          }
+        }
+
+        // Check Ground Touch (Non-punitive gentle grass pop)
+        if (egg.y <= GROUND_Y + 0.25) {
+          playSoftMissPop();
+          if (state.useThreeJS && scene) {
+            if (egg.mesh) scene.remove(egg.mesh);
+            if (egg.shadowDisc) scene.remove(egg.shadowDisc);
+          }
+          state.eggs.splice(i, 1);
+        }
+      }
+
+      // Position ground landing guide ring under the lowest falling egg on Easy/Medium
+      if (state.useThreeJS && guideRingMesh) {
+        if (cfg.showGuideRing && lowestEgg) {
+          guideRingMesh.visible = true;
+          guideRingMesh.position.x = lowestEgg.x;
+          guideRingMesh.position.z = 0.45;
+        } else {
+          guideRingMesh.visible = false;
+        }
+      }
+    }
+
+    // Pure Canvas 2.5D/3D Shaded Fallback Renderer (if WebGL/CDN unavailable offline)
+    function renderCanvasFallback() {
+      const canvas = document.getElementById('playCanvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Sky gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.78);
+      skyGrad.addColorStop(0, '#38bdf8');
+      skyGrad.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Grass lawn
+      const grassY = h * 0.78;
+      const grassGrad = ctx.createLinearGradient(0, grassY, 0, h);
+      grassGrad.addColorStop(0, '#22c55e');
+      grassGrad.addColorStop(1, '#15803d');
+      ctx.fillStyle = grassGrad;
+      ctx.fillRect(0, grassY, w, h - grassY);
+
+      // Top wooden beam
+      ctx.fillStyle = '#78350f';
+      ctx.fillRect(w * 0.06, h * 0.06, w * 0.88, 16);
+
+      const worldToPxX = (wx) => ((wx + WORLD_HALF_WIDTH) / (WORLD_HALF_WIDTH * 2)) * (w * 0.86) + w * 0.07;
+      const worldToPxY = (wy) => {
+        const norm = (SPAWN_Y - wy) / (SPAWN_Y - GROUND_Y);
+        return h * 0.1 + norm * (grassY - h * 0.1);
+      };
+
+      // Character & Basket
+      const px = worldToPxX(state.playerX);
+      const py = grassY;
+      const cfg = DIFFICULTIES[state.difficulty];
+      const basketPxW = cfg.basketWidth * (w / 11);
+
+      // Body
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.roundRect(px - 24, py - 95, 48, 62, 14);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = '#f1c27d';
+      ctx.beginPath();
+      ctx.arc(px, py - 116, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wicker Basket
+      const by = py - 58 + Math.sin(state.basketBounce * Math.PI) * 8;
+      const bGrad = ctx.createLinearGradient(px - basketPxW / 2, by, px + basketPxW / 2, by + 34);
+      bGrad.addColorStop(0, '#f59e0b');
+      bGrad.addColorStop(1, '#92400e');
+      ctx.fillStyle = bGrad;
+      ctx.beginPath();
+      ctx.roundRect(px - basketPxW / 2, by, basketPxW, 34, [4, 4, 18, 18]);
+      ctx.fill();
+
+      // Falling 3D-shaded eggs
+      state.eggs.forEach((egg) => {
+        const ex = worldToPxX(egg.x);
+        const ey = worldToPxY(egg.y);
+
+        // Ground shadow
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.3)';
+        ctx.beginPath();
+        ctx.ellipse(ex, grassY + 6, 18, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Egg sphere gradient
+        const eGrad = ctx.createRadialGradient(ex - 5, ey - 7, 2, ex, ey, 22);
+        if (egg.type === 'gold') {
+          eGrad.addColorStop(0, '#fef9c3');
+          eGrad.addColorStop(0.5, '#facc15');
+          eGrad.addColorStop(1, '#b45309');
+        } else if (egg.type === 'speckled') {
+          eGrad.addColorStop(0, '#fed7aa');
+          eGrad.addColorStop(1, '#92400e');
+        } else {
+          eGrad.addColorStop(0, '#ffffff');
+          eGrad.addColorStop(1, '#cbd5e1');
+        }
+        ctx.fillStyle = eGrad;
+        ctx.beginPath();
+        ctx.ellipse(ex, ey, 15, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function animate(timestamp) {
+      requestAnimationFrame(animate);
+      if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+      state.lastTimestamp = timestamp;
+
+      updateSimulation(dt);
+
+      if (state.useThreeJS && renderer && scene && camera) {
+        renderer.render(scene, camera);
+      } else {
+        renderCanvasFallback();
+      }
+    }
+
+    // ==========================================
+    // 7. TOUCH SCREEN SLIDE & MOUSE SLIDE CONTROLS
+    // ==========================================
+    function setupSlideControls() {
+      const stage = document.getElementById('stageContainer');
+
+      function updateTargetFromClientX(clientX) {
+        const rect = stage.getBoundingClientRect();
+        // Map horizontal touch/mouse position across the playfield with comfortable edge padding
+        const pad = rect.width * 0.08;
+        const usable = Math.max(1, rect.width - pad * 2);
+        const norm = Math.max(0, Math.min(1, (clientX - rect.left - pad) / usable));
+        state.targetPlayerX = (norm * 2 - 1) * (WORLD_HALF_WIDTH - 0.55);
+
+        // Fade out slide hint pill once learner interacts
+        const hint = document.getElementById('slideHintPill');
+        if (hint && hint.style.opacity !== '0') {
+          hint.style.opacity = '0';
+        }
+      }
+
+      // Pointer Events (covers touchscreen drag, stylus, and mouse slide seamlessly)
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#modalOverlay')) return;
+        updateTargetFromClientX(e.clientX);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (e.target.closest('#modalOverlay')) return;
+        // Move smoothly on touch slide OR mouse hover/drag across the playfield
+        if (e.pointerType === 'touch' || e.pointerType === 'mouse' || e.buttons > 0) {
+          updateTargetFromClientX(e.clientX);
+        }
+      });
+
+      // Explicit Touch Fallback for older tablet browsers
+      stage.addEventListener('touchstart', (e) => {
+        if (e.target.closest('#modalOverlay')) return;
+        if (e.touches && e.touches.length > 0) {
+          updateTargetFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', (e) => {
+        if (e.target.closest('#modalOverlay')) return;
+        if (e.touches && e.touches.length > 0) {
+          updateTargetFromClientX(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      // Optional Keyboard Arrow Backup
+      window.addEventListener('keydown', (e) => {
+        const step = 0.75;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          state.targetPlayerX = Math.max(-WORLD_HALF_WIDTH + 0.55, state.targetPlayerX - step);
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          state.targetPlayerX = Math.min(WORLD_HALF_WIDTH - 0.55, state.targetPlayerX + step);
+        }
+      });
+    }
+
+    // ==========================================
+    // 8. UI CONTROLS, DIFFICULTY & RESIZE HANDLERS
+    // ==========================================
+    function setDifficulty(level) {
+      if (!DIFFICULTIES[level]) return;
+      state.difficulty = level;
+
+      // Update active button styles
+      ['easy', 'medium', 'hard'].forEach((key) => {
+        const btn = document.getElementById(`diff-${key}`);
+        if (key === level) {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow';
+        } else {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-300 hover:text-white hover:bg-slate-700';
+        }
+      });
+
+      updateBasketScaleForDifficulty();
+      speakPhrase(DIFFICULTIES[level].label);
+    }
+
+    function setGoalTarget(val) {
+      state.goalTarget = parseInt(val, 10) || 0;
+      renderCountingTray();
+    }
+
+    function toggleAudio() {
+      state.audioOn = !state.audioOn;
+      const btn = document.getElementById('voiceBtn');
+      btn.textContent = state.audioOn ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+      btn.className = state.audioOn
+        ? 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/40 transition shadow'
+        : 'px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-700 hover:bg-slate-600 text-slate-300 border border-slate-600 transition';
+    }
+
+    function startRound() {
+      // Unlock Web Audio context on user tap
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+
+      // If previous goal was already completed, clear tray for fresh round
+      if (state.goalTarget > 0 && state.eggsCollected.length >= state.goalTarget) {
+        state.eggsCollected = [];
+        renderCountingTray();
+      }
+
+      clearAllFallingEggs();
+      state.spawnTimer = 0.35;
+      state.running = true;
+      document.getElementById('modalOverlay').classList.add('hidden');
+      speakPhrase('Catch the eggs and count!');
+    }
+
+    function resetRound() {
+      state.running = false;
+      clearAllFallingEggs();
+      state.eggsCollected = [];
+      state.playerX = 0;
+      state.targetPlayerX = 0;
+      renderCountingTray();
+      document.getElementById('spokenReadout').textContent = 'Ready to count...';
+
+      document.getElementById('modalIcon').textContent = '🧺';
+      document.getElementById('modalTitle').textContent = 'New Counting Round';
+      document.getElementById('modalSubtitle').textContent =
+        state.goalTarget > 0
+          ? `Slide the basket to catch and count ${state.goalTarget} eggs into the Ten-Frames!`
+          : 'Slide the basket left and right to catch and count as many eggs as you like!';
+      document.getElementById('modalStats').classList.add('hidden');
+      document.getElementById('modalActionBtn').textContent = '▶ Start Catching';
+      document.getElementById('modalOverlay').classList.remove('hidden');
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function handleResize() {
+      const container = document.getElementById('stageContainer');
+      const canvas = document.getElementById('playCanvas');
+      if (!container || !canvas) return;
+
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+
+      if (state.useThreeJS && renderer && camera) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      } else {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+
+    window.addEventListener('resize', handleResize);
+
+    // Initialize on load
+    window.onload = function () {
+      initThreeJS();
+      handleResize();
+      setupSlideControls();
+      renderCountingTray();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

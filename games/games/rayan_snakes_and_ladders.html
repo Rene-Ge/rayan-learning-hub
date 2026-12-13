@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rayan's Snakes & Ladders Adventure</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar */
+    .topbar {
+      background: #1e293b;
+      border-bottom: 2px solid #334155;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .title-area h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: 2px solid #475569;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tool-btn.on {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 24px;
+      padding: 20px;
+      max-width: 1320px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    /* Explicit Sized Board Container (Prevents 0px collapse) */
+    .board-wrapper {
+      position: relative;
+      width: 620px;
+      height: 620px;
+      max-width: 92vw;
+      max-height: 92vw;
+      background: #1e293b;
+      border: 4px solid #38bdf8;
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+      flex-shrink: 0;
+    }
+
+    .board-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      border: 2px solid #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .cell {
+      position: relative;
+      border: 1px solid rgba(15, 23, 42, 0.22);
+      padding: 3px 5px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .c0 { background: #fef3c7; color: #78350f; }
+    .c1 { background: #dbeafe; color: #1e3a8a; }
+    .c2 { background: #dcfce7; color: #14532d; }
+    .c3 { background: #fae8ff; color: #581c87; }
+    .c4 { background: #ffedd5; color: #7c2d12; }
+
+    .cell.start-sq {
+      background: #34d399;
+      color: #064e3b;
+    }
+
+    .cell.goal-sq {
+      background: #facc15;
+      color: #713f12;
+    }
+
+    .cell-num {
+      font-size: 14px;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .cell-hint {
+      font-size: 10px;
+      align-self: flex-end;
+      z-index: 2;
+      font-weight: 800;
+    }
+
+    /* Highlighted Square to Tap & Count */
+    .cell.next-step {
+      background: #3b82f6 !important;
+      color: #ffffff !important;
+      box-shadow: inset 0 0 0 4px #fde047;
+      z-index: 25;
+      animation: blinkStep 0.9s infinite alternate;
+    }
+
+    @keyframes blinkStep {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    /* SVG Layer for Ladders & Snakes */
+    .svg-layer {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: calc(100% - 16px);
+      height: calc(100% - 16px);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Coins Layer */
+    .coins-layer {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: calc(100% - 16px);
+      height: calc(100% - 16px);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .coin {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      transform: translate(-50%, -50%);
+      transition: left 0.35s ease, top 0.35s ease;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .coin-rayan {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .coin-partner {
+      background: #f59e0b;
+      color: #0f172a;
+    }
+
+    /* Side Control Panel */
+    .controls-panel {
+      width: 370px;
+      max-width: 92vw;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .turn-banner {
+      padding: 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid #38bdf8;
+      background: rgba(2, 132, 199, 0.2);
+    }
+
+    .turn-banner.partner {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.2);
+    }
+
+    .turn-banner h2 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .turn-banner p {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .avatar-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      background: #0284c7;
+      color: #fff;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .score-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .score-card .name {
+      font-size: 13px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .score-card .val {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    /* Dice Box */
+    .dice-box {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .dice-face {
+      width: 90px;
+      height: 90px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .pip {
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .pip.show {
+      background: #0f172a;
+    }
+
+    .pip.show.red {
+      background: #dc2626;
+    }
+
+    .big-roll-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .big-roll-btn:disabled {
+      background: #475569;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    /* Counting Guide Box */
+    .guide-box {
+      background: #0f172a;
+      border-left: 5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-text {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .count-chips {
+      display: flex;
+      gap: 8px;
+      min-height: 30px;
+    }
+
+    .chip {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #334155;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .chip.done {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .chip.now {
+      background: #2563eb;
+      color: #ffffff;
+      border: 2px solid #fde047;
+    }
+
+    .step-btn {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #fde047;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: none;
+    }
+
+    .step-btn.visible {
+      display: block;
+    }
+
+    /* Win Overlay */
+    .win-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.9);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 99;
+      padding: 20px;
+    }
+
+    .win-modal.open {
+      display: flex;
+    }
+
+    .win-box {
+      background: #1e293b;
+      border: 3px solid #facc15;
+      border-radius: 20px;
+      padding: 30px;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .win-box h2 {
+      font-size: 28px;
+      color: #fde047;
+      margin: 12px 0;
+    }
+
+    .win-box p {
+      font-size: 16px;
+      color: #e2e8f0;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="title-area">
+      <span class="badge">1 → 100</span>
+      <h1>Snakes &amp; Ladders with Rayan</h1>
+    </div>
+    <div class="toolbar">
+      <button id="btnStepMode" class="tool-btn on" onclick="toggleStepMode()">👆 Count Step-by-Step: ON</button>
+      <button id="btnVoice" class="tool-btn on" onclick="toggleVoice()">🔊 Voice &amp; Sound: ON</button>
+      <button id="btnPartnerMode" class="tool-btn" onclick="togglePartnerAuto()">🤝 Partner: Manual Turn</button>
+      <button class="tool-btn" onclick="resetGame()">🔄 New Game</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- Left: Game Board -->
+    <div class="board-wrapper">
+      <div id="boardGrid" class="board-grid"></div>
+      <svg id="svgLayer" class="svg-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+      <div class="coins-layer">
+        <div id="coinRayan" class="coin coin-rayan" title="Rayan">R</div>
+        <div id="coinPartner" class="coin coin-partner" title="Partner">P</div>
+      </div>
+    </div>
+
+    <!-- Right: Dice & Counting Controls -->
+    <div class="controls-panel">
+      <div id="turnBanner" class="turn-banner">
+        <div>
+          <h2 id="turnHeading">Rayan's Turn</h2>
+          <p id="turnSub">Tap "Roll Dice" to play</p>
+        </div>
+        <div id="turnAvatar" class="avatar-circle">R</div>
+      </div>
+
+      <div class="score-row">
+        <div class="score-card">
+          <div class="name">🔵 Rayan's Square</div>
+          <div id="posRayan" class="val">1 / 100</div>
+        </div>
+        <div class="score-card">
+          <div class="name">🟡 Partner's Square</div>
+          <div id="posPartner" class="val">1 / 100</div>
+        </div>
+      </div>
+
+      <div class="dice-box">
+        <div id="diceFace" class="dice-face" onclick="rollDice()">
+          <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+          <div class="pip"></div><div class="pip show"></div><div class="pip"></div>
+          <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+        </div>
+        <button id="rollBtn" class="big-roll-btn" onclick="rollDice()">🎲 Roll Dice (Rayan)</button>
+      </div>
+
+      <div id="guideBox" class="guide-box">
+        <div id="guideText" class="guide-text">Welcome! Rayan goes first. Tap Roll Dice!</div>
+        <div id="countChips" class="count-chips"></div>
+        <button id="stepBtn" class="step-btn" onclick="takeOneStep()">👣 Tap to Count Step 1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Popup -->
+  <div id="winModal" class="win-modal">
+    <div class="win-box">
+      <div style="font-size:64px;">🏆</div>
+      <h2 id="winTitle">Rayan Reached 100!</h2>
+      <p id="winMsg">Great counting, great turn-taking, and awesome finishing!</p>
+      <button class="big-roll-btn" onclick="resetGame()">🎮 Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    // Ladders (Bottom -> Top)
+    var LADDERS = {
+      4: 25,
+      13: 46,
+      33: 49,
+      42: 63,
+      50: 69,
+      62: 81,
+      74: 92
+    };
+
+    // Snakes (Head -> Tail)
+    var SNAKES = {
+      27: 5,
+      40: 3,
+      43: 18,
+      54: 31,
+      66: 45,
+      89: 53,
+      97: 78
+    };
+
+    var game = {
+      pos: { rayan: 1, partner: 1 },
+      turn: 'rayan',
+      phase: 'ROLL', // 'ROLL' | 'BUSY' | 'STEP' | 'OVER'
+      dice: 1,
+      stepsLeft: 0,
+      stepsDone: 0,
+      dir: 1,
+      stepMode: true,
+      voiceOn: true,
+      partnerAuto: false
+    };
+
+    // Simple Beep & Voice
+    function beep(freq, dur) {
+      if (!game.voiceOn) return;
+      try {
+        var AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        var ctx = new AudioContext();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(function() { osc.stop(); ctx.close(); }, dur || 140);
+      } catch (e) {}
+    }
+
+    function say(text) {
+      if (!game.voiceOn) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.rate = 0.9;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    // Calculate grid coordinates for square 1..100
+    function getCoords(sq) {
+      var idx = sq - 1;
+      var rowFromBottom = Math.floor(idx / 10);
+      var colInRow = idx % 10;
+      var col = (rowFromBottom % 2 === 0) ? colInRow : (9 - colInRow);
+      var rowFromTop = 9 - rowFromBottom;
+      return {
+        xPct: (col + 0.5) * 10,
+        yPct: (rowFromTop + 0.5) * 10,
+        svgX: (col + 0.5) * 100,
+        svgY: (rowFromTop + 0.5) * 100
+      };
+    }
+
+    // Build 100 Squares
+    function createBoard() {
+      var grid = document.getElementById('boardGrid');
+      var html = '';
+      for (var r = 0; r < 10; r++) {
+        var rowFromBottom = 9 - r;
+        for (var c = 0; c < 10; c++) {
+          var colInRow = (rowFromBottom % 2 === 0) ? c : (9 - c);
+          var num = rowFromBottom * 10 + colInRow + 1;
+          var colorClass = 'c' + ((r + c) % 5);
+          if (num === 1) colorClass += ' start-sq';
+          if (num === 100) colorClass += ' goal-sq';
+
+          var hint = '';
+          if (num === 1) hint = 'START';
+          else if (num === 100) hint = 'GOAL';
+          else if (LADDERS[num]) hint = '🪜' + LADDERS[num];
+          else if (SNAKES[num]) hint = '🐍' + SNAKES[num];
+
+          html += '<div id="sq-' + num + '" class="cell ' + colorClass + '" onclick="clickSquare(' + num + ')">' +
+                    '<span class="cell-num">' + num + '</span>' +
+                    '<span class="cell-hint">' + hint + '</span>' +
+                  '</div>';
+        }
+      }
+      grid.innerHTML = html;
+      drawGraphics();
+      moveCoinsUI();
+    }
+
+    // Draw Ladders & Snakes SVG
+    function drawGraphics() {
+      var svg = '';
+
+      // Ladders
+      for (var startStr in LADDERS) {
+        var s = parseInt(startStr, 10);
+        var e = LADDERS[s];
+        var p1 = getCoords(s);
+        var p2 = getCoords(e);
+        var dx = p2.svgX - p1.svgX;
+        var dy = p2.svgY - p1.svgY;
+        var len = Math.sqrt(dx * dx + dy * dy);
+        var px = (-dy / len) * 14;
+        var py = (dx / len) * 14;
+
+        svg += '<line x1="' + (p1.svgX + px) + '" y1="' + (p1.svgY + py) + '" x2="' + (p2.svgX + px) + '" y2="' + (p2.svgY + py) + '" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>';
+        svg += '<line x1="' + (p1.svgX - px) + '" y1="' + (p1.svgY - py) + '" x2="' + (p2.svgX - px) + '" y2="' + (p2.svgY - py) + '" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>';
+        svg += '<line x1="' + (p1.svgX + px) + '" y1="' + (p1.svgY + py) + '" x2="' + (p2.svgX + px) + '" y2="' + (p2.svgY + py) + '" stroke="#86efac" stroke-width="3" stroke-linecap="round"/>';
+        svg += '<line x1="' + (p1.svgX - px) + '" y1="' + (p1.svgY - py) + '" x2="' + (p2.svgX - px) + '" y2="' + (p2.svgY - py) + '" stroke="#86efac" stroke-width="3" stroke-linecap="round"/>';
+
+        var rungs = Math.max(4, Math.floor(len / 30));
+        for (var i = 1; i < rungs; i++) {
+          var t = i / rungs;
+          var rx = p1.svgX + dx * t;
+          var ry = p1.svgY + dy * t;
+          svg += '<line x1="' + (rx + px) + '" y1="' + (ry + py) + '" x2="' + (rx - px) + '" y2="' + (ry - py) + '" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>';
+        }
+      }
+
+      // Snakes
+      var colors = ['#e11d48', '#9333ea', '#ea580c'];
+      var idx = 0;
+      for (var headStr in SNAKES) {
+        var h = parseInt(headStr, 10);
+        var tail = SNAKES[h];
+        var sp1 = getCoords(h);
+        var sp2 = getCoords(tail);
+        var sdx = sp2.svgX - sp1.svgX;
+        var sdy = sp2.svgY - sp1.svgY;
+        var slen = Math.sqrt(sdx * sdx + sdy * sdy);
+        var nx = (-sdy / slen) * 42;
+        var ny = (sdx / slen) * 42;
+
+        var c1x = sp1.svgX + sdx * 0.33 + nx;
+        var c1y = sp1.svgY + sdy * 0.33 + ny;
+        var c2x = sp1.svgX + sdx * 0.66 - nx;
+        var c2y = sp1.svgY + sdy * 0.66 - ny;
+        var col = colors[idx % colors.length];
+        idx++;
+
+        var d = 'M ' + sp1.svgX + ' ' + sp1.svgY + ' C ' + c1x + ' ' + c1y + ', ' + c2x + ' ' + c2y + ', ' + sp2.svgX + ' ' + sp2.svgY;
+        svg += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="14" stroke-linecap="round"/>';
+        svg += '<path d="' + d + '" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="10 14" stroke-linecap="round" opacity="0.75"/>';
+        svg += '<circle cx="' + sp1.svgX + '" cy="' + sp1.svgY + '" r="15" fill="' + col + '" stroke="#ffffff" stroke-width="2.5"/>';
+        svg += '<circle cx="' + (sp1.svgX - 5) + '" cy="' + (sp1.svgY - 3) + '" r="3" fill="#ffffff"/>';
+        svg += '<circle cx="' + (sp1.svgX + 5) + '" cy="' + (sp1.svgY - 3) + '" r="3" fill="#ffffff"/>';
+      }
+
+      document.getElementById('svgLayer').innerHTML = svg;
+    }
+
+    // Update Dice Dots
+    function showDice(val) {
+      var patterns = {
+        1: [4],
+        2: [2, 6],
+        3: [2, 4, 6],
+        4: [0, 2, 6, 8],
+        5: [0, 2, 4, 6, 8],
+        6: [0, 2, 3, 5, 6, 8]
+      };
+      var active = patterns[val] || [4];
+      var pips = document.getElementById('diceFace').children;
+      for (var i = 0; i < 9; i++) {
+        pips[i].className = 'pip';
+        if (active.indexOf(i) !== -1) {
+          pips[i].className = val === 6 ? 'pip show red' : 'pip show';
+        }
+      }
+    }
+
+    // Move Coins Visually
+    function moveCoinsUI() {
+      var rC = getCoords(game.pos.rayan);
+      var pC = getCoords(game.pos.partner);
+      var same = (game.pos.rayan === game.pos.partner);
+
+      var coinR = document.getElementById('coinRayan');
+      var coinP = document.getElementById('coinPartner');
+
+      coinR.style.left = (rC.xPct + (same ? -2.2 : 0)) + '%';
+      coinR.style.top = (rC.yPct + (same ? -2.2 : 0)) + '%';
+
+      coinP.style.left = (pC.xPct + (same ? 2.2 : 0)) + '%';
+      coinP.style.top = (pC.yPct + (same ? 2.2 : 0)) + '%';
+
+      document.getElementById('posRayan').textContent = game.pos.rayan + ' / 100';
+      document.getElementById('posPartner').textContent = game.pos.partner + ' / 100';
+    }
+
+    // Clear Highlights
+    function clearHighlights() {
+      var highlighted = document.querySelectorAll('.next-step');
+      for (var i = 0; i < highlighted.length; i++) {
+        highlighted[i].classList.remove('next-step');
+      }
+      document.getElementById('stepBtn').classList.remove('visible');
+    }
+
+    function getNextSquare() {
+      var cur = game.pos[game.turn];
+      if (game.dir === 1 && cur >= 100) game.dir = -1;
+      return cur + game.dir;
+    }
+
+    function renderChips() {
+      var box = document.getElementById('countChips');
+      if (game.phase !== 'STEP') {
+        box.innerHTML = '';
+        return;
+      }
+      var html = '';
+      for (var i = 1; i <= game.dice; i++) {
+        var cls = 'chip';
+        if (i <= game.stepsDone) cls += ' done';
+        else if (i === game.stepsDone + 1) cls += ' now';
+        html += '<div class="' + cls + '">' + i + '</div>';
+      }
+      box.innerHTML = html;
+    }
+
+    function highlightNextStep() {
+      clearHighlights();
+      var nextSq = getNextSquare();
+      var cell = document.getElementById('sq-' + nextSq);
+      if (cell) cell.classList.add('next-step');
+
+      var countNum = game.stepsDone + 1;
+      var who = game.turn === 'rayan' ? 'Rayan' : 'Partner';
+      document.getElementById('guideText').textContent = who + ': Tap square ' + nextSq + ' to count "' + countNum + '"!';
+      var btn = document.getElementById('stepBtn');
+      btn.textContent = '👣 Count "' + countNum + '" → Move to ' + nextSq;
+      btn.classList.add('visible');
+      renderChips();
+    }
+
+    // Roll Dice Action
+    function rollDice() {
+      if (game.phase !== 'ROLL') return;
+      game.phase = 'BUSY';
+      document.getElementById('rollBtn').disabled = true;
+      beep(350, 90);
+
+      var count = 0;
+      var timer = setInterval(function() {
+        showDice(Math.floor(Math.random() * 6) + 1);
+        count++;
+        if (count >= 6) {
+          clearInterval(timer);
+          var rolled = Math.floor(Math.random() * 6) + 1;
+          game.dice = rolled;
+          game.stepsLeft = rolled;
+          game.stepsDone = 0;
+          game.dir = 1;
+          showDice(rolled);
+          beep(580, 150);
+
+          var who = game.turn === 'rayan' ? 'Rayan' : 'Partner';
+          say(who + ' rolled ' + rolled + '. Count ' + rolled + ' steps.');
+
+          game.phase = 'STEP';
+          renderChips();
+
+          if (game.stepMode && !(game.turn === 'partner' && game.partnerAuto)) {
+            highlightNextStep();
+          } else {
+            autoMoveSteps();
+          }
+        }
+      }, 70);
+    }
+
+    // Execute 1 Counted Step
+    function takeOneStep() {
+      if (game.phase !== 'STEP' || game.stepsLeft <= 0) return;
+      var nextSq = getNextSquare();
+      game.pos[game.turn] = nextSq;
+      game.stepsDone++;
+      game.stepsLeft--;
+
+      moveCoinsUI();
+      renderChips();
+      beep(440 + game.stepsDone * 60, 120);
+      say(String(game.stepsDone));
+
+      if (game.stepsLeft > 0) {
+        if (game.stepMode && !(game.turn === 'partner' && game.partnerAuto)) {
+          highlightNextStep();
+        }
+      } else {
+        clearHighlights();
+        checkEndOfMove();
+      }
+    }
+
+    function autoMoveSteps() {
+      var who = game.turn === 'rayan' ? 'Rayan' : 'Partner';
+      document.getElementById('guideText').textContent = who + ' rolled ' + game.dice + '! Moving...';
+      var iv = setInterval(function() {
+        if (game.stepsLeft <= 0) {
+          clearInterval(iv);
+          return;
+        }
+        takeOneStep();
+        if (game.stepsLeft <= 0) clearInterval(iv);
+      }, 450);
+    }
+
+    function clickSquare(num) {
+      if (game.phase !== 'STEP') return;
+      if (num === getNextSquare()) {
+        takeOneStep();
+      } else {
+        beep(220, 100);
+      }
+    }
+
+    // Check Ladder, Snake, or Win
+    function checkEndOfMove() {
+      var p = game.turn;
+      var who = p === 'rayan' ? 'Rayan' : 'Partner';
+      var sq = game.pos[p];
+
+      if (sq === 100) {
+        game.phase = 'OVER';
+        beep(880, 350);
+        say('Congratulations! ' + who + ' reached 100 and won!');
+        document.getElementById('winTitle').textContent = '🎉 ' + who + ' Reached 100!';
+        document.getElementById('winMsg').textContent = who + ' counted every step and finished the board!';
+        document.getElementById('winModal').classList.add('open');
+        return;
+      }
+
+      if (LADDERS[sq]) {
+        var topSq = LADDERS[sq];
+        game.phase = 'BUSY';
+        document.getElementById('guideBox').style.borderLeftColor = '#22c55e';
+        document.getElementById('guideText').textContent = '🪜 Ladder at ' + sq + '! Climbing UP to ' + topSq + '!';
+        say('Awesome! Ladder! Climbing up to ' + topSq);
+        beep(740, 220);
+        setTimeout(function() {
+          game.pos[p] = topSq;
+          moveCoinsUI();
+          setTimeout(nextTurn, 850);
+        }, 650);
+        return;
+      }
+
+      if (SNAKES[sq]) {
+        var tailSq = SNAKES[sq];
+        game.phase = 'BUSY';
+        document.getElementById('guideBox').style.borderLeftColor = '#f43f5e';
+        document.getElementById('guideText').textContent = '🐍 Snake at ' + sq + '! Sliding down to ' + tailSq + '. Keep trying!';
+        say('Oops, snake! Sliding down to ' + tailSq + '. Keep going!');
+        beep(240, 260);
+        setTimeout(function() {
+          game.pos[p] = tailSq;
+          moveCoinsUI();
+          setTimeout(nextTurn, 900);
+        }, 650);
+        return;
+      }
+
+      document.getElementById('guideBox').style.borderLeftColor = '#38bdf8';
+      document.getElementById('guideText').textContent = 'Nice! ' + who + ' landed on ' + sq + '.';
+      setTimeout(nextTurn, 600);
+    }
+
+    function nextTurn() {
+      if (game.phase === 'OVER') return;
+      game.turn = (game.turn === 'rayan') ? 'partner' : 'rayan';
+      game.phase = 'ROLL';
+      renderChips();
+
+      var isRayan = (game.turn === 'rayan');
+      var banner = document.getElementById('turnBanner');
+      banner.className = isRayan ? 'turn-banner' : 'turn-banner partner';
+      document.getElementById('turnHeading').textContent = isRayan ? "Rayan's Turn" : "Partner's Turn";
+      document.getElementById('turnSub').textContent = isRayan ? 'Tap Roll Dice to count and move' : 'Partner turn to roll';
+      var av = document.getElementById('turnAvatar');
+      av.textContent = isRayan ? 'R' : 'P';
+      av.style.background = isRayan ? '#0284c7' : '#d97706';
+      av.style.color = isRayan ? '#fff' : '#0f172a';
+
+      var btn = document.getElementById('rollBtn');
+      btn.textContent = isRayan ? '🎲 Roll Dice (Rayan)' : '🎲 Roll Dice (Partner)';
+      btn.style.background = isRayan ? '#22c55e' : '#fbbf24';
+      btn.disabled = false;
+
+      if (!isRayan && game.partnerAuto) {
+        btn.disabled = true;
+        document.getElementById('guideText').textContent = 'Partner is rolling...';
+        setTimeout(rollDice, 700);
+      } else {
+        document.getElementById('guideText').textContent = isRayan ? 'Your turn, Rayan! Tap Roll Dice.' : 'Partner turn! Tap Roll Dice.';
+      }
+    }
+
+    function resetGame() {
+      clearHighlights();
+      game.pos = { rayan: 1, partner: 1 };
+      game.turn = 'rayan';
+      game.phase = 'ROLL';
+      game.stepsLeft = 0;
+      game.stepsDone = 0;
+      showDice(1);
+      renderChips();
+      document.getElementById('winModal').classList.remove('open');
+
+      document.getElementById('turnBanner').className = 'turn-banner';
+      document.getElementById('turnHeading').textContent = "Rayan's Turn";
+      document.getElementById('turnSub').textContent = 'Tap "Roll Dice" to play';
+      var av = document.getElementById('turnAvatar');
+      av.textContent = 'R';
+      av.style.background = '#0284c7';
+      av.style.color = '#fff';
+
+      var btn = document.getElementById('rollBtn');
+      btn.textContent = '🎲 Roll Dice (Rayan)';
+      btn.style.background = '#22c55e';
+      btn.disabled = false;
+
+      document.getElementById('guideBox').style.borderLeftColor = '#38bdf8';
+      document.getElementById('guideText').textContent = 'New game started! Rayan goes first.';
+      moveCoinsUI();
+    }
+
+    function toggleStepMode() {
+      game.stepMode = !game.stepMode;
+      var b = document.getElementById('btnStepMode');
+      b.className = game.stepMode ? 'tool-btn on' : 'tool-btn';
+      b.textContent = game.stepMode ? '👆 Count Step-by-Step: ON' : '⚡ Count Step-by-Step: OFF';
+      if (game.phase === 'STEP') {
+        if (game.stepMode) highlightNextStep();
+        else { clearHighlights(); autoMoveSteps(); }
+      }
+    }
+
+    function toggleVoice() {
+      game.voiceOn = !game.voiceOn;
+      var b = document.getElementById('btnVoice');
+      b.className = game.voiceOn ? 'tool-btn on' : 'tool-btn';
+      b.textContent = game.voiceOn ? '🔊 Voice & Sound: ON' : '🔇 Voice & Sound: OFF';
+    }
+
+    function togglePartnerAuto() {
+      game.partnerAuto = !game.partnerAuto;
+      var b = document.getElementById('btnPartnerMode');
+      b.className = game.partnerAuto ? 'tool-btn on' : 'tool-btn';
+      b.textContent = game.partnerAuto ? '🤖 Partner: Auto Turn' : '🤝 Partner: Manual Turn';
+    }
+
+    // Run immediately on load
+    createBoard();
+    showDice(1);
+  </script>
+</body>
+</html>
