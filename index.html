@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Rayan's Learning &amp; Games Hub</title>
   <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -56,7 +57,7 @@
         class="w-full md:w-72 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
     </div>
 
-    <!-- SECTION 1: GAMES -->
+    <!-- SECTION 1: GAMES & MUSIC STUDIO -->
     <section id="section-games" class="space-y-4">
       <div class="flex items-center justify-between">
         <div>
@@ -79,7 +80,7 @@
             </div>
             <h3 class="text-base font-bold text-white">Rayan's Piano Studio</h3>
             <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              2-octave interactive keys with color-coded finger guide, Malayalam &amp; English devotional tunes, and classic rhymes.
+              2-octave interactive keys with on-button highlights, finger guide, Malayalam &amp; English devotional tunes, and rhymes.
             </p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-cyan-400">
@@ -90,7 +91,7 @@
 
         <!-- Egg Catcher 3D -->
         <a href="./games/rayan_egg_catcher_3d.html" data-category="games"
-          data-keywords="egg catcher 3d reflex coordination game"
+          data-keywords="egg catcher 3d reflex coordination base-10 counting game"
           class="app-card bg-slate-900 border border-slate-800 hover:border-amber-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
           <div>
             <div class="flex items-center justify-between mb-3">
@@ -99,7 +100,7 @@
             </div>
             <h3 class="text-base font-bold text-white">Egg Catcher 3D</h3>
             <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              Eye-hand coordination and timing practice in an interactive game environment.
+              3D egg catching, timing, and counting coordination game.
             </p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-amber-400">
@@ -110,7 +111,7 @@
 
         <!-- Skyline Runner -->
         <a href="./games/rayan_skyline_runner.html" data-category="games"
-          data-keywords="skyline runner timing focus game"
+          data-keywords="skyline runner timing pacing platformer game"
           class="app-card bg-slate-900 border border-slate-800 hover:border-emerald-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
           <div>
             <div class="flex items-center justify-between mb-3">
@@ -119,10 +120,50 @@
             </div>
             <h3 class="text-base font-bold text-white">Skyline Runner</h3>
             <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              Rhythmic attention and obstacle-timing runner game.
+              Platformer timing, attention, and obstacle-navigation runner game.
             </p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-emerald-400">
+            <span>Open Game</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <!-- Brick Breaker -->
+        <a href="./games/rayan_brick_breaker.html" data-category="games"
+          data-keywords="brick breaker touch slide tracking coordination game"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-rose-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🧱</span>
+              <span class="px-2 py-0.5 rounded-md bg-rose-950 text-rose-400 border border-rose-800/60 text-[10px] font-mono font-bold">GAME • TRACKING</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Brick Breaker</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Visual tracking and paddle-control brick breaker game.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-rose-400">
+            <span>Open Game</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <!-- Snakes & Ladders -->
+        <a href="./games/rayan_snakes_and_ladders.html" data-category="games"
+          data-keywords="snakes and ladders turn taking counting board game"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-violet-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🎲</span>
+              <span class="px-2 py-0.5 rounded-md bg-violet-950 text-violet-400 border border-violet-800/60 text-[10px] font-mono font-bold">GAME • TURN-TAKING</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Snakes &amp; Ladders</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Number-grid movement, turn-taking, and step-counting board play.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-violet-400">
             <span>Open Game</span>
             <span>➔</span>
           </div>
@@ -143,7 +184,7 @@
 
       <div id="grid-curriculum" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <a href="./modules/MOD-00_360_Command_Hub.html" data-category="curriculum"
-          data-keywords="mod-00 command hub 360 curriculum matrix ablls"
+          data-keywords="mod-00 command hub 360 curriculum matrix ablls attestation"
           class="app-card bg-slate-900 border border-slate-800 hover:border-indigo-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
           <div>
             <div class="flex items-center justify-between mb-3">
@@ -152,7 +193,7 @@
             </div>
             <h3 class="text-base font-bold text-white">360° Curriculum Command Hub</h3>
             <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              Overview of functional areas, mastery tracking, and parent attestation tools.
+              Central functional-area dashboard, baseline setup, and parent attestation log.
             </p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-indigo-400">
@@ -162,7 +203,7 @@
         </a>
 
         <a href="./modules/MOD-01_stem_lab.html" data-category="curriculum"
-          data-keywords="mod-01 stem lab math science counting grid"
+          data-keywords="mod-01 stem lab math science spatial runway fa02 fa03"
           class="app-card bg-slate-900 border border-slate-800 hover:border-sky-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
           <div>
             <div class="flex items-center justify-between mb-3">
@@ -171,7 +212,7 @@
             </div>
             <h3 class="text-base font-bold text-white">STEM &amp; Spatial Lab</h3>
             <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              Mathematical reasoning, counting, and hands-on scientific inquiry exercises.
+              FA 02 Math manipulatives, FA 03 Science inquiry, and split-picture spatial runway.
             </p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-sky-400">
@@ -181,7 +222,7 @@
         </a>
 
         <a href="./modules/MOD-02_literacy_humanities.html" data-category="curriculum"
-          data-keywords="mod-02 literacy humanities reading language comprehension"
+          data-keywords="mod-02 literacy humanities reading clock history digital fa01 fa04 fa05"
           class="app-card bg-slate-900 border border-slate-800 hover:border-purple-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
           <div>
             <div class="flex items-center justify-between mb-3">
@@ -190,10 +231,48 @@
             </div>
             <h3 class="text-base font-bold text-white">Literacy &amp; Humanities</h3>
             <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              Reading comprehension, sentence structure, and visual-verbal activities.
+              FA 01 Progressive reading runway, FA 04 Red/Blue clock &amp; timeline, and FA 05 digital intent.
             </p>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-purple-400">
+            <span>Open Module</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <a href="./modules/fa03_science_worksheets.html" data-category="curriculum"
+          data-keywords="fa03 science worksheets matter materials plant anatomy"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-teal-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">🧪</span>
+              <span class="px-2 py-0.5 rounded-md bg-teal-950 text-teal-400 border border-teal-800/60 text-[10px] font-mono font-bold">FA 03</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Science Worksheets</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Materials, matter properties, and science inquiry worksheets.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-teal-400">
+            <span>Open Module</span>
+            <span>➔</span>
+          </div>
+        </a>
+
+        <a href="./modules/rayan_spatial_studio.html" data-category="curriculum"
+          data-keywords="spatial studio visual orientation slicing block replication"
+          class="app-card bg-slate-900 border border-slate-800 hover:border-amber-500/70 rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-3xl">📐</span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-950 text-amber-400 border border-amber-800/60 text-[10px] font-mono font-bold">SPATIAL</span>
+            </div>
+            <h3 class="text-base font-bold text-white">Spatial Orientation Studio</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Visual orientation, rotation, and spatial layout practice studio.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-amber-400">
             <span>Open Module</span>
             <span>➔</span>
           </div>
@@ -206,7 +285,7 @@
   <!-- FOOTER -->
   <footer class="bg-slate-900 border-t border-slate-800 px-4 sm:px-6 py-3 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
     <span>Rayan's Learning &amp; Games Hub • Static GitHub Pages Portal</span>
-    <span class="font-mono text-[11px] text-slate-500">Piano Path: ./games/rayan_piano_studio.html</span>
+    <span class="font-mono text-[11px] text-slate-500">5 Games • 5 Curriculum Modules</span>
   </footer>
 
   <!-- MANIFEST.JSON GENERATOR MODAL -->
@@ -235,7 +314,7 @@
         <button onclick="closeParentModal()" class="text-slate-400 hover:text-white text-lg font-bold">×</button>
       </div>
       <p class="text-xs text-slate-400 leading-relaxed">
-        Each module stores its own session or local data inside that page's own origin. If a new card doesn't appear on GitHub Pages right away, hard-refresh (<kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">Ctrl+Shift+R</kbd>) and verify the file path matches the subfolder in your repo.
+        Make sure every linked file exists in its matching <code class="text-sky-400">./games/</code> or <code class="text-sky-400">./modules/</code> subfolder on GitHub, then hard-refresh (<kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">Ctrl+Shift+R</kbd>) after pushing updates.
       </p>
       <div class="space-y-2 text-xs">
         <a href="./games/rayan_piano_studio.html" class="block bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl p-3 font-bold text-cyan-400">
@@ -261,7 +340,7 @@
       display: "standalone",
       background_color: "#020617",
       theme_color: "#0f172a",
-      description: "Interactive learning modules and games for Rayan, including Piano Studio, Malayalam & English devotional tunes, and beginner rhymes."
+      description: "Interactive learning modules and games for Rayan, including Piano Studio, devotional & rhyme tunes, STEM, and literacy."
     };
 
     function updateCounts() {
